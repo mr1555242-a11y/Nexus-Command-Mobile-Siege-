@@ -90,3 +90,67 @@ namespace NexusCommand.Core
         }
     }
 }
+<style>
+  #nexus-banner {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #nexus-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(4px);
+  }
+</style>
+
+<div id="nexus-banner"></div>
+
+<script>
+  (function () {
+    const banner = document.getElementById("nexus-banner");
+    let bannerTimer = null;
+    let strikeCombo = 0;
+
+    function showBanner(text) {
+      if (!banner) return;
+      banner.textContent = text;
+      banner.classList.add("show");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        banner.classList.remove("show");
+      }, 1500);
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.disabled) return;
+
+      const label = btn.textContent.trim();
+      if (label.includes("Strike Target")) {
+        strikeCombo += 1;
+        if (strikeCombo % 3 === 0) {
+          showBanner(`⚡ ${strikeCombo}x Strike Combo! Keep pushing!`);
+        }
+      } else if (label.includes("Hero Skill")) {
+        strikeCombo = 0;
+        showBanner("💥 Hero Skill Unleashed!");
+      } else if (label.includes("Retry Sector")) {
+        strikeCombo = 0;
+        showBanner("🔄 Squad Redeployed — Try Again!");
+      } else if (label.includes("Claim")) {
+        showBanner("🎁 Quest Reward Claimed!");
+      }
+    });
+  })();
+</script>
