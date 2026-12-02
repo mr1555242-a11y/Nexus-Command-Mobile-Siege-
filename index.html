@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nexus Command: Mobile Siege — Playable Prototype</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1729;
+      --panel-2: #14223b;
+      --border: #253b63;
+      --text: #eef4ff;
+      --muted: #8fa6cc;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --gold: #fbbf24;
+      --energy: #60a5fa;
+      --danger: #f43f5e;
+      --purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #10203d 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(14, 23, 41, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .level-badge {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      padding: 6px 10px;
+      border-radius: 12px;
+      text-align: right;
+      min-width: 92px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .level-badge .lvl {
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .xp-bar {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: #4ade80;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .gold { color: var(--gold); }
+    .energy { color: var(--energy); }
+    .power { color: #4ade80; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border-color: #7dd3fc;
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .card-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cost-text {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button.btn:active {
+      transform: scale(0.97);
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-green {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    button.btn-danger {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+    }
+
+    button.btn-purple {
+      background: linear-gradient(135deg, #9333ea, #7e22ce);
+    }
+
+    button.btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .battle-arena {
+      background: linear-gradient(180deg, #0b162c 0%, #102445 100%);
+      border: 1px solid #33558b;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fighters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .fighter {
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .fighter-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hp-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.22s ease;
+    }
+
+    .hp-player { background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .hp-enemy { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+    .hp-text {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .battle-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .log-box {
+      background: #060a12;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      min-height: 54px;
+      max-height: 92px;
+      overflow-y: auto;
+      line-height: 1.4;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #38bdf8;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>Nexus Command: Mobile Siege</h1>
+        <p>Interactive Playable Prototype • Base, Heroes &amp; Siege</p>
+      </div>
+      <div class="level-badge">
+        <div class="lvl" id="lvlText">LV. 1</div>
+        <div class="xp-bar"><div class="xp-fill" id="xpBar"></div></div>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="stat-box">
+        <div class="stat-label">Gold</div>
+        <div class="stat-val gold" id="goldVal">250</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Energy</div>
+        <div class="stat-val energy" id="energyVal">120</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Squad Power</div>
+        <div class="stat-val power" id="powerVal">100</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="base">Base</button>
+      <button class="tab-btn" data-tab="heroes">Heroes</button>
+      <button class="tab-btn" data-tab="siege">Siege</button>
+      <button class="tab-btn" data-tab="tasks">Quests</button>
+    </div>
+
+    <!-- BASE PANEL -->
+    <div class="panel active" id="panel-base">
+      <div class="card" style="background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.3);">
+        <div class="card-top">
+          <div>
+            <h3 class="card-title">Quick Test Guide for Judges</h3>
+            <p class="card-sub">
+              1. Upgrade Base structures to boost Gold/Energy &amp; Power.<br />
+              2. Deploy or upgrade a Hero in <strong>Heroes</strong>.<br />
+              3. Launch a live skirmish in <strong>Siege</strong> and claim rewards in <strong>Quests</strong>.
+            </p>
+          </div>
+          <button class="btn btn-green" onclick="collectIncome()">+ Harvest</button>
+        </div>
+      </div>
+      <div id="buildingsList"></div>
+    </div>
+
+    <!-- HEROES PANEL -->
+    <div class="panel" id="panel-heroes">
+      <div id="heroesList"></div>
+    </div>
+
+    <!-- SIEGE PANEL -->
+    <div class="panel" id="panel-siege">
+      <div class="battle-arena">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge" id="sectorBadge">Siege Sector #1</span>
+          <span style="font-size:0.76rem; color:#bae6fd;" id="activeHeroLabel">Active: Vanguard</span>
+        </div>
+
+        <div class="fighters">
+          <div class="fighter">
+            <div class="fighter-name" id="playerFighterName">Vanguard Squad</div>
+            <div class="hp-track"><div class="hp-fill hp-player" id="playerHpBar"></div></div>
+            <div class="hp-text" id="playerHpText">HP: 150 / 150</div>
+          </div>
+          <div class="fighter">
+            <div class="fighter-name" id="enemyFighterName">Iron Citadel Guard</div>
+            <div class="hp-track"><div class="hp-fill hp-enemy" id="enemyHpBar"></div></div>
+            <div class="hp-text" id="enemyHpText">HP: 140 / 140</div>
+          </div>
+        </div>
+
+        <div class="battle-controls">
+          <button class="btn btn-danger" id="attackBtn" onclick="playerAttack(false)">Strike Target</button>
+          <button class="btn btn-purple" id="skillBtn" onclick="playerAttack(true)">Hero Skill (15 EN)</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <button class="btn btn-ghost" style="flex:1;" onclick="startBattle(true)">New / Reset Siege</button>
+          <button class="btn btn-green" style="flex:1;" onclick="quickAutoSiege()">Quick Auto-Win (Test)</button>
+        </div>
+
+        <div class="log-box" id="battleLog">Ready for deployment. Tap "Strike Target" or "Hero Skill" to begin the siege.</div>
+      </div>
+    </div>
+
+    <!-- QUESTS PANEL -->
+    <div class="panel" id="panel-tasks">
+      <div id="questsList"></div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Nexus Command: Mobile Siege • Build v0.1</span>
+      <button class="btn btn-ghost" style="padding:5px 10px; font-size:0.72rem;" onclick="resetGame()">Reset Save</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "nexus_command_mobile_siege_v1";
+
+    const defaultState = () => ({
+      gold: 250,
+      energy: 120,
+      xp: 0,
+      level: 1,
+      sector: 1,
+      wins: 0,
+      upgradesDone: 0,
+      buildings: [
+        { id: "core", name: "Command Nexus", desc: "Increases squad power & base gold yield.", level: 1, baseCost: 90, goldBonus: 25, powerBonus: 20 },
+        { id: "reactor", name: "Aether Reactor", desc: "Generates extra tactical energy for skills.", level: 1, baseCost: 80, energyBonus: 20, powerBonus: 12 },
+        { id: "turret", name: "Rail Defense Battery", desc: "Fortifies perimeter & boosts siege damage.", level: 1, baseCost: 100, goldBonus: 15, powerBonus: 25 }
+      ],
+      heroes: [
+        { id: "vanguard", name: "Vanguard", role: "Frontline Bruiser", level: 1, atk: 28, hp: 160, skillMult: 1.8, cost: 80, unlocked: true },
+        { id: "striker", name: "Volt Striker", role: "Rapid Marksman", level: 1, atk: 36, hp: 130, skillMult: 2.1, cost: 140, unlocked: false },
+        { id: "warden", name: "Aegis Warden", role: "Siege Commander", level: 1, atk: 32, hp: 190, skillMult: 1.9, cost: 200, unlocked: false }
+      ],
+      selectedHeroId: "vanguard",
+      quests: [
+        { id: "q1", title: "Fortify Base", desc: "Complete 2 Base or Hero upgrades", target: 2, progress: 0, rewardGold: 120, rewardXp: 40, claimed: false },
+        { id: "q2", title: "Breach Outpost", desc: "Win 1 Siege battle", target: 1, progress: 0, rewardGold: 150, rewardXp: 50, claimed: false },
+        { id: "q3", title: "Sector Vanguard", desc: "Win 3 Siege battles total", target: 3, progress: 0, rewardGold: 260, rewardXp: 90, claimed: false }
+      ],
+      battle: null
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initBattleState(defaultState());
+        const parsed = JSON.parse(raw);
+        return initBattleState({ ...defaultState(), ...parsed });
+      } catch {
+        return initBattleState(defaultState());
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function getSelectedHero() {
+      return state.heroes.find(h => h.id === state.selectedHeroId) || state.heroes[0];
+    }
+
+    function getSquadPower() {
+      const bPow = state.buildings.reduce((acc, b) => acc + (b.level - 1) * (b.powerBonus || 15), 0);
+      const hPow = state.heroes
+        .filter(h => h.unlocked)
+        .reduce((acc, h) => acc + h.level * 24 + Math.round(h.atk * 1.4), 0);
+      return 60 + bPow + hPow;
+    }
+
+    function gainXp(amount) {
+      state.xp += amount;
+      while (state.xp >= state.level * 100) {
+        state.xp -= state.level * 100;
+        state.level += 1;
+        state.gold += 75;
+        state.energy += 25;
+        showToast(`Level Up! Reached LV. ${state.level} (+75 Gold)`);
+      }
+    }
+
+    function updateQuestProgress() {
+      state.quests.forEach(q => {
+        if (q.id === "q1") q.progress = Math.min(q.target, state.upgradesDone);
+        if (q.id === "q2" || q.id === "q3") q.progress = Math.min(q.target, state.wins);
+      });
+    }
+
+    function initBattleState(st) {
+      const hero = st.heroes.find(h => h.id === st.selectedHeroId) || st.heroes[0];
+      const maxPlayerHp = hero.hp + (hero.level - 1) * 25;
+      const maxEnemyHp = 110 + st.sector * 35;
+      const enemyAtk = 14 + st.sector * 6;
+      st.battle = {
+        active: true,
+        playerHp: maxPlayerHp,
+        maxPlayerHp,
+        enemyHp: maxEnemyHp,
+        maxEnemyHp,
+        enemyAtk,
+        log: [`Sector #${st.sector} engaged with ${hero.name}!`]
+      };
+      return st;
+    }
+
+    function startBattle(resetLog = true) {
+      const hero = getSelectedHero();
+      const maxPlayerHp = hero.hp + (hero.level - 1) * 25;
+      const maxEnemyHp = 110 + state.sector * 35;
+      const enemyAtk = 14 + state.sector * 6;
+      state.battle = {
+        active: true,
+        playerHp: maxPlayerHp,
+        maxPlayerHp,
+        enemyHp: maxEnemyHp,
+        maxEnemyHp,
+        enemyAtk,
+        log: resetLog
+          ? [`Deployed ${hero.name} against Sector #${state.sector} defenses.`]
+          : (state.battle ? state.battle.log : [])
+      };
+      saveState();
+      render();
+    }
+
+    function playerAttack(useSkill) {
+      if (!state.battle || !state.battle.active) {
+        startBattle(true);
+      }
+      const hero = getSelectedHero();
+      const b = state.battle;
+
+      if (useSkill) {
+        if (state.energy < 15) {
+          showToast("Not enough Energy (need 15)!");
+          return;
+        }
+        state.energy -= 15;
+      }
+
+      const baseAtk = hero.atk + (hero.level - 1) * 10 + Math.floor(getSquadPower() * 0.08);
+      const dmg = useSkill ? Math.round(baseAtk * hero.skillMult) : baseAtk;
+      b.enemyHp = Math.max(0, b.enemyHp - dmg);
+      b.log.unshift(`${hero.name} dealt ${dmg} ${useSkill ? "SKILL" : "attack"} damage!`);
+
+      if (b.enemyHp <= 0) {
+        b.active = false;
+        const rewardGold = 80 + state.sector * 25;
+        const rewardXp = 35 + state.sector * 10;
+        state.gold += rewardGold;
+        state.wins += 1;
+        state.sector += 1;
+        gainXp(rewardXp);
+        updateQuestProgress();
+        b.log.unshift(`Victory! Earned +${rewardGold} Gold & +${rewardXp} XP. Advancing to Sector #${state.sector}.`);
+        showToast(`Victory! +${rewardGold} Gold`);
+        saveState();
+        render();
+        return;
+      }
+
+      const eDmg = Math.max(5, b.enemyAtk - Math.floor(state.buildings[2].level * 2));
+      b.playerHp = Math.max(0, b.playerHp - eDmg);
+      b.log.unshift(`Enemy counter-attacked for ${eDmg} damage.`);
+
+      if (b.playerHp <= 0) {
+        b.active = false;
+        b.log.unshift("Squad defeated! Upgrade your Base or Hero and tap 'New / Reset Siege'.");
+        showToast("Defeat! Upgrade & retry");
+      }
+
+      b.log = b.log.slice(0, 8);
+      saveState();
+      render();
+    }
+
+    function quickAutoSiege() {
+      const hero = getSelectedHero();
+      const rewardGold = 80 + state.sector * 25;
+      const rewardXp = 35 + state.sector * 10;
+      state.gold += rewardGold;
+      state.wins += 1;
+      state.sector += 1;
+      gainXp(rewardXp);
+      updateQuestProgress();
+      startBattle(false);
+      state.battle.log.unshift(`Auto-Siege cleared! ${hero.name} earned +${rewardGold} Gold & +${rewardXp} XP.`);
+      showToast(`Siege Cleared! +${rewardGold} Gold`);
+      saveState();
+      render();
+    }
+
+    function upgradeBuilding(id) {
+      const b = state.buildings.find(x => x.id === id);
+      const cost = Math.round(b.baseCost * Math.pow(1.45, b.level - 1));
+      if (state.gold < cost) {
+        showToast("Not enough Gold!");
+        return;
+      }
+      state.gold -= cost;
+      b.level += 1;
+      state.energy += b.energyBonus || 10;
+      state.upgradesDone += 1;
+      gainXp(20);
+      updateQuestProgress();
+      showToast(`${b.name} upgraded to LV. ${b.level}`);
+      saveState();
+      render();
+    }
+
+    function collectIncome() {
+      const goldGain = state.buildings.reduce((sum, b) => sum + (b.goldBonus || 10) * b.level, 0);
+      const energyGain = 15 + state.buildings[1].level * 5;
+      state.gold += goldGain;
+      state.energy += energyGain;
+      showToast(`Harvested +${goldGain} Gold & +${energyGain} Energy`);
+      saveState();
+      render();
+    }
+
+    function handleHeroAction(id) {
+      const h = state.heroes.find(x => x.id === id);
+      if (!h.unlocked) {
+        if (state.gold < h.cost) {
+          showToast("Not enough Gold to unlock!");
+          return;
+        }
+        state.gold -= h.cost;
+        h.unlocked = true;
+        state.selectedHeroId = h.id;
+        state.upgradesDone += 1;
+        gainXp(25);
+        updateQuestProgress();
+        showToast(`${h.name} unlocked & deployed!`);
+        startBattle(true);
+        return;
+      }
+
+      const upCost = Math.round(h.cost * 0.75 * h.level);
+      if (state.gold < upCost) {
+        showToast("Not enough Gold to upgrade!");
+        return;
+      }
+      state.gold -= upCost;
+      h.level += 1;
+      state.upgradesDone += 1;
+      gainXp(25);
+      updateQuestProgress();
+      showToast(`${h.name} upgraded to LV. ${h.level}`);
+      if (state.selectedHeroId === h.id) startBattle(false);
+      else {
+        saveState();
+        render();
+      }
+    }
+
+    function selectHero(id) {
+      state.selectedHeroId = id;
+      showToast("Active hero updated");
+      startBattle(true);
+    }
+
+    function claimQuest(id) {
+      const q = state.quests.find(x => x.id === id);
+      if (!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      state.gold += q.rewardGold;
+      gainXp(q.rewardXp);
+      showToast(`Claimed +${q.rewardGold} Gold & +${q.rewardXp} XP`);
+      saveState();
+      render();
+    }
+
+    function resetGame() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = initBattleState(defaultState());
+      showToast("Progress reset");
+      render();
+    }
+
+    function render() {
+      document.getElementById("lvlText").textContent = `LV. ${state.level}`;
+      document.getElementById("xpBar").style.width = `${Math.min(100, (state.xp / (state.level * 100)) * 100)}%`;
+      document.getElementById("goldVal").textContent = state.gold;
+      document.getElementById("energyVal").textContent = state.energy;
+      document.getElementById("powerVal").textContent = getSquadPower();
+
+      // Base list
+      const bContainer = document.getElementById("buildingsList");
+      bContainer.innerHTML = state.buildings.map(b => {
+        const cost = Math.round(b.baseCost * Math.pow(1.45, b.level - 1));
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">${b.name}</h3>
+                <p class="card-sub">${b.desc}</p>
+              </div>
+              <span class="badge">LV. ${b.level}</span>
+            </div>
+            <div class="card-actions">
+              <span class="cost-text">Upgrade Cost: ${cost} Gold</span>
+              <button class="btn" ${state.gold < cost ? "disabled" : ""} onclick="upgradeBuilding('${b.id}')">Upgrade</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Heroes list
+      const hContainer = document.getElementById("heroesList");
+      hContainer.innerHTML = state.heroes.map(h => {
+        const isSelected = state.selectedHeroId === h.id;
+        const upCost = Math.round(h.cost * 0.75 * h.level);
+        const atkNow = h.atk + (h.level - 1) * 10;
+        const hpNow = h.hp + (h.level - 1) * 25;
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">${h.name} ${isSelected ? "• (Active)" : ""}</h3>
+                <p class="card-sub">${h.role} • ATK ${atkNow} • HP ${hpNow} • Skill ${h.skillMult}x</p>
+              </div>
+              <span class="badge">${h.unlocked ? `LV. ${h.level}` : "Locked"}</span>
+            </div>
+            <div class="card-actions">
+              <span class="cost-text">${h.unlocked ? `Upgrade: ${upCost} Gold` : `Unlock: ${h.cost} Gold`}</span>
+              <div style="display:flex; gap:6px;">
+                ${h.unlocked && !isSelected ? `<button class="btn btn-green" onclick="selectHero('${h.id}')">Deploy</button>` : ""}
+                <button class="btn" ${state.gold < (h.unlocked ? upCost : h.cost) ? "disabled" : ""} onclick="handleHeroAction('${h.id}')">
+                  ${h.unlocked ? "Upgrade" : "Unlock"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Siege view
+      const hero = getSelectedHero();
+      const b = state.battle;
+      document.getElementById("sectorBadge").textContent = `Siege Sector #${state.sector}`;
+      document.getElementById("activeHeroLabel").textContent = `Active: ${hero.name}`;
+      document.getElementById("playerFighterName").textContent = `${hero.name} (LV.${hero.level})`;
+      document.getElementById("enemyFighterName").textContent = `Outpost Guard (Sec #${state.sector})`;
+
+      const pPct = Math.max(0, (b.playerHp / b.maxPlayerHp) * 100);
+      const ePct = Math.max(0, (b.enemyHp / b.maxEnemyHp) * 100);
+      document.getElementById("playerHpBar").style.width = `${pPct}%`;
+      document.getElementById("enemyHpBar").style.width = `${ePct}%`;
+      document.getElementById("playerHpText").textContent = `HP: ${b.playerHp} / ${b.maxPlayerHp}`;
+      document.getElementById("enemyHpText").textContent = `HP: ${b.enemyHp} / ${b.maxEnemyHp}`;
+
+      document.getElementById("attackBtn").disabled = !b.active;
+      document.getElementById("skillBtn").disabled = !b.active || state.energy < 15;
+      document.getElementById("battleLog").innerHTML = b.log.map(line => `<div>• ${line}</div>`).join("");
+
+      // Quests list
+      const qContainer = document.getElementById("questsList");
+      qContainer.innerHTML = state.quests.map(q => {
+        const done = q.progress >= q.target;
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">${q.title}</h3>
+                <p class="card-sub">${q.desc} (${q.progress}/${q.target})</p>
+              </div>
+              <span class="badge">+${q.rewardGold}G / +${q.rewardXp}XP</span>
+            </div>
+            <div class="card-actions">
+              <span class="cost-text">${q.claimed ? "Completed" : done ? "Ready to Claim!" : "In Progress"}</span>
+              <button class="btn btn-green" ${!done || q.claimed ? "disabled" : ""} onclick="claimQuest('${q.id}')">
+                ${q.claimed ? "Claimed" : "Claim"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
