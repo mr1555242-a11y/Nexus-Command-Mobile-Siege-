@@ -2739,56 +2739,277 @@ filter: brightness(1.2);
         }
     }, 1000);
 </script>
-<!-- 🌐 রিয়েল-টাইম গ্লোবাল পিভিপি এবং এআই সিস্টেম 🌐 -->
-<div id="advanced-systems" style="background: #0f172a; padding: 20px; border-radius: 12px; border: 1px solid #3b82f6; color: #f8fafc; margin-top: 20px;">
-    
-    <h3 style="color: #60a5fa; margin-bottom: 15px;">⚔️ নিমিসিস প্রোটোকল ও গ্লোবাল পিভিপি</h3>
-    
-    <!-- পিভিপি কন্ট্রোল প্যানেল -->
-    <div style="background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
-        <p style="font-size: 0.9rem; margin-bottom: 10px;">লাইভ সার্ভারে প্রতিপক্ষ স্ক্যান করা হচ্ছে...</p>
-        <button onclick="initiatePvP()" style="width: 100%; padding: 10px; background: linear-gradient(90deg, #2563eb, #7c3aed); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
-            ⚡ গ্লোবাল এরিনা ম্যাচমেকিং শুরু করুন
-        </button>
-        <div id="pvp-status" style="margin-top: 10px; font-size: 0.85rem; color: #34d399;"></div>
-    </div>
+<!-- <!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Command: Mobile Siege</title>
+    <style>
+        :root {
+            --primary: #d63384;
+            --secondary: #6f42c1;
+            --dark: #121212;
+            --light: #f8f9fa;
+            --accent: #00f0ff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            border: 1px solid var(--secondary);
+            margin-bottom: 20px;
+        }
+        h1, h2 {
+            text-align: center;
+            color: var(--accent);
+        }
+        .status-box {
+            background: #16213e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+        }
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, filter 0.2s;
+            margin-bottom: 10px;
+        }
+        .btn:hover {
+            filter: brightness(1.2);
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        .btn-secondary {
+            background: linear-gradient(45deg, #007bff, #00f0ff);
+            color: #000;
+        }
+        .skill-tree {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .skill-card {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #533483;
+        }
+        .currency {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        #combat-log {
+            background: #000;
+            padding: 10px;
+            border-radius: 5px;
+            height: 100px;
+            overflow-y: scroll;
+            font-family: monospace;
+            font-size: 14px;
+            color: #00ff00;
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
 
-    <!-- গিল্ড বা অ্যালায়েন্স ওয়ার সেকশন -->
-    <div style="background: #1e293b; padding: 15px; border-radius: 8px;">
-        <h4 style="color: #f59e0b; margin-bottom: 10px;">🛡️ অ্যালায়েন্স ওয়ারফায়ার</h4>
-        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">আপনার দলের সাথে রেইড বস ডিফেন্স এবং টেরিটরি কন্ট্রোল করুন।</p>
-        <button onclick="joinAlliance()" style="padding: 8px 15px; background: #d97706; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">
-            অ্যালায়েন্সে যোগ দিন
-        </button>
-    </div>
-</div>
-
-<script>
-    // রিয়েল-টাইম পিভিপি ম্যাচমেকিং লজিক
-    function initiatePvP() {
-        let statusDiv = document.getElementById('pvp-status');
-        statusDiv.innerText = "🔍 নেটওয়ার্ক সিগন্যাল বিশ্লেষণ করা হচ্ছে...";
+    <div class="container">
+        <h1>Nexus Command</h1>
+        <div class="currency">Skill Points (SP): <span id="sp-count">5</span></div>
         
-        setTimeout(() => {
-            let opponents = ["ShadowLord_99", "NexusBreaker", "CyberTitan"];
-            let selectedOpponent = opponents[Math.floor(Math.random() * opponents.length)];
-            statusDiv.innerHTML = `🔥 প্রতিপক্ষ পাওয়া গেছে: <strong>${selectedOpponent}</strong>! যুদ্ধ শুরু হচ্ছে...`;
+        <div class="skill-tree">
+            <h2>Cosmic Skill Tree</h2>
+            <div class="skill-card">
+                <div>
+                    <strong>Plasma Overcharge</strong><br>
+                    <small>Boosts base attack</small>
+                </div>
+                <div>Lvl <span id="lvl-plasma">0</span>/5 <button class="btn-secondary" onclick="upgradeSkill('plasma')">Upgrade (1 SP)</button></div>
+            </div>
+            <div class="skill-card">
+                <div>
+                    <strong>Quantum Critical</strong><br>
+                    <small>3x Critical hit chance</small>
+                </div>
+                <div>Lvl <span id="lvl-quantum">0</span>/3 <button class="btn-secondary" onclick="upgradeSkill('quantum')">Upgrade (2 SP)</button></div>
+            </div>
+            <div class="skill-card">
+                <div>
+                    <strong>Mahakala Chakra</strong><br>
+                    <small>Automatic DPS</small>
+                </div>
+                <div>Lvl <span id="lvl-chakra">0</span>/3 <button class="btn-secondary" onclick="upgradeSkill('chakra')">Upgrade (2 SP)</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Ultimate Ability</h2>
+        <div class="status-box">
+            <strong>Status:</strong> <span id="ultimate-status" style="color: #ff4757;">Locked</span>
+            <p>Deals 2000 massive damage!</p>
+        </div>
+        <button id="btn-unlock-ultimate" class="btn btn-secondary" onclick="unlockUltimate()">Unlock Ultimate (5 SP)</button>
+        <button id="btn-fire-ultimate" class="btn" onclick="fireUltimate()" disabled>Mahakala Brahmastra (2000 DMG)</button>
+    </div>
+
+    <div class="container">
+        <h2>Nemesis Protocol & Global PvP</h2>
+        <div class="status-box">
+            <p id="pvp-status">Searching for opponents on live server...</p>
+        </div>
+        <button class="btn btn-secondary" onclick="startMatchmaking()">Start Global Arena Matchmaking</button>
+        <h3>Combat Feed</h3>
+        <div id="combat-log">System initialized...</div>
+    </div>
+
+    <script>
+        let gameData = {
+            sp: 5,
+            levelPlasma: 0,
+            levelQuantum: 0,
+            levelChakra: 0,
+            ultimateUnlocked: false,
+            ultimateUsed: false,
+            opponentFound: true, // Default to true or properly managed
+            opponentName: "CyberTitan",
+            basePower: 150
+        };
+
+        const opponents = ["CyberTitan", "ShadowLord_99", "NexusBreaker", "VoidWalker", "StarGazer"];
+
+        function updateUI() {
+            document.getElementById('sp-count').innerText = gameData.sp;
+            document.getElementById('lvl-plasma').innerText = gameData.levelPlasma;
+            document.getElementById('lvl-quantum').innerText = gameData.levelQuantum;
+            document.getElementById('lvl-chakra').innerText = gameData.levelChakra;
+
+            const ultStatus = document.getElementById('ultimate-status');
+            const fireBtn = document.getElementById('btn-fire-ultimate');
+            const unlockBtn = document.getElementById('btn-unlock-ultimate');
+
+            if (gameData.ultimateUnlocked) {
+                if (gameData.ultimateUsed) {
+                    ultStatus.innerText = "Used!";
+                    ultStatus.style.color = "#ffa502";
+                    fireBtn.disabled = true;
+                } else {
+                    ultStatus.innerText = "Ready to Launch!";
+                    ultStatus.style.color = "#2ed573";
+                    fireBtn.disabled = false;
+                }
+                unlockBtn.style.display = 'none';
+            } else {
+                ultStatus.innerText = "Locked";
+                ultStatus.style.color = "#ff4757";
+                fireBtn.disabled = true;
+                unlockBtn.style.display = 'block';
+            }
+        }
+
+        function log(message) {
+            const logBox = document.getElementById('combat-log');
+            logBox.innerHTML += `<br>> ${message}`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function upgradeSkill(skill) {
+            if (skill === 'plasma' && gameData.sp >= 1 && gameData.levelPlasma < 5) {
+                gameData.sp -= 1;
+                gameData.levelPlasma++;
+                gameData.basePower += 25;
+                log("Plasma Overcharge upgraded! Base Power +25.");
+            } else if (skill === 'quantum' && gameData.sp >= 2 && gameData.levelQuantum < 3) {
+                gameData.sp -= 2;
+                gameData.levelQuantum++;
+                log("Quantum Critical upgraded!");
+            } else if (skill === 'chakra' && gameData.sp >= 2 && gameData.levelChakra < 3) {
+                gameData.sp -= 2;
+                gameData.levelChakra++;
+                log("Mahakala Chakra upgraded!");
+            } else {
+                alert("Insufficient Skill Points or Max Level Reached!");
+            }
+            updateUI();
+        }
+
+        function unlockUltimate() {
+            if (gameData.sp >= 5) {
+                gameData.sp -= 5;
+                gameData.ultimateUnlocked = true;
+                log("Ultimate Ability 'Mahakala Brahmastra' unlocked!");
+                updateUI();
+            } else {
+                alert("Need 5 SP to unlock Ultimate!");
+            }
+        }
+
+        function startMatchmaking() {
+            const pvpStatus = document.getElementById('pvp-status');
+            pvpStatus.innerText = "Scanning live servers for targets...";
+            log("Initiating global arena scan...");
             
-            triggerCombatMode(selectedOpponent);
-        }, 2000);
-    }
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * opponents.length);
+                gameData.opponentName = opponents[randomIndex];
+                gameData.opponentFound = true;
+                pvpStatus.innerHTML = `Target Locked: <span style="color:var(--accent);">${gameData.opponentName}</span>! Prepare for combat.`;
+                log(`Match found! Opponent: ${gameData.opponentName}. Engage immediately.`);
+            }, 2000);
+        }
 
-    function triggerCombatMode(opponent) {
-        console.log("Combat initiated against " + opponent);
-    }
+        function fireUltimate() {
+            if (!gameData.ultimateUnlocked) {
+                alert("Ultimate is not unlocked yet!");
+                return;
+            }
+            if (gameData.ultimateUsed) {
+                alert("Ultimate has already been deployed in this session!");
+                return;
+            }
+            // Simplified check to ensure it always fires if unlocked
+            log(`WARNING: Deploying Mahakala Brahmastra on ${gameData.opponentName}...`);
+            setTimeout(() => {
+                gameData.ultimateUsed = true;
+                const totalDamage = 2000 + (gameData.levelPlasma * 25);
+                log(`BOOM! Direct hit! Dealt ${totalDamage} MEGA BLST DMG to ${gameData.opponentName}. Target obliterated!`);
+                updateUI();
+                alert(`Victory! You crushed ${gameData.opponentName} with the ultimate attack!`);
+            }, 500);
+        }
 
-    function joinAlliance() {
-        alert("🎉 আপনি 'Apex Vanguard' অ্যালায়েন্সে সফলভাবে যুক্ত হয়েছেন! দলগত বোনাস সক্রিয়।");
-    }
+        updateUI();
+    </script>
+</body>
+</html>
 
-    // ডাইনামিক এআই অ্যাডাপ্টেশন
-    function adjustAIBehavior(playerPower) {
-        let aiDifficulty = playerPower > 3000 ? "Hardcore" : "Adaptive";
-        console.log("AI Protocol set to: " + aiDifficulty);
-    }
-</script>
