@@ -1728,4 +1728,89 @@
 
   updateBossUI();
 </script>
-``` এটি আপনার গেমে বসালে একটি সক্রিয় বস চ্যালেঞ্জ তৈরি হয়ে যাবে।
+``` 
+
+<style>
+  .god-mode-container {
+    background: linear-gradient(135deg, #2b0b14, #1a0208);
+    border: 2px solid #ff0055;
+    padding: 20px;
+    border-radius: 15px;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 450px;
+    margin: 20px auto;
+    box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+    text-align: center;
+  }
+  .god-title {
+    color: #ff3366;
+    margin-top: 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 1.5em;
+    text-shadow: 0 0 10px #ff0055;
+  }
+  .ultimate-btn {
+    background: linear-gradient(45deg, #ff0055, #ffcc00);
+    border: none;
+    color: #000;
+    padding: 15px 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    width: 100%;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 15px rgba(255, 204, 0, 0.5);
+  }
+  .ultimate-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(255, 204, 0, 0.8);
+  }
+  .energy-orb {
+    font-size: 2em;
+    margin: 10px 0;
+  }
+</style>
+
+<div class="god-mode-container">
+  <h3 class="god-title">⚡ ব্রহ্মাস্ত্ৰ ক্ষমতা</h3>
+  <div class="energy-orb">✨ অসীম শক্তি সক্রিয়</div>
+  <button class="ultimate-btn" onclick="activateGodMode()">মহাপ্রলয় আঘাত</button>
+</div>
+
+<script>
+  function activateGodMode() {
+    const bossHpFill = document.getElementById('boss-hp-fill');
+    
+    if (bossHpFill) {
+      bossHpFill.style.width = '0%';
+      
+      if (typeof currentBossHp !== 'undefined') {
+        currentBossHp = 0;
+      }
+      
+      const log = document.getElementById('raid-log');
+      if (log) {
+        const logEntry = document.createElement('div');
+        logEntry.style.color = '#ff3366';
+        logEntry.style.fontWeight = 'bold';
+        logEntry.textContent = '💥 মহাপ্রলয় আঘাত! শত্রু তাৎক্ষণিকভাবে ভস্মীভূত!';
+        log.prepend(logEntry);
+      }
+
+      setTimeout(() => {
+        alert('অপ্রতিরোধ্য জয়! মহাবিশ্বে আপনার ক্ষমতার কোনো তুলনা নেই!');
+        if (typeof updateBossUI === 'function') {
+          currentBossHp = typeof bossMaxHp !== 'undefined' ? bossMaxHp : 5000;
+          updateBossUI();
+        }
+      }, 500);
+
+    } else {
+      alert('সক্রিয় কোনো রেইড বস পাওয়া যায়নি!');
+    }
+  }
+</script>
+
