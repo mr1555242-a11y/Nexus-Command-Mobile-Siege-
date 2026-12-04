@@ -2739,3 +2739,56 @@ filter: brightness(1.2);
         }
     }, 1000);
 </script>
+<!-- 🌐 রিয়েল-টাইম গ্লোবাল পিভিপি এবং এআই সিস্টেম 🌐 -->
+<div id="advanced-systems" style="background: #0f172a; padding: 20px; border-radius: 12px; border: 1px solid #3b82f6; color: #f8fafc; margin-top: 20px;">
+    
+    <h3 style="color: #60a5fa; margin-bottom: 15px;">⚔️ নিমিসিস প্রোটোকল ও গ্লোবাল পিভিপি</h3>
+    
+    <!-- পিভিপি কন্ট্রোল প্যানেল -->
+    <div style="background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+        <p style="font-size: 0.9rem; margin-bottom: 10px;">লাইভ সার্ভারে প্রতিপক্ষ স্ক্যান করা হচ্ছে...</p>
+        <button onclick="initiatePvP()" style="width: 100%; padding: 10px; background: linear-gradient(90deg, #2563eb, #7c3aed); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+            ⚡ গ্লোবাল এরিনা ম্যাচমেকিং শুরু করুন
+        </button>
+        <div id="pvp-status" style="margin-top: 10px; font-size: 0.85rem; color: #34d399;"></div>
+    </div>
+
+    <!-- গিল্ড বা অ্যালায়েন্স ওয়ার সেকশন -->
+    <div style="background: #1e293b; padding: 15px; border-radius: 8px;">
+        <h4 style="color: #f59e0b; margin-bottom: 10px;">🛡️ অ্যালায়েন্স ওয়ারফায়ার</h4>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">আপনার দলের সাথে রেইড বস ডিফেন্স এবং টেরিটরি কন্ট্রোল করুন।</p>
+        <button onclick="joinAlliance()" style="padding: 8px 15px; background: #d97706; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">
+            অ্যালায়েন্সে যোগ দিন
+        </button>
+    </div>
+</div>
+
+<script>
+    // রিয়েল-টাইম পিভিপি ম্যাচমেকিং লজিক
+    function initiatePvP() {
+        let statusDiv = document.getElementById('pvp-status');
+        statusDiv.innerText = "🔍 নেটওয়ার্ক সিগন্যাল বিশ্লেষণ করা হচ্ছে...";
+        
+        setTimeout(() => {
+            let opponents = ["ShadowLord_99", "NexusBreaker", "CyberTitan"];
+            let selectedOpponent = opponents[Math.floor(Math.random() * opponents.length)];
+            statusDiv.innerHTML = `🔥 প্রতিপক্ষ পাওয়া গেছে: <strong>${selectedOpponent}</strong>! যুদ্ধ শুরু হচ্ছে...`;
+            
+            triggerCombatMode(selectedOpponent);
+        }, 2000);
+    }
+
+    function triggerCombatMode(opponent) {
+        console.log("Combat initiated against " + opponent);
+    }
+
+    function joinAlliance() {
+        alert("🎉 আপনি 'Apex Vanguard' অ্যালায়েন্সে সফলভাবে যুক্ত হয়েছেন! দলগত বোনাস সক্রিয়।");
+    }
+
+    // ডাইনামিক এআই অ্যাডাপ্টেশন
+    function adjustAIBehavior(playerPower) {
+        let aiDifficulty = playerPower > 3000 ? "Hardcore" : "Adaptive";
+        console.log("AI Protocol set to: " + aiDifficulty);
+    }
+</script>
