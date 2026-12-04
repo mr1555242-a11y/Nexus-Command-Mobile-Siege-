@@ -2323,34 +2323,3 @@ transition: transform 0.2s, filter 0.2s;
 transform: scale(1.05);
 filter: brightness(1.2);
 }
-</style>
-​<div class="adaptive-hud">
-<div style="font-size: 0.9em; color: #aaa; margin-bottom: 5px;">🤖 নিউরাল নেটওয়ার্ক স্ট্যাটাস</div>
-<div class="ai-status" id="ai-state">বিশ্লেষণরত...</div>
-<div class="adaptation-log" id="adaptive-feed">
-> খেলোয়াড়ের কৌশল স্ক্যান করা হচ্ছে...
-
-> দুর্বলতা চিহ্নিত করার চেষ্টা চলছে...
-</div>
-<!-- এখানে ফাংশন নামের মাঝের স্পেসটি সরিয়ে দেওয়া হয়েছে -->
-<button class="neuro-btn" onclick="triggerNeuralAdaptation()">নিমেসিস প্রোটোকল সক্রিয়</button>
-</div>
-​<script>
-const TACTICS = [
-{ name: 'আক্রমণাত্মক পাল্টা চাল', log: 'শত্রু আপনার আক্রমণের ধরন বুঝে পাল্টা আক্রমণ শুরু করেছে!' },
-{ name: 'রিসোর্স অবরোধ', log: 'এআই আপনার রিসোর্স উৎপাদনের গতি সাময়িকভাবে ব্যাহত করেছে!' },
-{ name: 'কৌশলগত পিছু হটা', log: 'শত্রু পিছু হটার ভান করে আপনাকে ফাঁদে ফেলার চেষ্টা করছে!' }
-];
-​function triggerNeuralAdaptation() {
-const randomTactic = TACTICS[Math.floor(Math.random() * TACTICS.length)];
-const feed = document.getElementById('adaptive-feed');
-const aiState = document.getElementById('ai-state');
-​aiState.textContent = 'অ্যাডাপ্টিভ মোড সক্রিয়';
-aiState.style.color = '#ff1744';
-​const newLog = document.createElওement('div');
-newLog.style.color = '#ff9900';
-newLog.innerHTML = > আপডেট: ${randomTactic.name}<br>> ${randomTactic.log};
-feed.prepend(newLog);
-​if (navigator.vibrate) {
-navigator.vibrate([200, 100, 200]);
-}
