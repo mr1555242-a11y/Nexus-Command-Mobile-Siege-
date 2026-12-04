@@ -1223,4 +1223,117 @@
   </script>
 </body>
 </html>
+<style>
+  #leaderboard-container {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 20px;
+    border-radius: 15px;
+    font-family: sans-serif;
+    max-width: 400px;
+    margin: 20px auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  #leaderboard-container h3 {
+    text-align: center;
+    color: #4ecca3;
+    margin-top: 0;
+  }
+  #leaderboard-container ol {
+    padding-left: 20px;
+  }
+  #leaderboard-container li {
+    margin-bottom: 8px;
+    font-size: 1.1em;
+    border-bottom: 1px solid #333;
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .score-input {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+  }
+  .score-input input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+    color: #111;
+  }
+  .score-input button {
+    padding: 8px 15px;
+    background: #4ecca3;
+    border: none;
+    border-radius: 5px;
+    color: #1a1a2e;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+
+<div id="leaderboard-container">
+  <h3>🏆 সেরা খেলোয়াড়</h3>
+  <ol id="score-list"></ol>
+  <div class="score-input">
+    <input type="text" id="player-name" placeholder="আপনার নাম" maxlength="20">
+    <button type="button" onclick="submitScore()">জমা দিন</button>
+  </div>
+</div>
+
+<script>
+  function getCurrentPowerScore() {
+    // পেজে "POWER" লেখা থাকা এলিমেন্ট খুঁজে তার পরের বা কাছের সংখ্যা নেওয়ার চেষ্টা
+    const allElements = Array.from(document.querySelectorAll('div, span, p, h1, h2, h3, h4, strong'));
+    const powerLabel = allElements.find(el => el.children.length === 0 && el.textContent.trim().toUpperCase() === 'POWER');
+
+    if (powerLabel && powerLabel.nextElementSibling) {
+      const num = parseInt(powerLabel.nextElementSibling.textContent.replace(/[^\d]/g, ''), 10);
+      if (!Number.isNaN(num)) return num;
+    }
+
+    // fallback স্কোর যদি POWER এলিমেন্ট না পাওয়া যায়
+    return Math.floor(Math.random() * 500) + 1500;
+  }
+
+  function updateLeaderboard() {
+    const scores = JSON.parse(localStorage.getItem('gameScores')) || [];
+    scores.sort((a, b) => b.score - a.score);
+
+    const list = document.getElementById('score-list');
+    list.innerHTML = '';
+
+    scores.slice(0, 5).forEach(item => {
+      const li = document.createElement('li');
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = item.name;
+
+      const scoreSpan = document.createElement('span');
+      scoreSpan.textContent = String(item.score);
+
+      li.appendChild(nameSpan);
+      li.appendChild(scoreSpan);
+      list.appendChild(li);
+    });
+  }
+
+  function submitScore() {
+    const nameInput = document.getElementById('player-name');
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    const score = getCurrentPowerScore();
+    const scores = JSON.parse(localStorage.getItem('gameScores')) || [];
+    scores.push({ name, score });
+    localStorage.setItem('gameScores', JSON.stringify(scores));
+
+    nameInput.value = '';
+    updateLeaderboard();
+  }
+
+  updateLeaderboard();
+</script>
 
