@@ -2258,93 +2258,7 @@
   .adaptive-hud {
     background: radial-gradient(circle, #1a001a 0%, #000000 100%);
     border: 2px solid var(--nemesis-red);
-    padding: 20px;
-    border-radius: 15px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-    box-shadow: 0 0 30px rgba(255, 23, 68, 0.4);
-    text-align: center;
-  }
-  .ai-status {
-    font-size: 1.6em;
-    font-weight: bold;
-    color: var(--neural-glow);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    animation: neural-pulse 1.5s infinite alternate;
-  }
-  @keyframes neural-pulse {
-    from { text-shadow: 0 0 5px #00e5ff, 0 0 10px #00e5ff; }
-    to { text-shadow: 0 0 20px #00e5ff, 0 0 30px #00e5ff; }
-  }
-  .adaptation-log {
-    background: rgba(0,0,0,0.7);
-    border-left: 4px solid var(--nemesis-red);
-    padding: 15px;
-    text-align: left;
-    font-family: monospace;
-    font-size: 0.95em;
-    color: #00ff66;
-    margin: 15px 0;
-    border-radius: 0 5px 5px 0;
-    max-height: 120px;
-    overflow-y: auto;
-  }
-  .neuro-btn {
-    background: linear-gradient(45deg, #d50000, #ff5252);
-    border: none;
-    color: white;
-    padding: 15px 30px;
-    font-size: 1.2em;
-    font-weight: bold;
-    border-radius: 40px;
-    cursor: pointer;
-    width: 100%;
-    box-shadow: 0 0 20px rgba(213, 0, 0, 0.6);
-    transition: transform 0.2s, filter 0.2s;
-  }
-  .neuro-btn:hover {
-    transform: scale(1.05);
-    filter: brightness(1.2);
-  }
-</style>
-
-<div class="adaptive-hud">
-  <div style="font-size: 0.9em; color: #aaa; margin-bottom: 5px;">🤖 নিউরাল নেটওয়ার্ক স্ট্যাটাস</div>
-  <div class="ai-status" id="ai-state">বিশ্লেষণরত...</div>
-  <div class="adaptation-log" id="adaptive-feed">
-    > খেলোয়াড়ের কৌশল স্ক্যান করা হচ্ছে...<br>
-    > দুর্বলতা চিহ্নিত করার চেষ্টা চলছে...
-  </div>
-  <button class="neuro-btn" onclick="triggerNeural Adaptation()">নিমেসিস প্রোটোকল সক্রিয়</button>
-</div>
-
-<script>
-  const TACTICS = [
-    { name: 'আক্রমণাত্মক পাল্টা চাল', log: 'শত্রু আপনার আক্রমণের ধরন বুঝে পাল্টা আক্রমণ শুরু করেছে!' },
-    { name: 'রিসোর্স অবরোধ', log: 'এআই আপনার রিসোর্স উৎপাদনের গতি সাময়িকভাবে ব্যাহত করেছে!' },
-    { name: 'কৌশলগত পিছু হটা', log: 'শত্রু পিছু হটার ভান করে আপনাকে ফাঁদে ফেলার চেষ্টা করছে!' }
-  ];
-
-  function triggerNeuralAdaptation() {
-    const randomTactic = TACTICS[Math.floor(Math.random() * TACTICS.length)];
-    const feed = document.getElementById('adaptive-feed');
-    const aiState = document.getElementById('ai-state');
-
-    aiState.textContent = 'অ্যাডাপ্টিভ মোড সক্রিয়';
-    aiState.style.color = '#ff1744';
-
-    const newLog = document.createElement('div');
-    newLog.style.color = '#ff9900';
-    newLog.innerHTML = `> আপডেট: ${randomTactic.name}<br>> ${randomTactic.log}`;
-    feed.prepend(newLog);
-
-    // ভাইব্রেশন ফিডব্যাক (যদি সমর্থিত হয়)
-    if (navigator.vibrate) {
-      navigator.vibrate([200, 100, 200]);
-    }
+    
 
     alert(`সতর্কতা! নিউরাল নেমেসিস আপনার কৌশলের সাথে খাপ খাইয়ে নিয়েছে: ${randomTactic.name}`);
   }
@@ -2433,7 +2347,7 @@ const feed = document.getElementById('adaptive-feed');
 const aiState = document.getElementById('ai-state');
 ​aiState.textContent = 'অ্যাডাপ্টিভ মোড সক্রিয়';
 aiState.style.color = '#ff1744';
-​const newLog = document.createElement('div');
+​const newLog = document.createElওement('div');
 newLog.style.color = '#ff9900';
 newLog.innerHTML = > আপডেট: ${randomTactic.name}<br>> ${randomTactic.log};
 feed.prepend(newLog);
