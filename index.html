@@ -2008,4 +2008,134 @@
     }
   }
 </script>
+<style>
+  :root {
+    --cosmic-bg: radial-gradient(circle at center, #1b0638 0%, #080214 100%);
+    --nebula-glow: #e040fb;
+    -- portal-border: #00e5ff;
+  }
+
+  .ultimate-cosmic-container {
+    background: var(--cosmic-bg);
+    border: 3px solid var(--nebula-glow);
+    padding: 25px;
+    border-radius: 20px;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 480px;
+    margin: 25px auto;
+    box-shadow: 0 0 40px rgba(224, 64, 251, 0.5);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cosmic-title {
+    color: #ffd600;
+    margin-top: 0;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 1.8em;
+    text-shadow: 0 0 15px #ff6d00;
+    animation: pulse-gold 2s infinite;
+  }
+
+  .dimension-portal {
+    background: rgba(0, 229, 255, 0.1);
+    border: 2px dashed var(--portal-border);
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px 0;
+  }
+
+  .dimension-status {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #00e5ff;
+    margin-bottom: 10px;
+  }
+
+  .reality-stabilizer {
+    width: 100%;
+    background-color: #333;
+    height: 15px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 15px;
+  }
+
+  #stability-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #d32f2f, #388e3c, #1976d2);
+    width: 100%;
+    transition: width 0.5s;
+  }
+
+  .realm-btn {
+    background: linear-gradient(45deg, #d500f9, #00b0ff);
+    border: none;
+    color: white;
+    padding: 18px 35px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 0 25px rgba(213, 0, 249, 0.6);
+    transition: transform 0.3s, filter 0.3s;
+  }
+
+  .realm-btn:hover {
+    transform: scale(1.08);
+    filter: brightness(1.3);
+  }
+
+  @keyframes pulse-gold {
+    0% { text-shadow: 0 0 10px #ff6d00; }
+    50% { text-shadow: 0 0 25px #ffd600; }
+    100% { text-shadow: 0 0 10px #ff6d00; }
+  }
+</style>
+
+<div class="ultimate-cosmic-container">
+  <h3 class="cosmic-title">🌌 মাল্টিভার্স ডাইমেনশন</h3>
+  <div class="dimension-portal">
+    <div class="dimension-status" id="realm-name">মেইন টাইমলাইন</div>
+    <p id="realm-hazard" style="color: #ff8a80; font-weight: bold;">স্থিতিশীল বাস্তবতার স্তর।</p>
+    <div class="reality-stabilizer">
+      <div id="stability-fill"></div>
+    </div>
+  </div>
+  <button class="realm-btn" onclick="shiftReality()">নতুন ডাইমেনশনে প্রবেশ</button>
+</div>
+
+<script>
+  let currentStability = 100;
+  const REALMS = [
+    { name: '🌌 মেইন টাইমলাইন', hazard: 'সবকিছু শান্ত ও স্বাভাবিক।', stabilityDrain: 0 },
+    { name: '🔥 নরককুণ্ড ডাইমেনশন', hazard: 'প্রতি সেকেন্ডে রিসোর্স পুড়ে ছাই হচ্ছে!', stabilityDrain: 25 },
+    { name: '⚡ সাইবারনেটিক গ্রিড', hazard: 'টেকনোলজি ওভারলোড, উৎপাদন দ্বিগুণ!', stabilityDrain: 50 },
+    { name: '⏳ টাইম ভয়েড রিলম', hazard: 'অতীতের বসরা পুনরায় জেগে উঠেছে!', stabilityDrain: 75 }
+  ];
+
+  function shiftReality() {
+    const randomRealm = REALMS[Math.floor(Math.random() * REALMS.length)];
+    document.getElementById('realm-name').textContent = randomRealm.name;
+    document.getElementById('realm-hazard').textContent = randomRealm.hazard;
+
+    currentStability = 100 - randomRealm.stabilityDrain;
+    document.getElementById('stability-fill').style.width = currentStability + '%';
+
+    if (randomRealm.stabilityDrain > 0) {
+      alert(`সতর্কতা! আপনি একটি অস্থির ডাইমেনশনে প্রবেশ করেছেন: ${randomRealm.name}`);
+    } else {
+      alert('শান্তি ফিরে এসেছে। আপনার সাম্রাজ্য নিরাপদ।');
+    }
+
+    // এখানে মূল গেমের ইকোনমি ও গেমপ্লে লুপ পরিবর্তনের লজিক যুক্ত হবে
+    if (typeof applyRealmModifiers === 'function') {
+      applyRealmModifiers(randomRealm);
+    }
+  }
+</script>
 
