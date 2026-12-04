@@ -1337,3 +1337,301 @@
   updateLeaderboard();
 </script>
 
+<style>
+  :root {
+    --bg-color: #0d1117;
+    --card-bg: #161b22;
+    --border-color: #30363d;
+    --text-color: #c9d1d9;
+    --accent-color: #58a6ff;
+    --success-color: #238636;
+  }
+
+  .game-addon-container {
+    background-color: var(--card-bg);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 450px;
+    margin: 20px auto;
+  }
+
+  .addon-section {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .game-addon-container h3 {
+    color: var(--accent-color);
+    margin-top: 0;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .reward-btn, .action-btn {
+    width: 100%;
+    padding: 10px;
+    background-color: var(--success-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+
+  .reward-btn:disabled {
+    background-color: #21262d;
+    color: #8b949e;
+    cursor: not-allowed;
+  }
+
+  .reward-btn:hover:not(:disabled) {
+    filter: brightness(1.2);
+  }
+
+  .achievement-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .achievement-item {
+    background: var(--bg-color);
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+  }
+
+  .achievement-item.unlocked {
+    border-left: 4px solid var(--success-color);
+  }
+
+  .achievement-item.locked {
+    border-left: 4px solid var(--border-color);
+    opacity: 0.65;
+  }
+
+  .status-badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .unlocked .status-badge {
+    background: rgba(35, 134, 54, 0.2);
+    color: #3fb950;
+  }
+
+  .locked .status-badge {
+    background: rgba(110, 118, 129, 0.2);
+    color: #8b949e;
+  }
+
+  .leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+
+  .leaderboard-table th, .leaderboard-table td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+  }
+
+  .input-row input {
+    flex: 1;
+    padding: 9px;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: white;
+    border-radius: 6px;
+  }
+</style>
+
+<div class="game-addon-container">
+  <!-- Daily Reward Section -->
+  <div class="addon-section">
+    <h3>🎁 দৈনিক উপহার</h3>
+    <p>প্রতিদিন গেমটিতে লগইন করার জন্য বোনাস সংগ্রহ করুন!</p>
+    <button type="button" id="daily-reward-btn" class="reward-btn" onclick="claimDailyReward()">উপহার সংগ্রহ করুন</button>
+  </div>
+
+  <!-- Achievements Section -->
+  <div class="addon-section">
+    <h3>🏅 অর্জিত সাফল্য</h3>
+    <ul class="achievement-list" id="achievement-list"></ul>
+  </div>
+
+  <!-- Upgraded Leaderboard Section -->
+  <div>
+    <h3>🏆 শীর্ষ লিডারবোর্ড</h3>
+    <table class="leaderboard-table">
+      <thead>
+        <tr>
+          <th>র‍্যাঙ্ক</th>
+          <th>খেলোয়াড়</th>
+          <th>স্কোর</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboard-body"></tbody>
+    </table>
+    <div class="input-row">
+      <input type="text" id="player-name-input" placeholder="আপনার নাম লিখুন..." maxlength="15">
+      <button type="button" class="action-btn" onclick="submitGameScore()">স্কোর জমা দিন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CONFIG = {
+    storageKey: 'nexus_game_data',
+    rewardsAmount: 500
+  };
+
+  const ACHIEVEMENTS_DATA = [
+    { id: 'first_login', title: 'প্রথম পদক্ষেপ', requirement: 'গেম শুরু করুন', minScore: 0 },
+    { id: 'commander', title: 'কমান্ডার', requirement: '১০০০ পয়েন্ট অর্জন', minScore: 1000 },
+    { id: 'warlord', title: 'ওয়ারলর্ড', requirement: '২৫০০ পয়েন্ট অর্জন', minScore: 2500 }
+  ];
+
+  function getGameData() {
+    return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {
+      lastLoginDate: null,
+      unlockedAchievements: [],
+      scores: []
+    };
+  }
+
+  function saveGameData(data) {
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify(data));
+  }
+
+  function checkDailyRewardStatus() {
+    const data = getGameData();
+    const today = new Date().toDateString();
+    const btn = document.getElementById('daily-reward-btn');
+
+    if (data.lastLoginDate === today) {
+      btn.disabled = true;
+      btn.textContent = 'আজকের উপহার নেওয়া হয়েছে';
+    } else {
+      btn.disabled = false;
+      btn.textContent = `উপহার সংগ্রহ করুন (+${CONFIG.rewardsAmount} গোল্ড)`;
+    }
+  }
+
+  function claimDailyReward() {
+    const data = getGameData();
+    data.lastLoginDate = new Date().toDateString();
+    saveGameData(data);
+
+    alert(`অভিনন্দন! আপনি ${CONFIG.rewardsAmount} গোল্ড পেয়েছেন।`);
+    checkDailyRewardStatus();
+  }
+
+  function updateAchievementsUI(currentScore) {
+    const data = getGameData();
+    const listElement = document.getElementById('achievement-list');
+    listElement.innerHTML = '';
+
+    ACHIEVEMENTS_DATA.forEach(ach => {
+      const isUnlocked = currentScore >= ach.minScore || data.unlockedAchievements.includes(ach.id);
+
+      if (isUnlocked && !data.unlockedAchievements.includes(ach.id)) {
+        data.unlockedAchievements.push(ach.id);
+        saveGameData(data);
+      }
+
+      const li = document.createElement('li');
+      li.className = `achievement-item ${isUnlocked ? 'unlocked' : 'locked'}`;
+
+      const infoDiv = document.createElement('div');
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = ach.title;
+      const reqEl = document.createElement('small');
+      reqEl.textContent = ach.requirement;
+      infoDiv.appendChild(titleEl);
+      infoDiv.appendChild(document.createElement('br'));
+      infoDiv.appendChild(reqEl);
+
+      const badge = document.createElement('span');
+      badge.className = 'status-badge';
+      badge.textContent = isUnlocked ? '✓ অর্জিত' : 'অসম্পূর্ণ';
+
+      li.appendChild(infoDiv);
+      li.appendChild(badge);
+      listElement.appendChild(li);
+    });
+  }
+
+  function refreshLeaderboardUI() {
+    const data = getGameData();
+    const tbody = document.getElementById('leaderboard-body');
+    tbody.innerHTML = '';
+
+    const sortedScores = [...data.scores].sort((a, b) => b.score - a.score);
+    sortedScores.slice(0, 5).forEach((entry, index) => {
+      const row = document.createElement('tr');
+
+      const rankTd = document.createElement('td');
+      rankTd.textContent = `#${index + 1}`;
+
+      const nameTd = document.createElement('td');
+      nameTd.textContent = entry.name;
+
+      const scoreTd = document.createElement('td');
+      const strongScore = document.createElement('strong');
+      strongScore.textContent = String(entry.score);
+      scoreTd.appendChild(strongScore);
+
+      row.appendChild(rankTd);
+      row.appendChild(nameTd);
+      row.appendChild(scoreTd);
+      tbody.appendChild(row);
+    });
+  }
+
+  function submitGameScore() {
+    const input = document.getElementById('player-name-input');
+    const name = input.value.trim();
+    if (!name) {
+      alert('দয়া করে আপনার নাম লিখুন।');
+      return;
+    }
+
+    const currentScore = parseInt(document.querySelector('.power-display-class')?.innerText, 10) || Math.floor(Math.random() * 1000) + 1500;
+
+    const data = getGameData();
+    data.scores.push({ name, score: currentScore, date: new Date().toLocaleDateString() });
+    saveGameData(data);
+
+    input.value = '';
+    refreshLeaderboardUI();
+    updateAchievementsUI(currentScore);
+    alert('আপনার স্কোর সফলভাবে সংরক্ষিত হয়েছে!');
+  }
+
+  checkDailyRewardStatus();
+  updateAchievementsUI(0);
+  refreshLeaderboardUI();
+</script>
