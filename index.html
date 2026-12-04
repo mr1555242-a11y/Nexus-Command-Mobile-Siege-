@@ -1909,4 +1909,103 @@
 
   updatePrestigeUI();
 </script>
+<style>
+  .weather-event-container {
+    background: linear-gradient(135deg, #0f2027, #203043, #2c5364);
+    border: 2px solid #00d2ff;
+    padding: 20px;
+    border-radius: 15px;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 450px;
+    margin: 20px auto;
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+    text-align: center;
+  }
+  .weather-title {
+    color: #00f2fe;
+    margin-top: 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 1.5em;
+    text-shadow: 0 0 10px #00c6ff;
+  }
+  .conditions-display {
+    background: rgba(0,0,0,0.5);
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 5px solid #4facfe;
+  }
+  .event-alert {
+    animation: pulse 2s infinite;
+    color: #ffb300;
+    font-weight: bold;
+  }
+  @keyframes pulse {
+    0% { opacity: 0.8; }
+    50% { opacity: 1; }
+    100% { opacity: 0.8; }
+  }
+  .tactical-btn {
+    background: linear-gradient(45deg, #00c6ff, #0072ff);
+    border: none;
+    color: white;
+    padding: 12px 25px;
+    font-size: 1.1em;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    width: 100%;
+    transition: transform 0.2s, background 0.3s;
+  }
+  .tactical-btn:hover {
+    transform: scale(1.04);
+    background: linear-gradient(45deg, #0072ff, #00c6ff);
+  }
+</style>
+
+<div class="weather-event-container">
+  <h3 class="weather-title">🌐 আবহাওয়া ও রণক্ষেত্র</h3>
+  <div class="conditions-display">
+    বর্তমান পরিস্থিতি: <br><span id="weather-state" style="font-size: 1.3em; font-weight: bold; color: #fff;">স্বাভাবিক</span>
+    <div style="margin-top: 10px; font-size: 0.9em; color: #a1c4fd;" id="weather-effect">শক্তি পুনরুদ্ধার স্বাভাবিক।</div>
+  </div>
+  <div class="event-alert" id="active-event">কোনো তাৎক্ষণিক বিপদ নেই।</div>
+  <button class="tactical-btn" onclick="triggerTacticalEvent()" style="margin-top: 15px;">পরিস্থিতি পর্যবেক্ষণ</button>
+</div>
+
+<script>
+  const WEATHERS = [
+    { name: '☀️ পরিষ্কার আকাশ', effect: 'শক্তি পুনরুদ্ধার স্বাভাবিক।', penalty: 1.0 },
+    { name: '⛈️ অ্যাসিড বৃষ্টি', effect: 'এনার্জি পুনরুদ্ধার ৫০% মন্থর!', penalty: 0.5 },
+    { name: '❄️ তীব্র তুষারপাত', effect: 'ইউনিট মুভমেন্ট ধীর, উৎপাদন হ্রাস!', penalty: 0.7 }
+  ];
+
+  const EVENTS = [
+    { name: 'শান্ত পরিবেশ', desc: 'কোনো তাৎক্ষণিক বিপদ নেই।' },
+    { name: '⚠️ অতর্কিত অ্যামবুশ!', desc: 'শত্রুরা ঘাঁটি আক্রমণ করছে!' },
+    { name: '⚡ বিদ্যুৎ চমকানি', desc: 'কমান্ড সেন্টারে সাময়িক বিভ্রান্তি।' }
+  ];
+
+  function triggerTacticalEvent() {
+    const randomWeather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+    const randomEvent = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+
+    document.getElementById('weather-state').textContent = randomWeather.name;
+    document.getElementById('weather-effect').textContent = randomWeather.effect;
+    document.getElementById('active-event').textContent = `${randomEvent.name} - ${randomEvent.desc}`;
+
+    if (randomEvent.name !== 'শান্ত পরিবেশ') {
+      alert(`সতর্কতা! রণক্ষেত্রে পরিবর্তন এসেছে: ${randomEvent.name}`);
+    } else {
+      alert('পরিস্থিতি শান্ত। কৌশল গুছিয়ে নেওয়ার উপযুক্ত সময়।');
+    }
+
+    // এখানে মূল গেমের ইকোনমি বা এনার্জি রেট পরিবর্তনের লজিক যুক্ত হবে
+    if (typeof energyRecoveryRate !== 'undefined') {
+      energyRecoveryRate *= randomWeather.penalty;
+    }
+  }
+</script>
 
