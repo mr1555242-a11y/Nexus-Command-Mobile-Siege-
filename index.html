@@ -3066,3 +3066,204 @@ filter: brightness(1.2);
         console.log("AI Protocol set to: " + aiDifficulty);
     }
 </script>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Command: Global Edition</title>
+    <style>
+        :root {
+            --bg: #070b16;
+            --surface: #10182b;
+            --text: #f8fafc;
+            --primary: #3b82f6;
+            --accent: #10b981;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .controls-container {
+            margin-bottom: 20px;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .copy-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        button.action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button.action-btn:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Nexus Command: Global Siege</h1>
+    
+    <div class="controls-container">
+        <button class="copy-btn" onclick="copyGameCode()">📋 সম্পূর্ণ কোড কপি করুন</button>
+    </div>
+
+    <div id="security-warning" style="color: #ef4444; display: none; font-weight: bold;">⚠️ Security Integrity Alert!</div>
+
+    <div class="dashboard-grid">
+        <!-- 1. ক্লাউড সেভ হাব -->
+        <div class="card">
+            <h3>☁️ ক্লাউড সিঙ্ক</h3>
+            <p id="cloud-status">স্ট্যাটাস: স্থানীয়ভাবে সংরক্ষিত</p>
+            <button class="action-btn" onclick="syncCloudSave()">ক্লাউডে ডেটা সিঙ্ক করুন</button>
+        </div>
+
+        <!-- 2. ডেইলি রিওয়ার্ড -->
+        <div class="card">
+            <h3>📅 দৈনিক উপস্থিতি বোনাস</h3>
+            <button class="action-btn" id="reward-btn" onclick="claimReward()">দৈনিক উপহার দাবি করুন</button>
+        </div>
+
+        <!-- 3. থিম কাস্টমাইজেশন -->
+        <div class="card">
+            <h3>🎨 কমান্ড সেন্টার থিম</h3>
+            <select onchange="setTheme(this.value)" style="padding: 8px; border-radius: 4px; background: var(--bg); color: var(--text);">
+                <option value="#070b16">মহাজাগতিক ব্ল্যাক</option>
+                <option value="#1e1b4b">রক্তিম নেবুলা</option>
+                <option value="#064e3b">টক্সিক জোন</option>
+            </select>
+        </div>
+
+        <!-- 4. অ্যানালিটিক্স ড্যাশবোর্ড -->
+        <div class="card">
+            <h3>📊 গেমপ্লে অ্যানালিটিক্স</h3>
+            <p>মোট সেশন টাইম: <span id="session-time">0</span> মিনিট</p>
+            <p>অ্যাক্টিভিটি লেভেল: <span id="activity-lvl">Normal</span></p>
+        </div>
+    </div>
+
+    <script>
+        // কোড কপি করার ফাংশন
+        function copyGameCode() {
+            const fullCode = document.documentElement.outerHTML;
+            navigator.clipboard.writeText(fullCode).then(() => {
+                alert("কোড সফলভাবে ক্লিপবোর্ডে কপি করা হয়েছে!");
+            }).catch(err => {
+                console.error('কপি করতে ব্যর্থ হয়েছে:', err);
+            });
+        }
+
+        // গেম স্টেট এবং অ্যান্টি-চিট ইনিশিয়ালাইজেশন
+        let gameData = {
+            gold: 1000,
+            level: 1,
+            lastLogin: null,
+            checksum: 0
+        };
+
+        function generateChecksum(data) {
+            return data.gold * 31 + data.level * 7;
+        }
+
+        function verifyIntegrity() {
+            if (gameData.checksum !== 0 && gameData.checksum !== generateChecksum(gameData)) {
+                document.getElementById('security-warning').style.display = 'block';
+                console.error("Anti-Cheat Triggered: Memory modification detected!");
+                return false;
+            }
+            return true;
+        }
+
+        // ডেইলি রিওয়ার্ড লজিক
+        function claimReward() {
+            if(!verifyIntegrity()) return;
+            
+            const now = new Date().toDateString();
+            if (gameData.lastLogin === now) {
+                alert("আপনি আজ ইতিমধ্যে উপহার গ্রহণ করেছেন!");
+                return;
+            }
+
+            gameData.gold += 500;
+            gameData.lastLogin = now;
+            gameData.checksum = generateChecksum(gameData);
+            alert("অভিনন্দন! ৫০০ সোনা যোগ করা হয়েছে।");
+            document.getElementById('reward-btn').disabled = true;
+        }
+
+        // ক্লাউড সেভ সিমুলেশন
+        function syncCloudSave() {
+            document.getElementById('cloud-status').innerText = "স্ট্যাটাস: ক্লাউডে সিঙ্ক করা হচ্ছে...";
+            setTimeout(() => {
+                localStorage.setItem('nexus_save_v1', JSON.stringify(gameData));
+                document.getElementById('cloud-status').innerText = "স্ট্যাটাস: ক্লাউডে সফলভাবে সংরক্ষিত!";
+            }, 1000);
+        }
+
+        // থিম চেঞ্জার
+        function setTheme(colorHex) {
+            document.documentElement.style.setProperty('--bg', colorHex);
+            logAnalytics("Theme Changed to " + colorHex);
+        }
+
+        // অ্যানালিটিক্স ট্র্যাকার
+        function logAnalytics(action) {
+            console.log(`[Analytics Event]: ${action} at ${new Date().toISOString()}`);
+        }
+
+        // সেশন টাইমার
+        let minutes = 0;
+        setInterval(() => {
+            minutes++;
+            document.getElementById('session-time').innerText = minutes;
+            if(minutes > 30) document.getElementById('activity-lvl').innerText = "Hardcore Strategist";
+        }, 60000);
+
+        // প্রাথমিক সেটআপ
+        window.onload = () => {
+            if(localStorage.getItem('nexus_save_v1')) {
+                gameData = JSON.parse(localStorage.getItem('nexus_save_v1'));
+                if(!verifyIntegrity()) return;
+            }
+            gameData.checksum = generateChecksum(gameData);
+            console.log("Game Engine Initialized Securely.");
+        };
+    </script>
+</body>
+</html>
