@@ -1635,3 +1635,97 @@
   updateAchievementsUI(0);
   refreshLeaderboardUI();
 </script>
+<style>
+  .raid-container {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    padding: 20px;
+    border-radius: 12px;
+    color: #c9d1d9;
+    font-family: Arial, sans-serif;
+    max-width: 450px;
+    margin: 20px auto;
+  }
+  .raid-header {
+    color: #ff7b72;
+    text-align: center;
+    margin-top: 0;
+  }
+  .boss-health-bar {
+    background: #0d1117;
+    border-radius: 10px;
+    height: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+    border: 1px solid #30363d;
+  }
+  #boss-hp-fill {
+    background: #ff7b72;
+    width: 100%;
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .raid-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: #da3633;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .raid-btn:hover { background-color: #b31d18; }
+  #raid-log {
+    margin-top: 15px;
+    font-size: 0.9em;
+    color: #8b949e;
+    max-height: 100px;
+    overflow-y: auto;
+  }
+</style>
+
+<div class="raid-container">
+  <h3 class="raid-header">👹 রেইড বস অ্যাটাক</h3>
+  <p>বস HP:</p>
+  <div class="boss-health-bar">
+    <div id="boss-hp-fill"></div>
+  </div>
+  <button class="raid-btn" onclick="attackRaidBoss()">বসকে আক্রমণ করুন</button>
+  <div id="raid-log"></div>
+</div>
+
+<script>
+  let bossMaxHp = 5000;
+  let currentBossHp = 5000;
+
+  function updateBossUI() {
+    const percentage = (currentBossHp / bossMaxHp) * 100;
+    document.getElementById('boss-hp-fill').style.width = percentage + '%';
+  }
+
+  function attackRaidBoss() {
+    const powerEl = document.querySelector('.current-power-class'); 
+    const playerPower = powerEl ? parseInt(powerEl.innerText, 10) : 1500;
+    
+    const damage = Math.floor(playerPower * 0.8);
+    currentBossHp -= damage;
+    
+    if (currentBossHp < 0) currentBossHp = 0;
+    updateBossUI();
+
+    const log = document.getElementById('raid-log');
+    const logEntry = document.createElement('div');
+    logEntry.textContent = `আপনি ${damage} ড্যামেজ দিয়েছেন!`;
+    log.prepend(logEntry);
+
+    if (currentBossHp === 0) {
+      alert('অভিনন্দন! আপনি রেইড বসকে পরাজিত করেছেন!');
+      currentBossHp = bossMaxHp; 
+      updateBossUI();
+    }
+  }
+
+  updateBossUI();
+</script>
+``` এটি আপনার গেমে বসালে একটি সক্রিয় বস চ্যালেঞ্জ তৈরি হয়ে যাবে।
