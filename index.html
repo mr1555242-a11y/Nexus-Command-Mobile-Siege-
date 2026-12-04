@@ -1813,4 +1813,100 @@
     }
   }
 </script>
+<style>
+  .prestige-container {
+    background: linear-gradient(135deg, #1a0f26, #2d1340);
+    border: 2px solid #9c27b0;
+    padding: 20px;
+    border-radius: 15px;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 450px;
+    margin: 20px auto;
+    box-shadow: 0 0 25px rgba(156, 39, 176, 0.4);
+    text-align: center;
+  }
+  .prestige-title {
+    color: #e040fb;
+    margin-top: 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 1.6em;
+    text-shadow: 0 0 10px #9c27b0;
+  }
+  .prestige-stats {
+    background: rgba(0,0,0,0.4);
+    padding: 10px;
+    border-radius: 10px;
+    margin: 15px 0;
+    font-size: 1.1em;
+  }
+  .prestige-btn {
+    background: linear-gradient(45deg, #7b1fa2, #e040fb);
+    border: none;
+    color: white;
+    padding: 15px 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    width: 100%;
+    transition: transform 0.2s, background 0.3s;
+    box-shadow: 0 0 15px rgba(224, 64, 251, 0.5);
+  }
+  .prestige-btn:hover {
+    transform: scale(1.05);
+    background: linear-gradient(45deg, #8e24aa, #ea80fc);
+  }
+</style>
+
+<div class="prestige-container">
+  <h3 class="prestige-title">🌀 মহাকাল চক্র (প্রেস্টিন)</h3>
+  <div class="prestige-stats">
+    বর্তমান প্রেস্টিন লেভেল: <span id="prestige-level">0</span><br>
+    ক্ষমতার গুণক (Multiplier): <span id="multiplier">1.0x</span>
+  </div>
+  <p><small>সর্বোচ্চ শক্তি অর্জন করে মহাজাগতিক শক্তি আনলক করুন!</small></p>
+  <button class="prestige-btn" onclick="triggerPrestige()">মহাজাগতিক পুনর্জন্ম</button>
+</div>
+
+<script>
+  let pLevel = parseInt(localStorage.getItem('user_prestige_level')) || 0;
+  let pMultiplier = parseFloat(localStorage.getItem('user_prestige_multi')) || 1.0;
+
+  function updatePrestigeUI() {
+    document.getElementById('prestige-level').textContent = pLevel;
+    document.getElementById('multiplier').textContent = pMultiplier.toFixed(1) + 'x';
+  }
+
+  function triggerPrestige() {
+    // এখানে মূল গেমের পাওয়ার বা লেভেল চেক করার লজিক যুক্ত হবে
+    const powerEl = document.querySelector('.current-power-class');
+    const currentPower = powerEl ? parseInt(powerEl.innerText, 10) : 2000;
+
+    if (currentPower < 2000 && pLevel === 0) {
+      alert('পুনর্জন্মের জন্য অন্তত ২০০০ পাওয়ার প্রয়োজন!');
+      return;
+    }
+
+    if (confirm('সতর্কতা: আপনার গেমের প্রগতি রিসেট হবে কিন্তু স্থায়ী শক্তি বৃদ্ধি পাবে। নিশ্চিত?')) {
+      pLevel++;
+      pMultiplier += 0.5;
+
+      localStorage.setItem('user_prestige_level', pLevel);
+      localStorage.setItem('user_prestige_multi', pMultiplier);
+
+      // মূল গেমের ভেরিয়েবল রিসেট (উদাহরণস্বরূপ)
+      if (typeof currentBossHp !== 'undefined') currentBossHp = 5000;
+      
+      updatePrestigeUI();
+      alert(`অভিনন্দন! আপনি মহাকাল চক্রে প্রবেশ করেছেন। আপনার শক্তি এখন ${pMultiplier}x গুণ কার্যকরী!`);
+      
+      // পেজ রিলোড দিয়ে নতুন শক্তি কার্যকর করা
+      location.reload();
+    }
+  }
+
+  updatePrestigeUI();
+</script>
 
