@@ -2138,4 +2138,115 @@
     }
   }
 </script>
+<style>
+  :root {
+    --esports-gold: #ffd700;
+    --esports-dark: #0a0b10;
+    --alliance-blue: #00e5ff;
+  }
+
+  .esports-hub {
+    background: linear-gradient(135deg, #0f1016, #1a1c29);
+    border: 2px solid var(--esports-gold);
+    padding: 25px;
+    border-radius: 20px;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 500px;
+    margin: 25px auto;
+    box-shadow: 0 0 35px rgba(255, 215, 0, 0.3);
+    text-align: center;
+  }
+
+  .hub-title {
+    color: var(--esports-gold);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 1.8em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px var(--esports-gold);
+  }
+
+  .tournament-banner {
+    background: rgba(255, 215, 0, 0.1);
+    border-left: 4px solid var(--esports-gold);
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .live-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background-color: #ff3333;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: flash 1s infinite;
+  }
+
+  @keyframes flash {
+    0% { opacity: 1; }
+    50% { opacity: 0.3; }
+    100% { opacity: 1; }
+  }
+
+  .btn-tournament {
+    background: linear-gradient(45deg, #b8860b, #ffd700);
+    border: none;
+    color: #000;
+    padding: 16px 30px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-tournament:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 25px rgba(255, 215, 0, 0.4);
+  }
+</style>
+
+<div class="esports-hub">
+  <h3 class="hub-title">🏆 গ্লোবাল চ্যাম্পিয়নশিপ</h3>
+  <p style="color: #888; font-size: 0.9em;">বিশ্বমঞ্চে শ্রেষ্ঠত্বের লড়াই</p>
+  
+  <div class="tournament-banner">
+    <div style="font-weight: bold; color: var(--esports-gold); margin-bottom: 5px;">
+      <span class="live-indicator"></span>গ্র্যান্ড গ্লোবাল লিগ - সিজন ১
+    </div>
+    <div id="registration-status" style="font-size: 0.95em;">নিবন্ধন চলছে: দল গঠন করুন!</div>
+  </div>
+
+  <div style="background: rgba(0,0,0,0.6); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+    বর্তমান শীর্ষ জোট: <span style="color: var(--alliance-blue); font-weight: bold;">[APEX] ইনভিন্সিবল</span><br>
+    প্রাইজ পুল: <span style="color: var(--esports-gold); font-weight: bold;">$10,000 সমমানের সম্পদ</span>
+  </div>
+
+  <button class="btn-tournament" onclick="registerTournament()">টুর্নামেন্টে নিবন্ধন করুন</button>
+</div>
+
+<script>
+  let isRegistered = false;
+
+  function registerTournament() {
+    if (!isRegistered) {
+      const teamName = prompt('আপনার অ্যালায়েন্স বা দলের নাম লিখুন:');
+      if (teamName && teamName.trim() !== '') {
+        isRegistered = true;
+        document.getElementById('registration-status').innerHTML = `নিবন্ধিত দল: <span style="color:#00e5ff; font-weight:bold;">${teamName}</span>`;
+        document.querySelector('.btn-tournament').textContent = 'যুদ্ধক্ষেত্রের জন্য প্রস্তুত';
+        document.querySelector('.btn-tournament').style.background = '#2e7d32';
+        document.querySelector('.btn-tournament').style.color = '#fff';
+        alert(`অভিনন্দন! ${teamName} সফলভাবে গ্লোবাল চ্যাম্পিয়নশিপে নিবন্ধিত হয়েছে।`);
+      }
+    } else {
+      alert('আপনার দল ইতিমধ্যেই টুর্নামেন্টের জন্য প্রস্তুত!');
+    }
+  }
+</script>
 
