@@ -417,9 +417,233 @@
       padding: 12px 24px;
       font-size: 1rem;
     }
-  </style>
+ /* === Nexus Polish & Harvest UI === */
+.nc-hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+.nc-stat-box {
+  background: #0b101b;
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.nc-stat-label { font-size: 11px; color: #9ca3af; text-transform: uppercase; }
+.nc-stat-value { font-size: 15px; font-weight: 700; margin-top: 2px; }
+.nc-gold { color: #f59e0b; }
+.nc-energy { color: #22d3ee; }
+.nc-combo { color: #10b981; }
+
+.nc-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+.nc-card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.nc-badge {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.15);
+  color: #22d3ee;
+}
+.nc-btn {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #061018;
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  transition: transform 0.1s ease, opacity 0.2s ease;
+}
+.nc-btn:active { transform: scale(0.97); }
+.nc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.nc-btn-gold {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  margin-top: 8px;
+}
+.nc-pulse { animation: ncCardPulse 0.28s ease; }
+@keyframes ncCardPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.015); border-color: #22d3ee; }
+  100% { transform: scale(1); }
+}
+.nc-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1f2937;
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 9999;
+  white-space: nowrap;
+}
+.nc-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+ </style>
 </head>
-<body>
+<script>
+(() => {
+  const ncState = {
+    gold: 120,
+    energy: 100,
+    maxEnergy: 100,
+    nexusLevel: 1,
+    combo: 1,
+    lastTapTime: 0
+  };
+
+  const els = {
+    gold: document.getElementById("ncGoldDisplay"),
+    energy: document.getElementById("ncEnergyDisplay"),
+    combo: document.getElementById("ncComboDisplay"),
+    badge: document.getElementById("ncNexusBadge"),
+    harvestBtn: document.getElementById("ncHarvestBtn"),
+    upgradeBtn: document.getElementById("ncUpgradeBtn"),
+    card: document.getElementById("ncHarvestCard"),
+    toast: document.getElementById("ncToastBox")
+  };
+
+  if (!els.harvestBtn || !els.upgradeBtn) return;
+
+  let toastTimer = null;
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+  }
+
+  function pulseCard() {
+    els.card.classList.remove("nc-pulse");
+    void els.card.offsetWidth;
+    els.card.classList.add("nc-pulse");
+  }
+
+  function getUpgradeCost() {
+    return 100 * ncState.nexusLevel;
+  }
+
+  function updateCombo() {
+    const now = Date.now();
+    ncState.combo = (now - ncState.lastTapTime <= 1200)
+      ? Math.min(ncState.combo + 1, 10)
+      : 1;
+    ncState.lastTapTime = now;
+  }
+
+  function render() {
+    const cost = getUpgradeCost();
+    els.gold.textContent = ncState.gold.toLocaleString();
+    els.energy.textContent = `${ncState.energy}/${ncState.maxEnergy}`;
+    els.combo.textContent = `${ncState.combo}x`;
+    els.badge.textContent = `Nexus Lv. ${ncState.nexusLevel}`;
+    els.harvestBtn.disabled = ncState.energy < 10;
+    els.upgradeBtn.disabled = ncState.gold < cost;
+    els.upgradeBtn.textContent = `Upgrade Nexus (Cost: ${cost} Gold)`;
+  }
+
+  els.harvestBtn.addEventListener("click", () => {
+    if (ncState.energy < 10) {
+      showToast("পর্যাপ্ত Energy নেই!");
+      return;
+    }
+    updateCombo();
+    ncState.energy -= 10;
+    const gained = 25 * ncState.nexusLevel * ncState.combo;
+    ncState.gold += gained;
+    pulseCard();
+    showToast(`+${gained} Gold (${ncState.combo}x Combo)`);
+    render();
+  });
+
+  els.upgradeBtn.addEventListener("click", () => {
+    const cost = getUpgradeCost();
+    if (ncState.gold < cost) {
+      showToast("পর্যাপ্ত Gold নেই!");
+      return;
+    }
+    ncState.gold -= cost;
+    ncState.nexusLevel += 1;
+    ncState.maxEnergy += 20;
+    ncState.energy = Math.min(ncState.energy + 20, ncState.maxEnergy);
+    pulseCard();
+    showToast(`Nexus আপগ্রেড হয়ে Lv. ${ncState.nexusLevel} হয়েছে!`);
+    render();
+  });
+
+  setInterval(() => {
+    if (ncState.energy < ncState.maxEnergy) {
+      ncState.energy = Math.min(ncState.energy + 5, ncState.maxEnergy);
+      render();
+    }
+  }, 2000);
+
+  render();
+})();
+</script>
+ <body> <!-- === Nexus Harvest & Combo UI === -->
+<div class="nc-hud">
+  <div class="nc-stat-box">
+    <div class="nc-stat-label">Gold</div>
+    <div class="nc-stat-value nc-gold" id="ncGoldDisplay">0</div>
+  </div>
+  <div class="nc-stat-box">
+    <div class="nc-stat-label">Energy</div>
+    <div class="nc-stat-value nc-energy" id="ncEnergyDisplay">100/100</div>
+  </div>
+  <div class="nc-stat-box">
+    <div class="nc-stat-label">Combo</div>
+    <div class="nc-stat-value nc-combo" id="ncComboDisplay">1x</div>
+  </div>
+</div>
+
+<div class="nc-card" id="ncHarvestCard">
+  <div class="nc-card-title">
+    <span>Resource Harvest Pro</span>
+    <span class="nc-badge" id="ncNexusBadge">Nexus Lv. 1</span>
+  </div>
+  <p style="margin: 0 0 10px; color: #9ca3af; font-size: 13px;">
+    ১০ Energy খরচ করে Gold সংগ্রহ করুন এবং দ্রুত ট্যাপ করে Combo বাড়ান।
+  </p>
+  <button class="nc-btn" id="ncHarvestBtn" type="button">
+    Harvest Gold (-10 Energy)
+  </button>
+  <button class="nc-btn nc-btn-gold" id="ncUpgradeBtn" type="button">
+    Upgrade Nexus (Cost: 100 Gold)
+  </button>
+</div>
+
+<div class="nc-toast" id="ncToastBox" role="status" aria-live="polite"></div>
+
   <script>
     const CONFIG = {
       enableCoyoteTime: true,
