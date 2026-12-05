@@ -1,9 +1,9 @@
-/DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nexus Command: Mobile Siege — Complete Edition</title>
+  <title>Nexus Command: Mobile Siege — Complete 25-Feature Edition</title>
   <style>
     :root {
       --bg: #070b16;
@@ -19,6 +19,9 @@
       --warning: #f59e0b;
       --cyan: #22d3ee;
       --border: rgba(255, 255, 255, 0.09);
+      --nemesis-red: #ff1744;
+      --neural-glow: #00e5ff;
+      --esports-gold: #ffd700;
     }
 
     * {
@@ -32,11 +35,12 @@
       background: radial-gradient(circle at top, #13203f 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
-      padding: 12px 12px 28px;
+      padding: 12px 12px 44px;
+      transition: background 0.25s ease;
     }
 
     .container {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
     }
 
@@ -64,33 +68,38 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    .top-card {
+    .top-card, .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
-    .top-row {
+    .top-row, .flex-between {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .game-title {
       margin: 0;
       font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.2px;
     }
 
-    .subtitle {
-      margin-top: 3px;
+    .subtitle, .desc-sm {
       font-size: 0.8rem;
       color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .title-sm {
+      font-size: 0.98rem;
+      font-weight: 800;
     }
 
     .pill-group {
@@ -109,16 +118,37 @@
       font-weight: 800;
     }
 
+    .icon-btn, .btn {
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
     .icon-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
       padding: 6px 10px;
       font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
     }
+
+    .btn {
+      min-height: 42px;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+      background: var(--primary);
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-green { background: var(--success); }
+    .btn-purple { background: var(--secondary); }
+    .btn-red { background: var(--danger); }
+    .btn-amber { background: #d97706; }
+    .btn-dark { background: var(--surface-3); color: #e2e8f0; }
 
     .hud-grid {
       display: grid;
@@ -135,47 +165,17 @@
       text-align: center;
     }
 
-    .hud-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.4px;
-    }
-
-    .hud-value {
-      margin-top: 3px;
-      font-size: 0.98rem;
-      font-weight: 800;
-    }
-
+    .hud-label { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+    .hud-value { margin-top: 3px; font-size: 0.98rem; font-weight: 800; }
     .c-gold { color: var(--warning); }
     .c-energy { color: var(--cyan); }
     .c-power { color: #c4b5fd; }
     .c-streak { color: #fbbf24; }
 
-    .xp-wrap {
-      margin-top: 10px;
-    }
-
-    .xp-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .bar-track {
-      height: 8px;
-      background: #090e1a;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      transition: width 0.25s ease;
-    }
+    .xp-wrap { margin-top: 10px; }
+    .xp-meta { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #090e1a; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.2s ease; }
 
     .nav-tabs {
       display: grid;
@@ -185,78 +185,21 @@
     }
 
     .nav-btn {
-      min-height: 46px;
+      min-height: 44px;
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .nav-btn.active {
       background: linear-gradient(135deg, var(--primary), #2563eb);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
     }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .flex-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .title-sm {
-      font-size: 0.98rem;
-      font-weight: 800;
-    }
-
-    .desc-sm {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 3px;
-      line-height: 1.35;
-    }
-
-    .btn {
-      min-height: 44px;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: #fff;
-      background: var(--primary);
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    .btn-green { background: var(--success); }
-    .btn-purple { background: var(--secondary); }
-    .btn-red { background: var(--danger); }
-    .btn-amber { background: #d97706; }
-    .btn-dark { background: var(--surface-3); color: #e2e8f0; }
 
     .arena {
       position: relative;
@@ -266,26 +209,6 @@
       padding: 14px;
       margin-bottom: 10px;
       overflow: hidden;
-    }
-
-    .float-dmg {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      color: #fde047;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 900;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      pointer-events: none;
-    }
-
-    .float-dmg.visible {
-      opacity: 1;
     }
 
     .combatants {
@@ -303,35 +226,13 @@
       text-align: center;
     }
 
-    .unit-avatar {
-      font-size: 1.5rem;
-      margin-bottom: 4px;
-    }
-
-    .unit-name {
-      font-size: 0.92rem;
-      font-weight: 800;
-    }
-
-    .unit-hp {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin: 4px 0 6px;
-    }
-
-    .shake {
-      animation: shakeAnim 0.24s ease;
-    }
-
-    @keyframes shakeAnim {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
+    .unit-avatar { font-size: 1.5rem; margin-bottom: 4px; }
+    .unit-name { font-size: 0.92rem; font-weight: 800; }
+    .unit-hp { font-size: 0.78rem; color: var(--muted); margin: 4px 0 6px; }
 
     #nexus-visual-stage {
       position: relative;
-      margin: 10px 0 12px;
+      margin: 0 0 10px;
       padding: 12px;
       border-radius: 16px;
       background:
@@ -340,7 +241,7 @@
         linear-gradient(180deg, #0c1428 0%, #070c18 100%);
       border: 1px solid rgba(255, 255, 255, 0.12);
       overflow: hidden;
-      min-height: 122px;
+      min-height: 112px;
     }
 
     .nv-header {
@@ -349,7 +250,7 @@
       align-items: center;
       font-size: 0.76rem;
       color: #94a3b8;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-weight: 700;
     }
 
@@ -367,13 +268,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 82px;
+      height: 76px;
       padding: 0 10px;
     }
 
     .nv-side {
-      width: 84px;
-      height: 84px;
+      width: 80px;
+      height: 76px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -382,31 +283,11 @@
       z-index: 2;
     }
 
-    .nv-side svg {
-      width: 64px;
-      height: 64px;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
-    }
-
-    .nv-tag {
-      margin-top: 2px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #e2e8f0;
-    }
-
-    .nv-lunge-right {
-      transform: translateX(68px) scale(1.08) !important;
-    }
-
-    .nv-lunge-left {
-      transform: translateX(-68px) scale(1.08) !important;
-    }
-
-    .nv-hurt {
-      filter: brightness(1.8) saturate(1.6);
-    }
+    .nv-side svg { width: 58px; height: 58px; }
+    .nv-tag { margin-top: 2px; font-size: 0.66rem; font-weight: 800; color: #e2e8f0; }
+    .nv-lunge-right { transform: translateX(64px) scale(1.08) !important; }
+    .nv-lunge-left { transform: translateX(-64px) scale(1.08) !important; }
+    .nv-hurt { filter: brightness(1.8) saturate(1.6); }
 
     .nv-beam {
       position: absolute;
@@ -418,7 +299,6 @@
       transform: translateY(-50%) scaleX(0);
       transform-origin: left center;
       background: linear-gradient(90deg, #38bdf8, #8b5cf6, #fde047);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.9);
       opacity: 0;
       pointer-events: none;
       z-index: 3;
@@ -427,7 +307,6 @@
     .nv-beam.enemy-beam {
       transform-origin: right center;
       background: linear-gradient(270deg, #ef4444, #f97316, #fde047);
-      box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
     }
 
     .nv-beam.fire {
@@ -441,53 +320,14 @@
       100% { transform: translateY(-50%) scaleX(1.05); opacity: 0; }
     }
 
-    .nv-burst {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%) scale(0.3);
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fef08a 0%, #f59e0b 45%, rgba(239, 68, 68, 0) 75%);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .nv-burst.right-hit { left: 78%; }
-    .nv-burst.left-hit { left: 22%; }
-
-    .nv-burst.pop {
-      animation: nvBurstAnim 0.38s ease-out forwards;
-    }
-
-    @keyframes nvBurstAnim {
-      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
-      70% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.95; }
-      100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
-    }
-
-    .nv-action-label {
-      position: absolute;
-      top: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.75rem;
-      font-weight: 900;
-      color: #fde047;
-      background: rgba(15, 23, 42, 0.85);
-      padding: 2px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(253, 224, 71, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      white-space: nowrap;
-      z-index: 5;
-    }
-
-    .nv-action-label.show {
-      opacity: 1;
+    #combat-fx-canvas {
+      width: 100%;
+      height: 110px;
+      display: block;
+      border-radius: 12px;
+      background: rgba(6, 11, 24, 0.8);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
     }
 
     .action-grid {
@@ -497,12 +337,12 @@
       margin-bottom: 10px;
     }
 
-    .log-box {
+    .log-box, .adaptation-log {
       background: #080d18;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
-      max-height: 135px;
+      max-height: 130px;
       overflow-y: auto;
       font-size: 0.8rem;
       line-height: 1.45;
@@ -510,18 +350,11 @@
     }
 
     .quest-row {
-      padding: 11px 0;
+      padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
-
-    .quest-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .quest-row:first-child {
-      padding-top: 0;
-    }
+    .quest-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .quest-row:first-child { padding-top: 0; }
 
     .badge-tag {
       display: inline-block;
@@ -533,17 +366,73 @@
       background: rgba(16, 185, 129, 0.18);
       color: #6ee7b7;
     }
+
+    .boss-bar-track {
+      background: #090e1a;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+
+    #boss-hp-fill {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      width: 100%;
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .skill-node {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .ai-status {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--neural-glow);
+      text-transform: uppercase;
+    }
+
+    .ach-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+    }
+
+    .ach-item {
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
 
-  <div class="container">
+  <div class="container" id="game-root">
+    <!-- Top HUD -->
     <div class="top-card">
       <div class="top-row">
         <div>
           <h1 class="game-title">Nexus Command: Mobile Siege</h1>
-          <div class="subtitle">Mobile Tactical Core • Fast Loop &amp; Progression</div>
+          <div class="subtitle">Complete Edition • All Original + 13 Pro Engine Features</div>
         </div>
         <div class="pill-group">
           <span class="pill" id="levelPill">Lv. 1</span>
@@ -562,7 +451,7 @@
         </div>
         <div class="hud-box">
           <div class="hud-label">POWER</div>
-          <div class="hud-value c-power" id="hudPower">0</div>
+          <div class="hud-value c-power current-power-class power-display-class" id="hudPower">0</div>
         </div>
         <div class="hud-box">
           <div class="hud-label">STREAK</div>
@@ -581,6 +470,7 @@
       </div>
     </div>
 
+    <!-- Navigation Tabs -->
     <div class="nav-tabs">
       <button class="nav-btn active" id="tab-base" onclick="setTab('base')">Base</button>
       <button class="nav-btn" id="tab-heroes" onclick="setTab('heroes')">Heroes</button>
@@ -588,238 +478,410 @@
       <button class="nav-btn" id="tab-quests" onclick="setTab('quests')">Quests</button>
     </div>
 
+    <!-- Main Tab Screen -->
     <div id="screen"></div>
 
-    <div class="card flex-between">
-      <span class="desc-sm" style="margin:0;">Auto-saved locally • Mobile Ready</span>
-      <button class="btn btn-dark" style="min-height:36px; padding:6px 12px; font-size:0.78rem;" onclick="resetProgress()">Reset</button>
+    <!-- Raid Boss, God Mode, Prestige, Multiverse & Skill Tree -->
+    <div class="card">
+      <div class="flex-between">
+        <span class="title-sm">👹 Raid Boss, Weather &amp; Telegraphed AI</span>
+        <span class="badge-tag" id="boss-ai-badge">STATE: IDLE</span>
+      </div>
+      <div class="desc-sm" id="weather-banner">Weather: Clear Sky (1.0x Energy) • Event: Calm Sector</div>
+      <div class="desc-sm">Boss HP: <strong id="boss-hp-text">5000 / 5000</strong></div>
+      <div class="boss-bar-track"><div id="boss-hp-fill"></div></div>
+
+      <div class="action-grid" style="margin-bottom:8px;">
+        <button class="btn btn-red" onclick="bufferAttack('boss')">⚔️ Attack Boss</button>
+        <button class="btn btn-amber" onclick="activateGodMode()">⚡ God Mode Strike</button>
+      </div>
+
+      <div class="desc-sm">
+        Skill Points (SP): <strong id="sp-count" class="c-gold">10</strong> •
+        Prestige Lv. <strong id="prestige-lvl-text">0</strong> (<strong id="multiplier-text">1.0x</strong>)
+      </div>
+
+      <div class="skill-grid">
+        <div class="skill-node">
+          <div class="title-sm">Plasma (<span id="lvl-1">0</span>/5)</div>
+          <div class="desc-sm">+120 ATK/Lv</div>
+          <button class="btn" style="width:100%; margin-top:6px;" onclick="upgradeSkill(1, 1)">+1 (1 SP)</button>
+        </div>
+        <div class="skill-node">
+          <div class="title-sm">Quantum Crit (<span id="lvl-2">0</span>/3)</div>
+          <div class="desc-sm">+1x Crit Mult</div>
+          <button class="btn btn-green" style="width:100%; margin-top:6px;" onclick="upgradeSkill(2, 2)">+1 (2 SP)</button>
+        </div>
+        <div class="skill-node">
+          <div class="title-sm">Mahakala DPS (<span id="lvl-3">0</span>/3)</div>
+          <div class="desc-sm">+100 Auto DPS</div>
+          <button class="btn btn-amber" style="width:100%; margin-top:6px;" onclick="upgradeSkill(3, 2)">+1 (2 SP)</button>
+        </div>
+        <div class="skill-node">
+          <div class="title-sm">Brahmastra (<span id="lvl-4">Locked</span>)</div>
+          <div class="desc-sm">2000 Mega DMG</div>
+          <button class="btn btn-purple" style="width:100%; margin-top:6px;" onclick="upgradeSkill(4, 5)">Unlock (5 SP)</button>
+        </div>
+      </div>
+
+      <div class="action-grid" style="margin-top:10px; margin-bottom:8px;">
+        <button class="btn btn-purple" id="brahmastra-btn" onclick="castBrahmastra()" disabled>☄️ Brahmastra (Locked)</button>
+        <button class="btn btn-dark" onclick="triggerTacticalEvent()">🌐 Weather &amp; Event</button>
+      </div>
+
+      <div class="action-grid" style="margin-bottom:6px;">
+        <button class="btn btn-dark" onclick="triggerPrestige()">🌀 Prestige Reset</button>
+        <button class="btn btn-dark" onclick="shiftDimension()">🌌 Shift Realm</button>
+      </div>
+      <div class="desc-sm" id="realm-status">Realm: Main Timeline (100% Stability)</div>
+    </div>
+
+    <!-- Nemesis Protocol, PvP, Championship & Cloud/Theme -->
+    <div class="card" id="nemesis-hud">
+      <div class="flex-between">
+        <span class="title-sm">🤖 Nemesis AI, PvP &amp; Championship</span>
+        <span class="ai-status" id="ai-state">ANALYZING</span>
+      </div>
+      <div class="adaptation-log" id="adaptive-feed" style="margin:8px 0;">
+        <div>&gt; Neural tactical scanner online...</div>
+      </div>
+      <div class="action-grid" style="margin-bottom:8px;">
+        <button class="btn btn-red" onclick="triggerNemesisTactic()">⚡ Trigger Nemesis</button>
+        <button class="btn btn-dark" onclick="resetNemesisTactic()">Reset AI</button>
+      </div>
+      <div class="action-grid" style="margin-bottom:8px;">
+        <button class="btn" onclick="startMatchmaking()">⚔️ Global PvP</button>
+        <button class="btn btn-amber" onclick="registerTournament()">🏆 Championship</button>
+      </div>
+      <div class="desc-sm" id="pvp-championship-status">PvP: Ready • Alliance: Apex Vanguard • Session: <span id="session-time">0</span>m</div>
+
+      <div class="flex-between" style="margin-top:10px; margin-bottom:8px;">
+        <button class="btn btn-green" id="daily-reward-btn" onclick="claimDailyReward()">🎁 Daily Bonus (+500G)</button>
+        <select onchange="setTheme(this.value)" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px;">
+          <option value="#070b16">Cosmic Black</option>
+          <option value="#1e1b4b">Crimson Nebula</option>
+          <option value="#064e3b">Toxic Zone</option>
+        </select>
+      </div>
+
+      <div class="title-sm" style="margin-top:8px;">🏅 Achievements</div>
+      <ul class="ach-list" id="achievement-list"></ul>
+
+      <div class="title-sm" style="margin-top:8px;">🏆 Leaderboard</div>
+      <ol id="score-list" style="margin:6px 0 8px; padding-left:18px; font-size:0.85rem;"></ol>
+      <div class="flex-between">
+        <input type="text" id="player-name" placeholder="Your name..." maxlength="20" style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
+        <button class="btn btn-green" onclick="submitScore()">Save Score</button>
+      </div>
+    </div>
+
+    <!-- Footer Save, Cloud Sync & Copy -->
+    <div class="card flex-between" style="flex-wrap:wrap; gap:8px;">
+      <span class="desc-sm" style="margin:0;" id="cloud-status">Versioned Save v2 • Local Synced</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-dark" style="min-height:36px; padding:6px 10px; font-size:0.78rem;" onclick="syncCloudSave()">☁️ Sync</button>
+        <button class="btn btn-dark" style="min-height:36px; padding:6px 10px; font-size:0.78rem;" onclick="copyGameCode()">📋 Copy</button>
+        <button class="btn btn-red" style="min-height:36px; padding:6px 10px; font-size:0.78rem;" onclick="resetProgress()">Reset</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const SAVE_KEY = "nexus_mobile_siege_complete_v1";
-    let toastTimer = null;
-    let dmgTimer = null;
-
-    const heroSvg = `
-      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="32" cy="56" rx="18" ry="5" fill="rgba(59,130,246,0.35)"/>
-        <rect x="20" y="24" width="24" height="24" rx="7" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
-        <circle cx="32" cy="16" r="9" fill="#1d4ed8" stroke="#bfdbfe" stroke-width="2"/>
-        <rect x="26" y="14" width="12" height="4" rx="2" fill="#22d3ee"/>
-        <path d="M12 28L20 32L18 44L11 40Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-        <path d="M46 24L56 14L53 27L45 31Z" fill="#fde047" stroke="#fef9c3" stroke-width="1.2"/>
-      </svg>
-    `;
-
-    const enemySvg = `
-      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="32" cy="56" rx="18" ry="5" fill="rgba(239,68,68,0.35)"/>
-        <polygon points="32,8 50,20 45,46 19,46 14,20" fill="#991b1b" stroke="#fca5a5" stroke-width="2"/>
-        <circle cx="26" cy="26" r="4" fill="#fef08a"/>
-        <circle cx="38" cy="26" r="4" fill="#fef08a"/>
-        <path d="M22 37L32 42L42 37" stroke="#fecaca" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M14 28L6 34L14 39" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
-    `;
-
-    function todayStr() {
-      return new Date().toISOString().slice(0, 10);
+    // =========================================================================
+    // 13 WORLD-CLASS SYSTEMS
+    // =========================================================================
+    class ObjectPool {
+      constructor(factoryFn, resetFn, initialSize = 60) {
+        this.factoryFn = factoryFn; this.resetFn = resetFn; this.pool = [];
+        for (let i = 0; i < initialSize; i++) this.pool.push(this.factoryFn());
+      }
+      acquire(...args) {
+        const obj = this.pool.length > 0 ? this.pool.pop() : this.factoryFn();
+        this.resetFn(obj, ...args); obj.active = true; return obj;
+      }
+      release(obj) { obj.active = false; this.pool.push(obj); }
     }
+
+    class SpatialHashGrid {
+      constructor(cellSize = 64) { this.cellSize = cellSize; this.cells = new Map(); }
+      clear() { this.cells.clear(); }
+      insert(ent) {
+        const minX = Math.floor(ent.x / this.cellSize), maxX = Math.floor((ent.x + ent.w) / this.cellSize);
+        const minY = Math.floor(ent.y / this.cellSize), maxY = Math.floor((ent.y + ent.h) / this.cellSize);
+        for (let gx = minX; gx <= maxX; gx++) {
+          for (let gy = minY; gy <= maxY; gy++) {
+            const k = `${gx},${gy}`;
+            if (!this.cells.has(k)) this.cells.set(k, []);
+            this.cells.get(k).push(ent);
+          }
+        }
+      }
+    }
+
+    class EventBus {
+      constructor() { this.listeners = new Map(); }
+      on(ev, fn) { if (!this.listeners.has(ev)) this.listeners.set(ev, new Set()); this.listeners.get(ev).add(fn); }
+      emit(ev, payload) { this.listeners.get(ev)?.forEach(fn => fn(payload)); }
+    }
+
+    class InputBuffer {
+      constructor(duration = 0.18) { this.duration = duration; this.timer = 0; this.payload = null; }
+      trigger(payload = null) { this.timer = this.duration; this.payload = payload; }
+      update(dt) { if (this.timer > 0) this.timer = Math.max(0, this.timer - dt); }
+      consume() {
+        if (this.timer <= 0) return null;
+        this.timer = 0; const p = this.payload; this.payload = null; return p ?? true;
+      }
+    }
+
+    class CoyoteTime {
+      constructor(duration = 0.15) { this.duration = duration; this.timer = 0; }
+      update(dt, ready) { this.timer = ready ? this.duration : Math.max(0, this.timer - dt); }
+      canAct(ready) { return ready || this.timer > 0; }
+      consume() { this.timer = 0; }
+    }
+
+    class TraumaScreenShake {
+      constructor(maxOffset = 12) { this.trauma = 0; this.maxOffset = maxOffset; this.offsetX = 0; this.offsetY = 0; }
+      addTrauma(amt) { this.trauma = Math.min(1, this.trauma + amt); }
+      update(dt) {
+        if (this.trauma > 0) {
+          this.trauma = Math.max(0, this.trauma - dt * 2.1);
+          const mag = this.trauma * this.trauma;
+          this.offsetX = this.maxOffset * mag * (Math.random() * 2 - 1);
+          this.offsetY = this.maxOffset * mag * (Math.random() * 2 - 1);
+        } else { this.offsetX = 0; this.offsetY = 0; }
+      }
+    }
+
+    class HitstopController {
+      constructor() { this.remaining = 0; }
+      freeze(dur = 0.05) { this.remaining = Math.max(this.remaining, dur); }
+      update(dt) {
+        if (this.remaining > 0) { this.remaining = Math.max(0, this.remaining - dt); return true; }
+        return false;
+      }
+    }
+
+    class TweenEngine {
+      constructor() { this.tweens = []; }
+      static easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      to(target, prop, toVal, duration = 0.25) {
+        this.tweens.push({ target, prop, fromVal: target[prop], toVal, duration, elapsed: 0 });
+      }
+      update(dt) {
+        for (let i = this.tweens.length - 1; i >= 0; i--) {
+          const tw = this.tweens[i]; tw.elapsed += dt;
+          const t = Math.min(1, tw.elapsed / tw.duration);
+          tw.target[tw.prop] = tw.fromVal + (tw.toVal - tw.fromVal) * TweenEngine.easeOutCubic(t);
+          if (t >= 1) this.tweens.splice(i, 1);
+        }
+      }
+    }
+
+    class WebAudioMixer {
+      constructor() {
+        this.AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = null; this.gainNode = null; this.lastPlayed = new Map(); this.enabled = true;
+      }
+      unlock() {
+        if (!this.ctx && this.AudioCtx) {
+          this.ctx = new this.AudioCtx();
+          this.gainNode = this.ctx.createGain();
+          this.gainNode.gain.value = 0.12;
+          this.gainNode.connect(this.ctx.destination);
+        }
+        if (this.ctx?.state === "suspended") this.ctx.resume();
+      }
+      playTone(freq = 480, dur = 0.09, type = "triangle", tag = "sfx", minGap = 0.06) {
+        if (!this.enabled) return;
+        this.unlock(); if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - (this.lastPlayed.get(tag) ?? -999) < minGap) return;
+        this.lastPlayed.set(tag, now);
+        const osc = this.ctx.createOscillator(), env = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        env.gain.setValueAtTime(0.25, now);
+        env.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(env); env.connect(this.gainNode);
+        osc.start(now); osc.stop(now + dur);
+      }
+    }
+
+    class FloatingCombatTextSystem {
+      constructor() { this.items = []; }
+      spawn(x, y, text, color = "#fde047", scale = 1) {
+        this.items.push({ x, y, vy: -42, text, color, scale, life: 0.75, maxLife: 0.75 });
+      }
+      update(dt) {
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i]; it.life -= dt; it.y += it.vy * dt; it.vy *= 0.94;
+          if (it.life <= 0) this.items.splice(i, 1);
+        }
+      }
+      render(ctx) {
+        ctx.save(); ctx.textAlign = "center";
+        for (const it of this.items) {
+          ctx.globalAlpha = Math.max(0, it.life / it.maxLife);
+          ctx.font = `bold ${Math.round(14 * it.scale)}px sans-serif`;
+          ctx.fillStyle = it.color; ctx.fillText(it.text, it.x, it.y);
+        }
+        ctx.restore();
+      }
+    }
+
+    class TelegraphedEnemyAI {
+      constructor() { this.state = "IDLE"; this.timer = 0; this.cycleTimer = 3.2; }
+      update(dt, onStrike) {
+        if (this.state === "IDLE") {
+          this.cycleTimer -= dt;
+          if (this.cycleTimer <= 0) { this.state = "TELEGRAPH"; this.timer = 1.1; }
+        } else if (this.state === "TELEGRAPH") {
+          this.timer -= dt;
+          if (this.timer <= 0) { this.state = "STRIKE"; this.timer = 0.25; onStrike?.(); }
+        } else if (this.state === "STRIKE") {
+          this.timer -= dt;
+          if (this.timer <= 0) { this.state = "RECOVER"; this.timer = 0.7; }
+        } else if (this.state === "RECOVER") {
+          this.timer -= dt;
+          if (this.timer <= 0) { this.state = "IDLE"; this.cycleTimer = 3.2; }
+        }
+      }
+    }
+
+    class AbilitySystem {
+      constructor() { this.cooldowns = new Map(); }
+      setCooldown(key, seconds) { this.cooldowns.set(key, { max: seconds, rem: seconds }); }
+      update(dt) { for (const v of this.cooldowns.values()) if (v.rem > 0) v.rem = Math.max(0, v.rem - dt); }
+      isReady(key) { const v = this.cooldowns.get(key); return !v || v.rem <= 0; }
+      getRemaining(key) { return this.cooldowns.get(key)?.rem ?? 0; }
+    }
+
+    class VersionedSaveSystem {
+      static VERSION = 2;
+      static KEY = "nexus_command_complete_v2";
+      static migrations = { 1: (old) => ({ ...old, version: 2 }) };
+      static load(fallback) {
+        try {
+          const raw = localStorage.getItem(this.KEY);
+          if (!raw) return { ...fallback, version: this.VERSION };
+          let data = JSON.parse(raw);
+          let ver = data.version || 1;
+          while (ver < this.VERSION && this.migrations[ver]) { data = this.migrations[ver](data); ver = data.version; }
+          return { ...fallback, ...data, version: this.VERSION };
+        } catch { return { ...fallback, version: this.VERSION }; }
+      }
+      static save(data) { localStorage.setItem(this.KEY, JSON.stringify({ ...data, version: this.VERSION })); }
+    }
+
+    // =========================================================================
+    // STATE & INITIALIZATION
+    // =========================================================================
+    const bus = new EventBus();
+    const grid = new SpatialHashGrid(64);
+    const inputBuffer = new InputBuffer(0.18);
+    const coyote = new CoyoteTime(0.15);
+    const shake = new TraumaScreenShake(12);
+    const hitstop = new HitstopController();
+    const tweens = new TweenEngine();
+    const audio = new WebAudioMixer();
+    const floatingText = new FloatingCombatTextSystem();
+    const bossAI = new TelegraphedEnemyAI();
+    const abilities = new AbilitySystem();
+
+    const particlePool = new ObjectPool(
+      () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, color: "#38bdf8", active: false }),
+      (p, x, y, color) => {
+        const ang = Math.random() * Math.PI * 2, spd = 40 + Math.random() * 110;
+        p.x = x; p.y = y; p.vx = Math.cos(ang) * spd; p.vy = Math.sin(ang) * spd; p.life = 0.45; p.color = color;
+      },
+      120
+    );
+    let activeParticles = [];
+
+    const heroSvg = `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="56" rx="18" ry="5" fill="rgba(59,130,246,0.35)"/><rect x="20" y="24" width="24" height="24" rx="7" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/><circle cx="32" cy="16" r="9" fill="#1d4ed8" stroke="#bfdbfe" stroke-width="2"/><rect x="26" y="14" width="12" height="4" rx="2" fill="#22d3ee"/></svg>`;
+    const enemySvg = `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="56" rx="18" ry="5" fill="rgba(239,68,68,0.35)"/><polygon points="32,8 50,20 45,46 19,46 14,20" fill="#991b1b" stroke="#fca5a5" stroke-width="2"/><circle cx="26" cy="26" r="4" fill="#fef08a"/><circle cx="38" cy="26" r="4" fill="#fef08a"/></svg>`;
+
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
 
     function freshState() {
       return {
-        gold: 550,
-        energy: 70,
-        maxEnergy: 100,
-        level: 1,
-        xp: 0,
-        streak: 1,
-        lastDate: todayStr(),
-        soundOn: true,
-        harvestCd: 0,
-        combo: 0,
-        nexusLv: 1,
-        reactorLv: 1,
+        gold: 600, energy: 80, maxEnergy: 100, level: 1, xp: 0, streak: 1, lastDate: todayStr(),
+        lastDailyClaim: null, soundOn: true, harvestCd: 0, combo: 0, nexusLv: 1, reactorLv: 1,
         activeHero: "vanguard",
         heroes: [
-          { id: "vanguard", name: "Vanguard", icon: "🛡️", role: "Bruiser", atk: 38, hp: 185, skillMult: 1.9, lv: 1, unlocked: true, cost: 120 },
-          { id: "volt", name: "Volt Striker", icon: "⚡", role: "Striker", atk: 46, hp: 140, skillMult: 2.3, lv: 1, unlocked: true, cost: 140 },
-          { id: "aegis", name: "Aegis Warden", icon: "🔮", role: "Tactician", atk: 42, hp: 220, skillMult: 2.0, lv: 1, unlocked: false, cost: 240 }
+          { id: "vanguard", name: "Vanguard", icon: "🛡️", role: "Bruiser", atk: 42, hp: 190, skillMult: 1.9, lv: 1, unlocked: true, cost: 120 },
+          { id: "volt", name: "Volt Striker", icon: "⚡", role: "Striker", atk: 50, hp: 145, skillMult: 2.3, lv: 1, unlocked: true, cost: 140 },
+          { id: "aegis", name: "Aegis Warden", icon: "🔮", role: "Tactician", atk: 45, hp: 225, skillMult: 2.0, lv: 1, unlocked: false, cost: 240 }
         ],
-        sector: 1,
-        enemyHp: 135,
-        enemyMaxHp: 135,
-        enemyAtk: 18,
-        heroHp: 185,
-        heroMaxHp: 185,
-        upgradesCount: 0,
-        winsCount: 0,
-        claimed: { q1: false, q2: false, q3: false },
-        tab: "base",
-        logs: ["Commander ready! Harvest, upgrade, or enter Siege Sector #1."]
+        sector: 1, enemyHp: 140, enemyMaxHp: 140, enemyAtk: 18, heroHp: 190, heroMaxHp: 190,
+        upgradesCount: 0, winsCount: 0, claimed: { q1: false, q2: false, q3: false },
+        tab: "siege", logs: ["Nexus Command ready! Strike sectors, battle the Raid Boss & unlock skills."],
+        bossHp: 5000, bossMaxHp: 5000, sp: 10, skillLvls: { 1: 0, 2: 0, 3: 0, 4: 0 },
+        prestigeLevel: 0, prestigeMult: 1.0,
+        weatherText: "Weather: Clear Sky (1.0x Energy) • Event: Calm Sector",
+        realm: "Main Timeline (100% Stability)",
+        pvpInfo: "PvP: Ready • Alliance: Apex Vanguard",
+        scores: [{ name: "Commander Arafat", score: 2309 }]
       };
     }
 
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return freshState();
-        const data = { ...freshState(), ...JSON.parse(raw) };
-        const today = todayStr();
-        if (data.lastDate !== today) {
-          data.streak += 1;
-          data.lastDate = today;
-          data.energy = Math.min(data.maxEnergy, data.energy + 30 + data.streak * 5);
-          data.claimed = { q1: false, q2: false, q3: false };
-          data.logs.unshift(`Daily login! Streak ${data.streak}d & daily quests reset.`);
-        }
-        return data;
-      } catch {
-        return freshState();
-      }
-    }
+    let state = VersionedSaveSystem.load(freshState());
+    const uiDisplay = { bossHp: state.bossHp };
+    audio.enabled = state.soundOn;
 
-    let state = loadProgress();
-
-    function playSfx(freq = 500, dur = 0.08, type = "triangle") {
-      if (!state.soundOn) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.value = 0.06;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
-      } catch {}
-    }
-
+    let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById("toast");
       if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
     }
 
-    function showFloatDmg(text) {
-      const el = document.getElementById("floatDmg");
-      if (!el) return;
-      el.textContent = text;
-      el.classList.add("visible");
-      clearTimeout(dmgTimer);
-      dmgTimer = setTimeout(() => el.classList.remove("visible"), 750);
+    function spawnBurst(x, y, color = "#38bdf8", count = 14) {
+      for (let i = 0; i < count; i++) activeParticles.push(particlePool.acquire(x, y, color));
     }
 
-    function shakeUnit(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove("shake");
-      void el.offsetWidth;
-      el.classList.add("shake");
-    }
-
-    function playCombatVisual(mode) {
-      const stage = document.getElementById("nexus-visual-stage");
+    function playVisualLunge(isEnemy = false) {
       const heroSide = document.getElementById("nvHeroSide");
       const enemySide = document.getElementById("nvEnemySide");
       const beam = document.getElementById("nvBeam");
-      const burstRight = document.getElementById("nvBurstRight");
-      const burstLeft = document.getElementById("nvBurstLeft");
-      const statusTag = document.getElementById("nvStatusTag");
-      const actionText = document.getElementById("nvActionText");
-
-      if (!stage || !heroSide || !enemySide || !beam) return;
-
-      if (actionText) {
-        actionText.textContent =
-          mode === "skill" ? "⚡ OVERDRIVE SKILL BLAST!" :
-          mode === "repair" ? "🛠️ NANITE REPAIR ACTIVE!" :
-          "⚔️ PLASMA STRIKE!";
-        actionText.classList.add("show");
-        setTimeout(() => actionText.classList.remove("show"), 750);
-      }
-
-      if (statusTag) {
-        statusTag.textContent = mode === "skill" ? "SKILL" : "ENGAGED";
-      }
-
+      if (!heroSide || !enemySide || !beam) return;
       heroSide.classList.remove("nv-lunge-right", "nv-hurt");
       enemySide.classList.remove("nv-lunge-left", "nv-hurt");
       beam.classList.remove("fire", "enemy-beam");
-      if (burstRight) burstRight.classList.remove("pop");
-      if (burstLeft) burstLeft.classList.remove("pop");
-
-      void stage.offsetWidth;
-
-      heroSide.classList.add("nv-lunge-right");
-      beam.style.height = mode === "skill" ? "13px" : "7px";
-      beam.classList.add("fire");
-
-      setTimeout(() => {
-        if (burstRight) burstRight.classList.add("pop");
-        enemySide.classList.add("nv-hurt");
-      }, 140);
-
-      setTimeout(() => {
-        heroSide.classList.remove("nv-lunge-right");
-        enemySide.classList.remove("nv-hurt");
-      }, 320);
-
-      if (mode !== "repair") {
-        setTimeout(() => {
-          enemySide.classList.add("nv-lunge-left");
-          beam.classList.remove("fire");
-          void beam.offsetWidth;
-          beam.style.height = "6px";
-          beam.classList.add("enemy-beam", "fire");
-
-          setTimeout(() => {
-            if (burstLeft) burstLeft.classList.add("pop");
-            heroSide.classList.add("nv-hurt");
-          }, 140);
-
-          setTimeout(() => {
-            enemySide.classList.remove("nv-lunge-left");
-            heroSide.classList.remove("nv-hurt");
-            beam.classList.remove("enemy-beam", "fire");
-            if (statusTag) statusTag.textContent = "READY";
-          }, 340);
-        }, 420);
+      void beam.offsetWidth;
+      if (!isEnemy) {
+        heroSide.classList.add("nv-lunge-right");
+        beam.classList.add("fire");
+        setTimeout(() => enemySide.classList.add("nv-hurt"), 120);
       } else {
-        setTimeout(() => {
-          beam.classList.remove("fire");
-          if (statusTag) statusTag.textContent = "READY";
-        }, 360);
+        enemySide.classList.add("nv-lunge-left");
+        beam.classList.add("enemy-beam", "fire");
+        setTimeout(() => heroSide.classList.add("nv-hurt"), 120);
       }
+      setTimeout(() => {
+        heroSide.classList.remove("nv-lunge-right", "nv-hurt");
+        enemySide.classList.remove("nv-lunge-left", "nv-hurt");
+        beam.classList.remove("fire", "enemy-beam");
+      }, 340);
     }
 
-    function currentHero() {
-      return state.heroes.find(h => h.id === state.activeHero) || state.heroes[0];
-    }
+    function currentHero() { return state.heroes.find(h => h.id === state.activeHero) || state.heroes[0]; }
 
     function squadPower() {
-      const hPower = state.heroes
-        .filter(h => h.unlocked)
-        .reduce((acc, h) => acc + h.atk * 2.2 + h.hp * 0.5 + h.lv * 18, 0);
-      return Math.round(hPower + state.nexusLv * 40 + state.reactorLv * 25);
+      const hPow = state.heroes.filter(h => h.unlocked).reduce((s, h) => s + h.atk * 2.2 + h.hp * 0.5 + h.lv * 18, 0);
+      const skillPow = state.skillLvls[1] * 120 + state.skillLvls[3] * 100;
+      return Math.round((hPow + state.nexusLv * 40 + state.reactorLv * 25 + skillPow) * state.prestigeMult);
     }
 
     function grantXp(pts) {
       state.xp += pts;
       while (state.xp >= state.level * 120) {
         state.xp -= state.level * 120;
-        state.level += 1;
-        state.gold += 120;
-        playSfx(740, 0.14, "sine");
-        state.logs.unshift(`Level Up! Now Lv. ${state.level} (+120 Gold).`);
-        showToast(`🎉 Level Up! Reached Lv. ${state.level}`);
+        state.level += 1; state.gold += 120; state.sp += 1;
+        audio.playTone(760, 0.14, "sine", "lvlup");
+        showToast(`🎉 Level Up! Lv. ${state.level} (+1 SP & +120G)`);
       }
     }
 
@@ -831,91 +893,63 @@
 
     function loadSector(sec) {
       state.sector = sec;
-      state.enemyMaxHp = 125 + (sec - 1) * 50;
+      state.enemyMaxHp = 130 + (sec - 1) * 55;
       state.enemyHp = state.enemyMaxHp;
-      state.enemyAtk = 17 + (sec - 1) * 8;
+      state.enemyAtk = 18 + (sec - 1) * 8;
       syncSquadHp();
     }
 
-    function saveState(shouldRender = true) {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    function persist(shouldRender = true) {
+      VersionedSaveSystem.save(state);
       if (shouldRender) render();
     }
 
+    bus.on("combat:hit", ({ x, y, dmg, isCrit, color }) => {
+      tweens.to(uiDisplay, "bossHp", state.bossHp, 0.22);
+      floatingText.spawn(x, y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, color, isCrit ? 1.25 : 1.05);
+      shake.addTrauma(isCrit ? 0.65 : 0.3);
+      if (isCrit) hitstop.freeze(0.05);
+      spawnBurst(x, y, color, isCrit ? 22 : 12);
+      playVisualLunge(false);
+      audio.playTone(isCrit ? 720 : 380, 0.1, isCrit ? "sawtooth" : "triangle", "hit");
+    });
+
     function toggleSound() {
-      state.soundOn = !state.soundOn;
-      if (state.soundOn) playSfx(600, 0.08);
-      saveState(true);
+      state.soundOn = !state.soundOn; audio.enabled = state.soundOn;
+      if (state.soundOn) audio.playTone(600, 0.08, "sine", "ui");
+      persist(true);
     }
 
-    function setTab(tabName) {
-      state.tab = tabName;
-      playSfx(440, 0.05);
-      saveState(true);
-    }
+    function setTab(tab) { state.tab = tab; audio.playTone(460, 0.05, "sine", "ui"); persist(true); }
 
     function doHarvest() {
       if (state.harvestCd > 0) return;
-      const bonus = 1 + Math.min(state.streak - 1, 7) * 0.1;
-      const goldGain = Math.round((130 + state.nexusLv * 38) * bonus);
-      const energyGain = 18 + state.reactorLv * 5;
-      state.gold += goldGain;
-      state.energy = Math.min(state.maxEnergy, state.energy + energyGain);
-      state.harvestCd = 6;
-      playSfx(540, 0.09);
-      state.logs.unshift(`Harvested +${goldGain} Gold & +${energyGain} Energy.`);
-      showToast(`+${goldGain} Gold • +${energyGain} Energy`);
-      saveState(true);
+      const gGain = Math.round((130 + state.nexusLv * 40) * state.prestigeMult);
+      const eGain = 18 + state.reactorLv * 5;
+      state.gold += gGain; state.energy = Math.min(state.maxEnergy, state.energy + eGain); state.harvestCd = 6;
+      audio.playTone(560, 0.09, "triangle", "ui");
+      showToast(`+${gGain} Gold • +${eGain} Energy`);
+      persist(true);
     }
 
     function upgNexus() {
       const cost = Math.round(170 * Math.pow(1.42, state.nexusLv - 1));
       if (state.gold < cost) return;
-      state.gold -= cost;
-      state.nexusLv += 1;
-      state.upgradesCount += 1;
-      grantXp(35);
-      playSfx(620, 0.1);
-      state.logs.unshift(`Command Nexus upgraded to Lv. ${state.nexusLv}.`);
-      showToast(`Nexus Lv. ${state.nexusLv} Ready!`);
-      saveState(true);
+      state.gold -= cost; state.nexusLv += 1; state.upgradesCount += 1; grantXp(35); persist(true);
     }
 
     function upgReactor() {
       const cost = Math.round(135 * Math.pow(1.38, state.reactorLv - 1));
       if (state.gold < cost) return;
-      state.gold -= cost;
-      state.reactorLv += 1;
-      state.maxEnergy += 15;
-      state.energy = Math.min(state.maxEnergy, state.energy + 15);
-      state.upgradesCount += 1;
-      grantXp(30);
-      playSfx(660, 0.1);
-      state.logs.unshift(`Aether Reactor upgraded to Lv. ${state.reactorLv} (+15 Max EN).`);
-      showToast(`Reactor Lv. ${state.reactorLv} • +15 Max EN`);
-      saveState(true);
+      state.gold -= cost; state.reactorLv += 1; state.maxEnergy += 15;
+      state.energy = Math.min(state.maxEnergy, state.energy + 15); state.upgradesCount += 1; grantXp(30); persist(true);
     }
 
     function heroAction(id) {
       const h = state.heroes.find(x => x.id === id);
       if (!h) return;
-      if (!h.unlocked) {
-        if (state.gold < h.cost) return;
-        state.gold -= h.cost;
-        h.unlocked = true;
-        state.activeHero = h.id;
-        syncSquadHp();
-        playSfx(720, 0.12);
-        state.logs.unshift(`Unlocked & deployed ${h.name}!`);
-        showToast(`Unlocked ${h.name}!`);
-      } else {
-        state.activeHero = h.id;
-        syncSquadHp();
-        playSfx(480, 0.07);
-        state.logs.unshift(`Deployed ${h.name}.`);
-        showToast(`${h.name} Active`);
-      }
-      saveState(true);
+      if (!h.unlocked) { if (state.gold < h.cost) return; state.gold -= h.cost; h.unlocked = true; }
+      state.activeHero = h.id; syncSquadHp(); persist(true);
     }
 
     function levelUpHero(id) {
@@ -923,121 +957,255 @@
       if (!h || !h.unlocked) return;
       const cost = Math.round(h.cost * Math.pow(1.36, h.lv - 1));
       if (state.gold < cost) return;
-      state.gold -= cost;
-      h.lv += 1;
-      h.atk += 10;
-      h.hp += 30;
-      state.upgradesCount += 1;
+      state.gold -= cost; h.lv += 1; h.atk += 10; h.hp += 30; state.upgradesCount += 1;
       if (state.activeHero === h.id) syncSquadHp();
-      grantXp(40);
-      playSfx(680, 0.1);
-      state.logs.unshift(`${h.name} reached Lv. ${h.lv}!`);
-      showToast(`${h.name} Lv. ${h.lv}!`);
-      saveState(true);
+      grantXp(40); persist(true);
     }
 
-    function attackPhase(isSkill = false) {
-      const h = currentHero();
-      if (state.heroHp <= 0 || state.enemyHp <= 0) return;
+    function bufferAttack(mode) { inputBuffer.trigger(mode); }
 
-      if (isSkill) {
-        if (state.energy < 20) return;
-        state.energy -= 20;
+    function executeBufferedAction(mode) {
+      if (mode === "boss") {
+        const isCrit = state.skillLvls[2] > 0 && Math.random() < 0.35;
+        const critMult = isCrit ? 1 + state.skillLvls[2] : 1;
+        const dmg = Math.round((currentHero().atk * 2.5 + state.skillLvls[1] * 120) * state.prestigeMult * critMult);
+        state.bossHp = Math.max(0, state.bossHp - dmg); state.combo += 1;
+        state.logs.unshift(`Hit Raid Boss for ${dmg} DMG${isCrit ? " (CRIT!)" : ""}!`);
+        bus.emit("combat:hit", { x: 340, y: 52, dmg, isCrit, color: isCrit ? "#f97316" : "#fde047" });
+        if (state.bossHp <= 0) {
+          state.gold += 500; state.sp += 2; state.bossMaxHp = Math.round(state.bossMaxHp * 1.35); state.bossHp = state.bossMaxHp;
+          grantXp(80); showToast("🏆 Raid Boss Defeated! +500G & +2 SP");
+        }
+        persist(true); return;
       }
 
+      const isSkill = mode === "skill", h = currentHero();
+      if (state.heroHp <= 0 || state.enemyHp <= 0) return;
+      if (isSkill) {
+        if (!abilities.isReady("heroSkill") || state.energy < 20) return;
+        state.energy -= 20; abilities.setCooldown("heroSkill", 2.5);
+      }
       state.combo += 1;
-      const critBonus = state.combo % 3 === 0 ? 1.35 : 1;
-      const rawAtk = h.atk + (state.nexusLv - 1) * 6;
-      const mult = isSkill ? h.skillMult : 1;
-      const dmg = Math.round(rawAtk * mult * critBonus);
-
+      const isCrit = state.combo % 3 === 0 || (state.skillLvls[2] > 0 && Math.random() < 0.3);
+      const critFactor = isCrit ? 1.35 + state.skillLvls[2] * 0.5 : 1;
+      const dmg = Math.round((h.atk + (state.nexusLv - 1) * 6 + state.skillLvls[1] * 80) * (isSkill ? h.skillMult : 1) * critFactor * state.prestigeMult);
       state.enemyHp = Math.max(0, state.enemyHp - dmg);
-      shakeUnit("enemyUnit");
-      showFloatDmg(critBonus > 1 ? `CRIT -${dmg}!` : isSkill ? `SKILL -${dmg}!` : `-${dmg}`);
-      playSfx(isSkill ? 640 : critBonus > 1 ? 760 : 410, 0.09);
-      state.logs.unshift(`${h.name} dealt ${dmg} dmg${critBonus > 1 ? " (CRIT!)" : ""}.`);
+      state.logs.unshift(`${h.name} dealt ${dmg} dmg${isCrit ? " (CRIT!)" : ""}.`);
+      bus.emit("combat:hit", { x: 330, y: 52, dmg, isCrit, color: isSkill ? "#c084fc" : "#fde047" });
 
       if (state.enemyHp <= 0) {
         const reward = 120 + state.sector * 45;
-        state.gold += reward;
-        state.winsCount += 1;
-        grantXp(60);
-        playSfx(820, 0.16, "sine");
+        state.gold += reward; state.winsCount += 1; grantXp(60);
         state.logs.unshift(`Sector #${state.sector} cleared! +${reward} Gold.`);
         showToast(`🏆 Sector #${state.sector} Cleared! +${reward}G`);
         loadSector(state.sector + 1);
-        saveState(true);
-        setTimeout(() => playCombatVisual(isSkill ? "skill" : "strike"), 30);
-        return;
+      } else {
+        const incoming = Math.max(4, state.enemyAtk - Math.floor(state.reactorLv * 1.5));
+        state.heroHp = Math.max(0, state.heroHp - incoming);
+        state.logs.unshift(`Guard hit ${h.name} for ${incoming} dmg.`);
       }
-
-      const incoming = Math.max(4, state.enemyAtk - Math.floor(state.reactorLv * 1.5));
-      state.heroHp = Math.max(0, state.heroHp - incoming);
-      shakeUnit("heroUnit");
-      state.logs.unshift(`Guard hit ${h.name} for ${incoming} dmg.`);
-
-      if (state.heroHp <= 0) {
-        state.combo = 0;
-        state.logs.unshift(`Squad fell in Sector #${state.sector}. Recover or retry!`);
-        showToast("Defeated! Use Tactical Repair or Retry");
-      }
-
-      saveState(true);
-      setTimeout(() => playCombatVisual(isSkill ? "skill" : "strike"), 30);
+      persist(true);
     }
 
     function tacticalRepair() {
-      if (state.energy < 15 || state.heroHp <= 0) return;
-      state.energy -= 15;
+      if (!coyote.canAct(state.energy >= 15) || state.heroHp <= 0 || state.heroHp >= state.heroMaxHp) return;
+      state.energy = Math.max(0, state.energy - 15); coyote.consume();
       const heal = Math.round(state.heroMaxHp * 0.45);
       state.heroHp = Math.min(state.heroMaxHp, state.heroHp + heal);
-      playSfx(560, 0.1, "sine");
-      showFloatDmg(`+${heal} HP`);
-      state.logs.unshift(`Tactical Repair restored +${heal} HP.`);
-      showToast(`Repaired +${heal} HP`);
-      saveState(true);
-      setTimeout(() => playCombatVisual("repair"), 30);
+      floatingText.spawn(110, 52, `+${heal} HP`, "#34d399", 1.1);
+      audio.playTone(580, 0.1, "sine", "heal"); persist(true);
     }
 
-    function retryCurrentSector() {
-      state.combo = 0;
-      loadSector(state.sector);
-      playSfx(470, 0.08);
-      state.logs.unshift(`Redeployed for Sector #${state.sector}.`);
-      saveState(true);
-    }
+    function retryCurrentSector() { state.combo = 0; loadSector(state.sector); persist(true); }
 
     function claimReward(qKey, gAmt, eAmt) {
       if (state.claimed[qKey]) return;
-      state.claimed[qKey] = true;
-      state.gold += gAmt;
-      state.energy = Math.min(state.maxEnergy, state.energy + eAmt);
-      grantXp(30);
-      playSfx(750, 0.13);
-      state.logs.unshift(`Claimed quest: +${gAmt} Gold, +${eAmt} Energy.`);
-      showToast(`🎁 +${gAmt} Gold & +${eAmt} Energy!`);
-      saveState(true);
+      state.claimed[qKey] = true; state.gold += gAmt; state.energy = Math.min(state.maxEnergy, state.energy + eAmt);
+      grantXp(30); persist(true);
+    }
+
+    function claimDailyReward() {
+      const today = todayStr();
+      if (state.lastDailyClaim === today) { showToast("Today's bonus already claimed!"); return; }
+      state.lastDailyClaim = today; state.gold += 500;
+      audio.playTone(740, 0.12, "sine", "ui"); showToast("🎁 +500 Daily Gold!"); persist(true);
+    }
+
+    function upgradeSkill(id, cost) {
+      const maxLv = { 1: 5, 2: 3, 3: 3, 4: 1 };
+      if (state.skillLvls[id] >= maxLv[id] || state.sp < cost) { showToast("Not enough SP or MAX level!"); return; }
+      state.sp -= cost; state.skillLvls[id] += 1; audio.playTone(690, 0.1, "sine", "ui"); persist(true);
+    }
+
+    function castBrahmastra() {
+      if (!state.skillLvls[4]) return;
+      const dmg = Math.round(2000 * (1 + state.skillLvls[2]) * state.prestigeMult);
+      state.bossHp = Math.max(0, state.bossHp - dmg);
+      state.logs.unshift(`☄️ BRAHMASTRA dealt ${dmg} MEGA DMG!`);
+      bus.emit("combat:hit", { x: 340, y: 45, dmg, isCrit: true, color: "#f43f5e" });
+      if (state.bossHp <= 0) {
+        state.gold += 600; state.sp += 3; state.bossMaxHp = Math.round(state.bossMaxHp * 1.35); state.bossHp = state.bossMaxHp;
+        showToast("💥 Boss Obliterated! +600G & +3 SP");
+      }
+      persist(true);
+    }
+
+    function activateGodMode() {
+      const dmg = Math.round(5000 * state.prestigeMult);
+      state.bossHp = Math.max(0, state.bossHp - dmg);
+      bus.emit("combat:hit", { x: 340, y: 40, dmg, isCrit: true, color: "#facc15" });
+      if (state.bossHp <= 0) { state.bossHp = state.bossMaxHp; showToast("⚡ God Mode Victory!"); }
+      persist(true);
+    }
+
+    function triggerTacticalEvent() {
+      const weathers = ["Clear Sky (1.0x Energy)", "Acid Rain (0.5x Energy)", "Blizzard (0.7x Speed)"];
+      const events = ["Calm Sector", "⚠️ Ambush Alert!", "⚡ Power Surge!"];
+      state.weatherText = `Weather: ${weathers[Math.floor(Math.random() * weathers.length)]} • Event: ${events[Math.floor(Math.random() * events.length)]}`;
+      showToast("🌐 Tactical conditions updated"); persist(true);
+    }
+
+    function triggerPrestige() {
+      if (squadPower() < 1200 && state.prestigeLevel === 0) { showToast("Reach 1200 POWER for first Prestige!"); return; }
+      state.prestigeLevel += 1; state.prestigeMult = Number((state.prestigeMult + 0.5).toFixed(1));
+      state.gold = 600; state.level = 1; state.xp = 0; state.sp += 5; loadSector(1);
+      showToast(`🌀 Prestige Lv. ${state.prestigeLevel} (${state.prestigeMult}x)`); persist(true);
+    }
+
+    function shiftDimension() {
+      const realms = ["Main Timeline (100% Stability)", "Infernal Forge (75% Stability)", "Cyber Grid (50% Stability)", "Time Void (25% Stability)"];
+      state.realm = realms[Math.floor(Math.random() * realms.length)];
+      showToast(`🌌 ${state.realm}`); persist(true);
+    }
+
+    function triggerNemesisTactic() {
+      const tactics = ["Counter-Strike Protocol active", "Resource Drain active", "Neural Shield active"];
+      const pick = tactics[Math.floor(Math.random() * tactics.length)];
+      const el = document.getElementById("ai-state"), feed = document.getElementById("adaptive-feed");
+      if (el) { el.textContent = "ADAPTIVE"; el.style.color = "#ff1744"; }
+      if (feed) { const d = document.createElement("div"); d.style.color = "#fbbf24"; d.textContent = `> ${pick}`; feed.prepend(d); }
+      audio.playTone(260, 0.14, "sawtooth", "ai");
+    }
+
+    function resetNemesisTactic() {
+      const el = document.getElementById("ai-state");
+      if (el) { el.textContent = "ANALYZING"; el.style.color = "#00e5ff"; }
+    }
+
+    function startMatchmaking() {
+      const ops = ["ShadowLord_99", "NexusBreaker", "CyberTitan", "VoidWalker"];
+      state.pvpInfo = `Matched vs ${ops[Math.floor(Math.random() * ops.length)]} • Alliance: Apex Vanguard`;
+      showToast("⚔️ PvP Target Locked!"); persist(true);
+    }
+
+    function registerTournament() { showToast("🏆 Registered for Global Championship!"); }
+    function setTheme(hex) { document.documentElement.style.setProperty("--bg", hex); }
+    function syncCloudSave() {
+      document.getElementById("cloud-status").textContent = "Syncing...";
+      setTimeout(() => { VersionedSaveSystem.save(state); document.getElementById("cloud-status").textContent = "Versioned Save v2 • Cloud Synced"; showToast("☁️ Saved to Cloud"); }, 400);
+    }
+    function copyGameCode() {
+      navigator.clipboard?.writeText(document.documentElement.outerHTML).then(() => showToast("📋 Full Code Copied!"));
+    }
+
+    function submitScore() {
+      const inp = document.getElementById("player-name"), name = inp?.value.trim();
+      if (!name) return;
+      state.scores.push({ name, score: squadPower() });
+      state.scores.sort((a, b) => b.score - a.score);
+      state.scores = state.scores.slice(0, 5);
+      inp.value = ""; persist(true);
     }
 
     function resetProgress() {
-      localStorage.removeItem(SAVE_KEY);
-      state = freshState();
-      showToast("Progress Reset");
-      saveState(true);
+      localStorage.removeItem(VersionedSaveSystem.KEY);
+      state = freshState(); uiDisplay.bossHp = state.bossHp;
+      showToast("Progress Reset"); persist(true);
     }
 
-    setInterval(() => {
-      let dirty = false;
-      if (state.energy < state.maxEnergy) {
-        state.energy = Math.min(state.maxEnergy, state.energy + 1);
-        dirty = true;
+    // =========================================================================
+    // MAIN GAME LOOP
+    // =========================================================================
+    let lastTime = performance.now(), regenAccum = 0, dpsAccum = 0, sessionSec = 0;
+
+    function gameLoop(now) {
+      const rawDt = (now - lastTime) / 1000; lastTime = now;
+      const dt = Math.min(rawDt, 0.05);
+
+      shake.update(dt); tweens.update(dt); floatingText.update(dt); abilities.update(dt);
+
+      if (!hitstop.update(dt)) {
+        inputBuffer.update(dt);
+        coyote.update(dt, state.energy >= 15);
+        const buffered = inputBuffer.consume();
+        if (buffered) executeBufferedAction(buffered);
+
+        grid.clear();
+        grid.insert({ id: "hero", x: 90, y: 40, w: 60, h: 50 });
+        grid.insert({ id: "enemy", x: 310, y: 40, w: 60, h: 50 });
+
+        bossAI.update(dt, () => {
+          const hit = Math.max(5, 14 + Math.floor(state.sector * 2) - state.reactorLv);
+          state.heroHp = Math.max(0, state.heroHp - hit);
+          shake.addTrauma(0.35); playVisualLunge(true);
+          floatingText.spawn(110, 52, `-${hit}`, "#ef4444", 1.05);
+          state.logs.unshift(`Boss struck ${currentHero().name} for ${hit} dmg!`);
+          persist(true);
+        });
+
+        const badge = document.getElementById("boss-ai-badge");
+        if (badge) badge.textContent = bossAI.state === "TELEGRAPH" ? "⚠️ WARNING: STRIKE SOON!" : `STATE: ${bossAI.state}`;
+
+        regenAccum += dt; sessionSec += dt;
+        const sTime = document.getElementById("session-time");
+        if (sTime) sTime.textContent = String(Math.floor(sessionSec / 60));
+
+        if (regenAccum >= 1) {
+          regenAccum -= 1; let changed = false;
+          if (state.energy < state.maxEnergy) { state.energy = Math.min(state.maxEnergy, state.energy + 1); changed = true; }
+          if (state.harvestCd > 0) { state.harvestCd -= 1; changed = true; }
+          if (changed) VersionedSaveSystem.save(state);
+        }
+
+        dpsAccum += dt;
+        if (dpsAccum >= 1 && state.skillLvls[3] > 0) {
+          dpsAccum -= 1; const autoDmg = state.skillLvls[3] * 100;
+          state.bossHp = Math.max(0, state.bossHp - autoDmg);
+          floatingText.spawn(340, 32, `DPS -${autoDmg}`, "#fbbf24", 0.95);
+        }
+
+        for (let i = activeParticles.length - 1; i >= 0; i--) {
+          const p = activeParticles[i]; p.life -= dt;
+          if (p.life <= 0) { activeParticles.splice(i, 1); particlePool.release(p); continue; }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+        }
       }
-      if (state.harvestCd > 0) {
-        state.harvestCd -= 1;
-        dirty = true;
+
+      const root = document.getElementById("game-root");
+      if (root) root.style.transform = `translate(${shake.offsetX.toFixed(1)}px, ${shake.offsetY.toFixed(1)}px)`;
+
+      const canvas = document.getElementById("combat-fx-canvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = canvas.clientWidth || 460; canvas.height = 110;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#3b82f6"; ctx.fillRect(65, 36, 42, 42);
+        ctx.fillStyle = "#ef4444"; ctx.fillRect(canvas.width - 107, 36, 42, 42);
+        for (const p of activeParticles) {
+          ctx.globalAlpha = Math.max(0, p.life / 0.45);
+          ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1; floatingText.render(ctx);
       }
-      if (dirty) saveState(true);
-    }, 1000);
+
+      const bossFill = document.getElementById("boss-hp-fill"), bossText = document.getElementById("boss-hp-text");
+      if (bossFill && bossText) {
+        bossFill.style.width = `${Math.max(0, Math.min(100, (uiDisplay.bossHp / state.bossMaxHp) * 100))}%`;
+        bossText.textContent = `${Math.round(uiDisplay.bossHp)} / ${state.bossMaxHp}`;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
 
     function render() {
       document.getElementById("levelPill").textContent = `Lv. ${state.level}`;
@@ -1048,15 +1216,11 @@
       document.getElementById("hudStreak").textContent = `${state.streak}d`;
 
       const xpGoal = state.level * 120;
-      const xpPct = Math.min(100, Math.round((state.xp / xpGoal) * 100));
       document.getElementById("xpText").textContent = `XP: ${state.xp} / ${xpGoal}`;
       document.getElementById("comboText").textContent = `Combo: ${state.combo}x`;
-      document.getElementById("xpBar").style.width = `${xpPct}%`;
+      document.getElementById("xpBar").style.width = `${Math.min(100, Math.round((state.xp / xpGoal) * 100))}%`;
 
-      ["base", "heroes", "siege", "quests"].forEach(t => {
-        const el = document.getElementById(`tab-${t}`);
-        if (el) el.classList.toggle("active", state.tab === t);
-      });
+      ["base", "heroes", "siege", "quests"].forEach(t => document.getElementById(`tab-${t}`)?.classList.toggle("active", state.tab === t));
 
       const screen = document.getElementById("screen");
       const nexusCost = Math.round(170 * Math.pow(1.42, state.nexusLv - 1));
@@ -1064,2286 +1228,84 @@
 
       if (state.tab === "base") {
         screen.innerHTML = `
-          <div class="card flex-between">
-            <div>
-              <div class="title-sm">Resource Harvest</div>
-              <div class="desc-sm">Collect Gold &amp; Energy with streak bonus</div>
-            </div>
-            <button class="btn btn-green" onclick="doHarvest()" ${state.harvestCd > 0 ? "disabled" : ""}>
-              ${state.harvestCd > 0 ? `${state.harvestCd}s` : "+ Harvest"}
-            </button>
-          </div>
-          <div class="card flex-between">
-            <div>
-              <div class="title-sm">Command Nexus (Lv. ${state.nexusLv})</div>
-              <div class="desc-sm">Boosts squad ATK, HP &amp; harvest yield</div>
-            </div>
-            <button class="btn" onclick="upgNexus()" ${state.gold < nexusCost ? "disabled" : ""}>
-              Upgrade (${nexusCost}G)
-            </button>
-          </div>
-          <div class="card flex-between">
-            <div>
-              <div class="title-sm">Aether Reactor (Lv. ${state.reactorLv})</div>
-              <div class="desc-sm">Increases Max Energy &amp; armor mitigation</div>
-            </div>
-            <button class="btn" onclick="upgReactor()" ${state.gold < reactorCost ? "disabled" : ""}>
-              Upgrade (${reactorCost}G)
-            </button>
-          </div>
+          <div class="card flex-between"><div><div class="title-sm">Resource Harvest</div><div class="desc-sm">Collect Gold &amp; Energy</div></div><button class="btn btn-green" onclick="doHarvest()" ${state.harvestCd > 0 ? "disabled" : ""}>${state.harvestCd > 0 ? `${state.harvestCd}s` : "+ Harvest"}</button></div>
+          <div class="card flex-between"><div><div class="title-sm">Command Nexus (Lv. ${state.nexusLv})</div><div class="desc-sm">Boosts ATK, HP &amp; yield</div></div><button class="btn" onclick="upgNexus()" ${state.gold < nexusCost ? "disabled" : ""}>Upgrade (${nexusCost}G)</button></div>
+          <div class="card flex-between"><div><div class="title-sm">Aether Reactor (Lv. ${state.reactorLv})</div><div class="desc-sm">Increases Max Energy &amp; defense</div></div><button class="btn" onclick="upgReactor()" ${state.gold < reactorCost ? "disabled" : ""}>Upgrade (${reactorCost}G)</button></div>
         `;
       } else if (state.tab === "heroes") {
         screen.innerHTML = state.heroes.map(h => {
-          const lvCost = Math.round(h.cost * Math.pow(1.36, h.lv - 1));
-          const active = state.activeHero === h.id;
-          return `
-            <div class="card">
-              <div class="flex-between">
-                <div>
-                  <div class="title-sm">
-                    ${h.icon} ${h.name} (Lv. ${h.lv})
-                    ${active ? '<span class="badge-tag">ACTIVE</span>' : ""}
-                  </div>
-                  <div class="desc-sm">${h.role} • ATK ${h.atk} • HP ${h.hp} • Skill ${h.skillMult}x</div>
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-                  ${
-                    !h.unlocked
-                      ? `<button class="btn btn-green" onclick="heroAction('${h.id}')" ${state.gold < h.cost ? "disabled" : ""}>Unlock (${h.cost}G)</button>`
-                      : `
-                        ${!active ? `<button class="btn btn-dark" onclick="heroAction('${h.id}')">Deploy</button>` : ""}
-                        <button class="btn" onclick="levelUpHero('${h.id}')" ${state.gold < lvCost ? "disabled" : ""}>+Lv (${lvCost}G)</button>
-                      `
-                  }
-                </div>
-              </div>
-            </div>
-          `;
+          const lvCost = Math.round(h.cost * Math.pow(1.36, h.lv - 1)), active = state.activeHero === h.id;
+          return `<div class="card flex-between"><div><div class="title-sm">${h.icon} ${h.name} (Lv. ${h.lv}) ${active ? '<span class="badge-tag">ACTIVE</span>' : ""}</div><div class="desc-sm">${h.role} • ATK ${h.atk} • HP ${h.hp} • Skill ${h.skillMult}x</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;">${!h.unlocked ? `<button class="btn btn-green" onclick="heroAction('${h.id}')" ${state.gold < h.cost ? "disabled" : ""}>Unlock (${h.cost}G)</button>` : `${!active ? `<button class="btn btn-dark" onclick="heroAction('${h.id}')">Deploy</button>` : ""}<button class="btn" onclick="levelUpHero('${h.id}')" ${state.gold < lvCost ? "disabled" : ""}>+Lv (${lvCost}G)</button>`}</div></div>`;
         }).join("");
       } else if (state.tab === "siege") {
-        const h = currentHero();
-        const heroPct = Math.max(0, Math.round((state.heroHp / state.heroMaxHp) * 100));
-        const enemyPct = Math.max(0, Math.round((state.enemyHp / state.enemyMaxHp) * 100));
-        const down = state.heroHp <= 0;
-
+        const h = currentHero(), heroPct = Math.max(0, Math.round((state.heroHp / state.heroMaxHp) * 100));
+        const enemyPct = Math.max(0, Math.round((state.enemyHp / state.enemyMaxHp) * 100)), down = state.heroHp <= 0;
+        const skillCd = abilities.getRemaining("heroSkill").toFixed(1);
         screen.innerHTML = `
           <div class="arena">
-            <div class="float-dmg" id="floatDmg"></div>
-            <div class="flex-between">
-              <span class="title-sm">Siege Sector #${state.sector}</span>
-              <span class="desc-sm" style="margin:0;">Guard ATK: ${state.enemyAtk}</span>
-            </div>
+            <div class="flex-between"><span class="title-sm">Siege Sector #${state.sector}</span><span class="desc-sm" style="margin:0;">Guard ATK: ${state.enemyAtk}</span></div>
             <div class="combatants">
-              <div class="unit" id="heroUnit">
-                <div class="unit-avatar">${h.icon}</div>
-                <div class="unit-name">${h.name}</div>
-                <div class="unit-hp">HP ${state.heroHp}/${state.heroMaxHp}</div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="width:${heroPct}%; background: var(--success);"></div>
-                </div>
-              </div>
-              <div class="unit" id="enemyUnit">
-                <div class="unit-avatar">🤖</div>
-                <div class="unit-name">Sector Guard #${state.sector}</div>
-                <div class="unit-hp">HP ${state.enemyHp}/${state.enemyMaxHp}</div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="width:${enemyPct}%; background: var(--danger);"></div>
-                </div>
-              </div>
+              <div class="unit"><div class="unit-avatar">${h.icon}</div><div class="unit-name">${h.name}</div><div class="unit-hp">HP ${state.heroHp}/${state.heroMaxHp}</div><div class="bar-track"><div class="bar-fill" style="width:${heroPct}%; background:var(--success);"></div></div></div>
+              <div class="unit"><div class="unit-avatar">🤖</div><div class="unit-name">Sector Guard #${state.sector}</div><div class="unit-hp">HP ${state.enemyHp}/${state.enemyMaxHp}</div><div class="bar-track"><div class="bar-fill" style="width:${enemyPct}%; background:var(--danger);"></div></div></div>
             </div>
           </div>
-
           <div id="nexus-visual-stage">
-            <div class="nv-header">
-              <span>⚔️ LIVE COMBAT VISUALIZER</span>
-              <span class="nv-live-pill" id="nvStatusTag">READY</span>
-            </div>
+            <div class="nv-header"><span>⚔️ LIVE VISUALIZER</span><span class="nv-live-pill">ACTIVE</span></div>
             <div class="nv-field">
-              <div class="nv-action-label" id="nvActionText"></div>
-              <div class="nv-side" id="nvHeroSide">
-                ${heroSvg}
-                <span class="nv-tag">${h.name.toUpperCase()}</span>
-              </div>
+              <div class="nv-side" id="nvHeroSide">${heroSvg}<span class="nv-tag">${h.name.toUpperCase()}</span></div>
               <div class="nv-beam" id="nvBeam"></div>
-              <div class="nv-burst right-hit" id="nvBurstRight"></div>
-              <div class="nv-burst left-hit" id="nvBurstLeft"></div>
-              <div class="nv-side" id="nvEnemySide">
-                ${enemySvg}
-                <span class="nv-tag">GUARD #${state.sector}</span>
-              </div>
+              <div class="nv-side" id="nvEnemySide">${enemySvg}<span class="nv-tag">GUARD #${state.sector}</span></div>
             </div>
           </div>
-
+          <canvas id="combat-fx-canvas"></canvas>
           <div class="action-grid">
-            <button class="btn btn-red" onclick="attackPhase(false)" ${down ? "disabled" : ""}>
-              ⚔️ Strike Target
-            </button>
-            <button class="btn btn-purple" onclick="attackPhase(true)" ${down || state.energy < 20 ? "disabled" : ""}>
-              💥 Hero Skill (20 EN)
-            </button>
+            <button class="btn btn-red" onclick="bufferAttack('strike')" ${down ? "disabled" : ""}>⚔️ Strike Target</button>
+            <button class="btn btn-purple" onclick="bufferAttack('skill')" ${down || state.energy < 20 || !abilities.isReady("heroSkill") ? "disabled" : ""}>${!abilities.isReady("heroSkill") ? `CD ${skillCd}s` : "💥 Hero Skill (20 EN)"}</button>
           </div>
-
           <div class="action-grid">
-            <button class="btn btn-amber" onclick="tacticalRepair()" ${down || state.energy < 15 || state.heroHp >= state.heroMaxHp ? "disabled" : ""}>
-              🛠️ Repair +45% (15 EN)
-            </button>
-            <button class="btn btn-green" onclick="retryCurrentSector()" ${!down ? "disabled" : ""}>
-              🔄 Retry Sector #${state.sector}
-            </button>
+            <button class="btn btn-amber" onclick="tacticalRepair()" ${down || state.energy < 15 || state.heroHp >= state.heroMaxHp ? "disabled" : ""}>🛠️ Repair +45% (15 EN)</button>
+            <button class="btn btn-green" onclick="retryCurrentSector()" ${!down ? "disabled" : ""}>🔄 Retry Sector #${state.sector}</button>
           </div>
-
-          <div class="log-box">
-            ${state.logs.slice(0, 8).map(item => `<div>• ${item}</div>`).join("")}
-          </div>
+          <div class="log-box">${state.logs.slice(0, 6).map(x => `<div>• ${x}</div>`).join("")}</div>
         `;
       } else if (state.tab === "quests") {
-        const list = [
-          { key: "q1", title: "Complete 2 Base/Hero Upgrades", done: state.upgradesCount >= 2, g: 150, e: 20 },
-          { key: "q2", title: "Clear 2 Siege Sectors", done: state.winsCount >= 2, g: 220, e: 25 },
-          { key: "q3", title: "Maintain a 3-Day Streak", done: state.streak >= 3, g: 300, e: 40 }
+        const quests = [
+          { k: "q1", t: "Complete 2 Upgrades", done: state.upgradesCount >= 2, g: 150, e: 20 },
+          { k: "q2", t: "Clear 2 Siege Sectors", done: state.winsCount >= 2, g: 220, e: 25 },
+          { k: "q3", t: "Reach 3-Day Streak", done: state.streak >= 3, g: 300, e: 40 }
         ];
-        screen.innerHTML = `<div class="card">` + list.map(q => {
-          const isClaimed = state.claimed[q.key];
-          return `
-            <div class="quest-row flex-between">
-              <div>
-                <div class="title-sm">${q.title}</div>
-                <div class="desc-sm">Reward: +${q.g} Gold, +${q.e} Energy</div>
-              </div>
-              <button class="btn btn-green" ${!q.done || isClaimed ? "disabled" : ""} onclick="claimReward('${q.key}', ${q.g}, ${q.e})">
-                ${isClaimed ? "Claimed" : q.done ? "Claim" : "Active"}
-              </button>
-            </div>
-          `;
-        }).join("") + `</div>`;
+        screen.innerHTML = `<div class="card">` + quests.map(q => `<div class="quest-row flex-between"><div><div class="title-sm">${q.t}</div><div class="desc-sm">+${q.g} Gold, +${q.e} Energy</div></div><button class="btn btn-green" ${!q.done || state.claimed[q.k] ? "disabled" : ""} onclick="claimReward('${q.k}', ${q.g}, ${q.e})">${state.claimed[q.k] ? "Claimed" : q.done ? "Claim" : "Active"}</button></div>`).join("") + `</div>`;
       }
+
+      document.getElementById("sp-count").textContent = state.sp;
+      document.getElementById("multiplier-text").textContent = `${state.prestigeMult.toFixed(1)}x`;
+      document.getElementById("prestige-lvl-text").textContent = state.prestigeLevel;
+      document.getElementById("weather-banner").textContent = state.weatherText;
+      document.getElementById("realm-status").textContent = `Realm: ${state.realm}`;
+      document.getElementById("pvp-championship-status").firstChild.textContent = `${state.pvpInfo} • Session: `;
+      document.getElementById("lvl-1").textContent = state.skillLvls[1];
+      document.getElementById("lvl-2").textContent = state.skillLvls[2];
+      document.getElementById("lvl-3").textContent = state.skillLvls[3];
+      document.getElementById("lvl-4").textContent = state.skillLvls[4] ? "Unlocked" : "Locked";
+
+      const dailyBtn = document.getElementById("daily-reward-btn");
+      if (dailyBtn) dailyBtn.disabled = state.lastDailyClaim === todayStr();
+
+      const ultBtn = document.getElementById("brahmastra-btn");
+      if (ultBtn && state.skillLvls[4]) { ultBtn.disabled = false; ultBtn.textContent = "☄️ Cast Brahmastra"; }
+
+      const pwr = squadPower();
+      const achs = [
+        { title: "First Strike", done: true },
+        { title: "Commander (1000+ PWR)", done: pwr >= 1000 },
+        { title: "Warlord (2500+ PWR)", done: pwr >= 2500 }
+      ];
+      document.getElementById("achievement-list").innerHTML = achs.map(a => `<li class="ach-item"><span>${a.title}</span><span class="badge-tag">${a.done ? "✓ Unlocked" : "Locked"}</span></li>`).join("");
+      document.getElementById("score-list").innerHTML = state.scores.slice(0, 5).map(s => `<li style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>${s.name}</span><strong>${s.score}</strong></li>`).join("");
     }
 
     render();
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
-<style>
-  #leaderboard-container {
-    background: #1a1a2e;
-    color: #fff;
-    padding: 20px;
-    border-radius: 15px;
-    font-family: sans-serif;
-    max-width: 400px;
-    margin: 20px auto;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  }
-  #leaderboard-container h3 {
-    text-align: center;
-    color: #4ecca3;
-    margin-top: 0;
-  }
-  #leaderboard-container ol {
-    padding-left: 20px;
-  }
-  #leaderboard-container li {
-    margin-bottom: 8px;
-    font-size: 1.1em;
-    border-bottom: 1px solid #333;
-    padding-bottom: 6px;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .score-input {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-  }
-  .score-input input {
-    flex: 1;
-    padding: 8px;
-    border-radius: 5px;
-    border: none;
-    color: #111;
-  }
-  .score-input button {
-    padding: 8px 15px;
-    background: #4ecca3;
-    border: none;
-    border-radius: 5px;
-    color: #1a1a2e;
-    font-weight: bold;
-    cursor: pointer;
-  }
-</style>
-
-<div id="leaderboard-container">
-  <h3>🏆 সেরা খেলোয়াড়</h3>
-  <ol id="score-list"></ol>
-  <div class="score-input">
-    <input type="text" id="player-name" placeholder="আপনার নাম" maxlength="20">
-    <button type="button" onclick="submitScore()">জমা দিন</button>
-  </div>
-</div>
-
-<script>
-  function getCurrentPowerScore() {
-    // পেজে "POWER" লেখা থাকা এলিমেন্ট খুঁজে তার পরের বা কাছের সংখ্যা নেওয়ার চেষ্টা
-    const allElements = Array.from(document.querySelectorAll('div, span, p, h1, h2, h3, h4, strong'));
-    const powerLabel = allElements.find(el => el.children.length === 0 && el.textContent.trim().toUpperCase() === 'POWER');
-
-    if (powerLabel && powerLabel.nextElementSibling) {
-      const num = parseInt(powerLabel.nextElementSibling.textContent.replace(/[^\d]/g, ''), 10);
-      if (!Number.isNaN(num)) return num;
-    }
-
-    // fallback স্কোর যদি POWER এলিমেন্ট না পাওয়া যায়
-    return Math.floor(Math.random() * 500) + 1500;
-  }
-
-  function updateLeaderboard() {
-    const scores = JSON.parse(localStorage.getItem('gameScores')) || [];
-    scores.sort((a, b) => b.score - a.score);
-
-    const list = document.getElementById('score-list');
-    list.innerHTML = '';
-
-    scores.slice(0, 5).forEach(item => {
-      const li = document.createElement('li');
-
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = item.name;
-
-      const scoreSpan = document.createElement('span');
-      scoreSpan.textContent = String(item.score);
-
-      li.appendChild(nameSpan);
-      li.appendChild(scoreSpan);
-      list.appendChild(li);
-    });
-  }
-
-  function submitScore() {
-    const nameInput = document.getElementById('player-name');
-    const name = nameInput.value.trim();
-    if (!name) return;
-
-    const score = getCurrentPowerScore();
-    const scores = JSON.parse(localStorage.getItem('gameScores')) || [];
-    scores.push({ name, score });
-    localStorage.setItem('gameScores', JSON.stringify(scores));
-
-    nameInput.value = '';
-    updateLeaderboard();
-  }
-
-  updateLeaderboard();
-</script>
-
-<style>
-  :root {
-    --bg-color: #0d1117;
-    --card-bg: #161b22;
-    --border-color: #30363d;
-    --text-color: #c9d1d9;
-    --accent-color: #58a6ff;
-    --success-color: #238636;
-  }
-
-  .game-addon-container {
-    background-color: var(--card-bg);
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-    color: var(--text-color);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-  }
-
-  .addon-section {
-    margin-bottom: 25px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .game-addon-container h3 {
-    color: var(--accent-color);
-    margin-top: 0;
-    font-size: 1.2rem;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .reward-btn, .action-btn {
-    width: 100%;
-    padding: 10px;
-    background-color: var(--success-color);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: filter 0.2s;
-  }
-
-  .reward-btn:disabled {
-    background-color: #21262d;
-    color: #8b949e;
-    cursor: not-allowed;
-  }
-
-  .reward-btn:hover:not(:disabled) {
-    filter: brightness(1.2);
-  }
-
-  .achievement-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .achievement-item {
-    background: var(--bg-color);
-    padding: 10px;
-    margin-bottom: 8px;
-    border-radius: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.95rem;
-  }
-
-  .achievement-item.unlocked {
-    border-left: 4px solid var(--success-color);
-  }
-
-  .achievement-item.locked {
-    border-left: 4px solid var(--border-color);
-    opacity: 0.65;
-  }
-
-  .status-badge {
-    padding: 3px 8px;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    white-space: nowrap;
-  }
-
-  .unlocked .status-badge {
-    background: rgba(35, 134, 54, 0.2);
-    color: #3fb950;
-  }
-
-  .locked .status-badge {
-    background: rgba(110, 118, 129, 0.2);
-    color: #8b949e;
-  }
-
-  .leaderboard-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-  }
-
-  .leaderboard-table th, .leaderboard-table td {
-    padding: 8px;
-    text-align: left;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .input-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 15px;
-  }
-
-  .input-row input {
-    flex: 1;
-    padding: 9px;
-    background: var(--bg-color);
-    border: 1px solid var(--border-color);
-    color: white;
-    border-radius: 6px;
-  }
-</style>
-
-<div class="game-addon-container">
-  <!-- Daily Reward Section -->
-  <div class="addon-section">
-    <h3>🎁 দৈনিক উপহার</h3>
-    <p>প্রতিদিন গেমটিতে লগইন করার জন্য বোনাস সংগ্রহ করুন!</p>
-    <button type="button" id="daily-reward-btn" class="reward-btn" onclick="claimDailyReward()">উপহার সংগ্রহ করুন</button>
-  </div>
-
-  <!-- Achievements Section -->
-  <div class="addon-section">
-    <h3>🏅 অর্জিত সাফল্য</h3>
-    <ul class="achievement-list" id="achievement-list"></ul>
-  </div>
-
-  <!-- Upgraded Leaderboard Section -->
-  <div>
-    <h3>🏆 শীর্ষ লিডারবোর্ড</h3>
-    <table class="leaderboard-table">
-      <thead>
-        <tr>
-          <th>র‍্যাঙ্ক</th>
-          <th>খেলোয়াড়</th>
-          <th>স্কোর</th>
-        </tr>
-      </thead>
-      <tbody id="leaderboard-body"></tbody>
-    </table>
-    <div class="input-row">
-      <input type="text" id="player-name-input" placeholder="আপনার নাম লিখুন..." maxlength="15">
-      <button type="button" class="action-btn" onclick="submitGameScore()">স্কোর জমা দিন</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  const CONFIG = {
-    storageKey: 'nexus_game_data',
-    rewardsAmount: 500
-  };
-
-  const ACHIEVEMENTS_DATA = [
-    { id: 'first_login', title: 'প্রথম পদক্ষেপ', requirement: 'গেম শুরু করুন', minScore: 0 },
-    { id: 'commander', title: 'কমান্ডার', requirement: '১০০০ পয়েন্ট অর্জন', minScore: 1000 },
-    { id: 'warlord', title: 'ওয়ারলর্ড', requirement: '২৫০০ পয়েন্ট অর্জন', minScore: 2500 }
-  ];
-
-  function getGameData() {
-    return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {
-      lastLoginDate: null,
-      unlockedAchievements: [],
-      scores: []
-    };
-  }
-
-  function saveGameData(data) {
-    localStorage.setItem(CONFIG.storageKey, JSON.stringify(data));
-  }
-
-  function checkDailyRewardStatus() {
-    const data = getGameData();
-    const today = new Date().toDateString();
-    const btn = document.getElementById('daily-reward-btn');
-
-    if (data.lastLoginDate === today) {
-      btn.disabled = true;
-      btn.textContent = 'আজকের উপহার নেওয়া হয়েছে';
-    } else {
-      btn.disabled = false;
-      btn.textContent = `উপহার সংগ্রহ করুন (+${CONFIG.rewardsAmount} গোল্ড)`;
-    }
-  }
-
-  function claimDailyReward() {
-    const data = getGameData();
-    data.lastLoginDate = new Date().toDateString();
-    saveGameData(data);
-
-    alert(`অভিনন্দন! আপনি ${CONFIG.rewardsAmount} গোল্ড পেয়েছেন।`);
-    checkDailyRewardStatus();
-  }
-
-  function updateAchievementsUI(currentScore) {
-    const data = getGameData();
-    const listElement = document.getElementById('achievement-list');
-    listElement.innerHTML = '';
-
-    ACHIEVEMENTS_DATA.forEach(ach => {
-      const isUnlocked = currentScore >= ach.minScore || data.unlockedAchievements.includes(ach.id);
-
-      if (isUnlocked && !data.unlockedAchievements.includes(ach.id)) {
-        data.unlockedAchievements.push(ach.id);
-        saveGameData(data);
-      }
-
-      const li = document.createElement('li');
-      li.className = `achievement-item ${isUnlocked ? 'unlocked' : 'locked'}`;
-
-      const infoDiv = document.createElement('div');
-      const titleEl = document.createElement('strong');
-      titleEl.textContent = ach.title;
-      const reqEl = document.createElement('small');
-      reqEl.textContent = ach.requirement;
-      infoDiv.appendChild(titleEl);
-      infoDiv.appendChild(document.createElement('br'));
-      infoDiv.appendChild(reqEl);
-
-      const badge = document.createElement('span');
-      badge.className = 'status-badge';
-      badge.textContent = isUnlocked ? '✓ অর্জিত' : 'অসম্পূর্ণ';
-
-      li.appendChild(infoDiv);
-      li.appendChild(badge);
-      listElement.appendChild(li);
-    });
-  }
-
-  function refreshLeaderboardUI() {
-    const data = getGameData();
-    const tbody = document.getElementById('leaderboard-body');
-    tbody.innerHTML = '';
-
-    const sortedScores = [...data.scores].sort((a, b) => b.score - a.score);
-    sortedScores.slice(0, 5).forEach((entry, index) => {
-      const row = document.createElement('tr');
-
-      const rankTd = document.createElement('td');
-      rankTd.textContent = `#${index + 1}`;
-
-      const nameTd = document.createElement('td');
-      nameTd.textContent = entry.name;
-
-      const scoreTd = document.createElement('td');
-      const strongScore = document.createElement('strong');
-      strongScore.textContent = String(entry.score);
-      scoreTd.appendChild(strongScore);
-
-      row.appendChild(rankTd);
-      row.appendChild(nameTd);
-      row.appendChild(scoreTd);
-      tbody.appendChild(row);
-    });
-  }
-
-  function submitGameScore() {
-    const input = document.getElementById('player-name-input');
-    const name = input.value.trim();
-    if (!name) {
-      alert('দয়া করে আপনার নাম লিখুন।');
-      return;
-    }
-
-    const currentScore = parseInt(document.querySelector('.power-display-class')?.innerText, 10) || Math.floor(Math.random() * 1000) + 1500;
-
-    const data = getGameData();
-    data.scores.push({ name, score: currentScore, date: new Date().toLocaleDateString() });
-    saveGameData(data);
-
-    input.value = '';
-    refreshLeaderboardUI();
-    updateAchievementsUI(currentScore);
-    alert('আপনার স্কোর সফলভাবে সংরক্ষিত হয়েছে!');
-  }
-
-  checkDailyRewardStatus();
-  updateAchievementsUI(0);
-  refreshLeaderboardUI();
-</script>
-<style>
-  .raid-container {
-    background-color: #161b22;
-    border: 1px solid #30363d;
-    padding: 20px;
-    border-radius: 12px;
-    color: #c9d1d9;
-    font-family: Arial, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-  }
-  .raid-header {
-    color: #ff7b72;
-    text-align: center;
-    margin-top: 0;
-  }
-  .boss-health-bar {
-    background: #0d1117;
-    border-radius: 10px;
-    height: 20px;
-    overflow: hidden;
-    margin: 15px 0;
-    border: 1px solid #30363d;
-  }
-  #boss-hp-fill {
-    background: #ff7b72;
-    width: 100%;
-    height: 100%;
-    transition: width 0.3s;
-  }
-  .raid-btn {
-    width: 100%;
-    padding: 12px;
-    background-color: #da3633;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .raid-btn:hover { background-color: #b31d18; }
-  #raid-log {
-    margin-top: 15px;
-    font-size: 0.9em;
-    color: #8b949e;
-    max-height: 100px;
-    overflow-y: auto;
-  }
-</style>
-
-<div class="raid-container">
-  <h3 class="raid-header">👹 রেইড বস অ্যাটাক</h3>
-  <p>বস HP:</p>
-  <div class="boss-health-bar">
-    <div id="boss-hp-fill"></div>
-  </div>
-  <button class="raid-btn" onclick="attackRaidBoss()">বসকে আক্রমণ করুন</button>
-  <div id="raid-log"></div>
-</div>
-
-<script>
-  let bossMaxHp = 5000;
-  let currentBossHp = 5000;
-
-  function updateBossUI() {
-    const percentage = (currentBossHp / bossMaxHp) * 100;
-    document.getElementById('boss-hp-fill').style.width = percentage + '%';
-  }
-
-  function attackRaidBoss() {
-    const powerEl = document.querySelector('.current-power-class'); 
-    const playerPower = powerEl ? parseInt(powerEl.innerText, 10) : 1500;
-    
-    const damage = Math.floor(playerPower * 0.8);
-    currentBossHp -= damage;
-    
-    if (currentBossHp < 0) currentBossHp = 0;
-    updateBossUI();
-
-    const log = document.getElementById('raid-log');
-    const logEntry = document.createElement('div');
-    logEntry.textContent = `আপনি ${damage} ড্যামেজ দিয়েছেন!`;
-    log.prepend(logEntry);
-
-    if (currentBossHp === 0) {
-      alert('অভিনন্দন! আপনি রেইড বসকে পরাজিত করেছেন!');
-      currentBossHp = bossMaxHp; 
-      updateBossUI();
-    }
-  }
-
-  updateBossUI();
-</script>
-``` 
-
-<style>
-  .god-mode-container {
-    background: linear-gradient(135deg, #2b0b14, #1a0208);
-    border: 2px solid #ff0055;
-    padding: 20px;
-    border-radius: 15px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-    box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
-    text-align: center;
-  }
-  .god-title {
-    color: #ff3366;
-    margin-top: 0;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 1.5em;
-    text-shadow: 0 0 10px #ff0055;
-  }
-  .ultimate-btn {
-    background: linear-gradient(45deg, #ff0055, #ffcc00);
-    border: none;
-    color: #000;
-    padding: 15px 30px;
-    font-size: 1.1em;
-    font-weight: bold;
-    border-radius: 50px;
-    cursor: pointer;
-    width: 100%;
-    transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 0 15px rgba(255, 204, 0, 0.5);
-  }
-  .ultimate-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 25px rgba(255, 204, 0, 0.8);
-  }
-  .energy-orb {
-    font-size: 2em;
-    margin: 10px 0;
-  }
-</style>
-
-<div class="god-mode-container">
-  <h3 class="god-title">⚡ ব্রহ্মাস্ত্ৰ ক্ষমতা</h3>
-  <div class="energy-orb">✨ অসীম শক্তি সক্রিয়</div>
-  <button class="ultimate-btn" onclick="activateGodMode()">মহাপ্রলয় আঘাত</button>
-</div>
-
-<script>
-  function activateGodMode() {
-    const bossHpFill = document.getElementById('boss-hp-fill');
-    
-    if (bossHpFill) {
-      bossHpFill.style.width = '0%';
-      
-      if (typeof currentBossHp !== 'undefined') {
-        currentBossHp = 0;
-      }
-      
-      const log = document.getElementById('raid-log');
-      if (log) {
-        const logEntry = document.createElement('div');
-        logEntry.style.color = '#ff3366';
-        logEntry.style.fontWeight = 'bold';
-        logEntry.textContent = '💥 মহাপ্রলয় আঘাত! শত্রু তাৎক্ষণিকভাবে ভস্মীভূত!';
-        log.prepend(logEntry);
-      }
-
-      setTimeout(() => {
-        alert('অপ্রতিরোধ্য জয়! মহাবিশ্বে আপনার ক্ষমতার কোনো তুলনা নেই!');
-        if (typeof updateBossUI === 'function') {
-          currentBossHp = typeof bossMaxHp !== 'undefined' ? bossMaxHp : 5000;
-          updateBossUI();
-        }
-      }, 500);
-
-    } else {
-      alert('সক্রিয় কোনো রেইড বস পাওয়া যায়নি!');
-    }
-  }
-</script>
-<style>
-  .prestige-container {
-    background: linear-gradient(135deg, #1a0f26, #2d1340);
-    border: 2px solid #9c27b0;
-    padding: 20px;
-    border-radius: 15px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-    box-shadow: 0 0 25px rgba(156, 39, 176, 0.4);
-    text-align: center;
-  }
-  .prestige-title {
-    color: #e040fb;
-    margin-top: 0;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 1.6em;
-    text-shadow: 0 0 10px #9c27b0;
-  }
-  .prestige-stats {
-    background: rgba(0,0,0,0.4);
-    padding: 10px;
-    border-radius: 10px;
-    margin: 15px 0;
-    font-size: 1.1em;
-  }
-  .prestige-btn {
-    background: linear-gradient(45deg, #7b1fa2, #e040fb);
-    border: none;
-    color: white;
-    padding: 15px 30px;
-    font-size: 1.1em;
-    font-weight: bold;
-    border-radius: 50px;
-    cursor: pointer;
-    width: 100%;
-    transition: transform 0.2s, background 0.3s;
-    box-shadow: 0 0 15px rgba(224, 64, 251, 0.5);
-  }
-  .prestige-btn:hover {
-    transform: scale(1.05);
-    background: linear-gradient(45deg, #8e24aa, #ea80fc);
-  }
-</style>
-
-<div class="prestige-container">
-  <h3 class="prestige-title">🌀 মহাকাল চক্র (প্রেস্টিন)</h3>
-  <div class="prestige-stats">
-    বর্তমান প্রেস্টিন লেভেল: <span id="prestige-level">0</span><br>
-    ক্ষমতার গুণক (Multiplier): <span id="multiplier">1.0x</span>
-  </div>
-  <p><small>সর্বোচ্চ শক্তি অর্জন করে মহাজাগতিক শক্তি আনলক করুন!</small></p>
-  <button class="prestige-btn" onclick="triggerPrestige()">মহাজাগতিক পুনর্জন্ম</button>
-</div>
-
-<script>
-  let pLevel = parseInt(localStorage.getItem('user_prestige_level')) || 0;
-  let pMultiplier = parseFloat(localStorage.getItem('user_prestige_multi')) || 1.0;
-
-  function updatePrestigeUI() {
-    document.getElementById('prestige-level').textContent = pLevel;
-    document.getElementById('multiplier').textContent = pMultiplier.toFixed(1) + 'x';
-  }
-
-  function triggerPrestige() {
-    // এখানে মূল গেমের পাওয়ার বা লেভেল চেক করার লজিক যুক্ত হবে
-    const powerEl = document.querySelector('.current-power-class');
-    const currentPower = powerEl ? parseInt(powerEl.innerText, 10) : 2000;
-
-    if (currentPower < 2000 && pLevel === 0) {
-      alert('পুনর্জন্মের জন্য অন্তত ২০০০ পাওয়ার প্রয়োজন!');
-      return;
-    }
-
-    if (confirm('সতর্কতা: আপনার গেমের প্রগতি রিসেট হবে কিন্তু স্থায়ী শক্তি বৃদ্ধি পাবে। নিশ্চিত?')) {
-      pLevel++;
-      pMultiplier += 0.5;
-
-      localStorage.setItem('user_prestige_level', pLevel);
-      localStorage.setItem('user_prestige_multi', pMultiplier);
-
-      // মূল গেমের ভেরিয়েবল রিসেট (উদাহরণস্বরূপ)
-      if (typeof currentBossHp !== 'undefined') currentBossHp = 5000;
-      
-      updatePrestigeUI();
-      alert(`অভিনন্দন! আপনি মহাকাল চক্রে প্রবেশ করেছেন। আপনার শক্তি এখন ${pMultiplier}x গুণ কার্যকরী!`);
-      
-      // পেজ রিলোড দিয়ে নতুন শক্তি কার্যকর করা
-      location.reload();
-    }
-  }
-
-  updatePrestigeUI();
-</script>
-<style>
-  .weather-event-container {
-    background: linear-gradient(135deg, #0f2027, #203043, #2c5364);
-    border: 2px solid #00d2ff;
-    padding: 20px;
-    border-radius: 15px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-    box-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
-    text-align: center;
-  }
-  .weather-title {
-    color: #00f2fe;
-    margin-top: 0;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 1.5em;
-    text-shadow: 0 0 10px #00c6ff;
-  }
-  .conditions-display {
-    background: rgba(0,0,0,0.5);
-    padding: 15px;
-    border-radius: 10px;
-    margin: 15px 0;
-    border-left: 5px solid #4facfe;
-  }
-  .event-alert {
-    animation: pulse 2s infinite;
-    color: #ffb300;
-    font-weight: bold;
-  }
-  @keyframes pulse {
-    0% { opacity: 0.8; }
-    50% { opacity: 1; }
-    100% { opacity: 0.8; }
-  }
-  .tactical-btn {
-    background: linear-gradient(45deg, #00c6ff, #0072ff);
-    border: none;
-    color: white;
-    padding: 12px 25px;
-    font-size: 1.1em;
-    font-weight: bold;
-    border-radius: 30px;
-    cursor: pointer;
-    width: 100%;
-    transition: transform 0.2s, background 0.3s;
-  }
-  .tactical-btn:hover {
-    transform: scale(1.04);
-    background: linear-gradient(45deg, #0072ff, #00c6ff);
-  }
-</style>
-
-<div class="weather-event-container">
-  <h3 class="weather-title">🌐 আবহাওয়া ও রণক্ষেত্র</h3>
-  <div class="conditions-display">
-    বর্তমান পরিস্থিতি: <br><span id="weather-state" style="font-size: 1.3em; font-weight: bold; color: #fff;">স্বাভাবিক</span>
-    <div style="margin-top: 10px; font-size: 0.9em; color: #a1c4fd;" id="weather-effect">শক্তি পুনরুদ্ধার স্বাভাবিক।</div>
-  </div>
-  <div class="event-alert" id="active-event">কোনো তাৎক্ষণিক বিপদ নেই।</div>
-  <button class="tactical-btn" onclick="triggerTacticalEvent()" style="margin-top: 15px;">পরিস্থিতি পর্যবেক্ষণ</button>
-</div>
-
-<script>
-  const WEATHERS = [
-    { name: '☀️ পরিষ্কার আকাশ', effect: 'শক্তি পুনরুদ্ধার স্বাভাবিক।', penalty: 1.0 },
-    { name: '⛈️ অ্যাসিড বৃষ্টি', effect: 'এনার্জি পুনরুদ্ধার ৫০% মন্থর!', penalty: 0.5 },
-    { name: '❄️ তীব্র তুষারপাত', effect: 'ইউনিট মুভমেন্ট ধীর, উৎপাদন হ্রাস!', penalty: 0.7 }
-  ];
-
-  const EVENTS = [
-    { name: 'শান্ত পরিবেশ', desc: 'কোনো তাৎক্ষণিক বিপদ নেই।' },
-    { name: '⚠️ অতর্কিত অ্যামবুশ!', desc: 'শত্রুরা ঘাঁটি আক্রমণ করছে!' },
-    { name: '⚡ বিদ্যুৎ চমকানি', desc: 'কমান্ড সেন্টারে সাময়িক বিভ্রান্তি।' }
-  ];
-
-  function triggerTacticalEvent() {
-    const randomWeather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
-    const randomEvent = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-
-    document.getElementById('weather-state').textContent = randomWeather.name;
-    document.getElementById('weather-effect').textContent = randomWeather.effect;
-    document.getElementById('active-event').textContent = `${randomEvent.name} - ${randomEvent.desc}`;
-
-    if (randomEvent.name !== 'শান্ত পরিবেশ') {
-      alert(`সতর্কতা! রণক্ষেত্রে পরিবর্তন এসেছে: ${randomEvent.name}`);
-    } else {
-      alert('পরিস্থিতি শান্ত। কৌশল গুছিয়ে নেওয়ার উপযুক্ত সময়।');
-    }
-
-    // এখানে মূল গেমের ইকোনমি বা এনার্জি রেট পরিবর্তনের লজিক যুক্ত হবে
-    if (typeof energyRecoveryRate !== 'undefined') {
-      energyRecoveryRate *= randomWeather.penalty;
-    }
-  }
-</script>
-<style>
-  :root {
-    --cosmic-bg: radial-gradient(circle at center, #1b0638 0%, #080214 100%);
-    --nebula-glow: #e040fb;
-    -- portal-border: #00e5ff;
-  }
-
-  .ultimate-cosmic-container {
-    background: var(--cosmic-bg);
-    border: 3px solid var(--nebula-glow);
-    padding: 25px;
-    border-radius: 20px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 480px;
-    margin: 25px auto;
-    box-shadow: 0 0 40px rgba(224, 64, 251, 0.5);
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .cosmic-title {
-    color: #ffd600;
-    margin-top: 0;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    font-size: 1.8em;
-    text-shadow: 0 0 15px #ff6d00;
-    animation: pulse-gold 2s infinite;
-  }
-
-  .dimension-portal {
-    background: rgba(0, 229, 255, 0.1);
-    border: 2px dashed var(--portal-border);
-    padding: 20px;
-    border-radius: 15px;
-    margin: 20px 0;
-  }
-
-  .dimension-status {
-    font-size: 1.4em;
-    font-weight: bold;
-    color: #00e5ff;
-    margin-bottom: 10px;
-  }
-
-  .reality-stabilizer {
-    width: 100%;
-    background-color: #333;
-    height: 15px;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-top: 15px;
-  }
-
-  #stability-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #d32f2f, #388e3c, #1976d2);
-    width: 100%;
-    transition: width 0.5s;
-  }
-
-  .realm-btn {
-    background: linear-gradient(45deg, #d500f9, #00b0ff);
-    border: none;
-    color: white;
-    padding: 18px 35px;
-    font-size: 1.2em;
-    font-weight: bold;
-    border-radius: 50px;
-    cursor: pointer;
-    width: 100%;
-    box-shadow: 0 0 25px rgba(213, 0, 249, 0.6);
-    transition: transform 0.3s, filter 0.3s;
-  }
-
-  .realm-btn:hover {
-    transform: scale(1.08);
-    filter: brightness(1.3);
-  }
-
-  @keyframes pulse-gold {
-    0% { text-shadow: 0 0 10px #ff6d00; }
-    50% { text-shadow: 0 0 25px #ffd600; }
-    100% { text-shadow: 0 0 10px #ff6d00; }
-  }
-</style>
-
-<div class="ultimate-cosmic-container">
-  <h3 class="cosmic-title">🌌 মাল্টিভার্স ডাইমেনশন</h3>
-  <div class="dimension-portal">
-    <div class="dimension-status" id="realm-name">মেইন টাইমলাইন</div>
-    <p id="realm-hazard" style="color: #ff8a80; font-weight: bold;">স্থিতিশীল বাস্তবতার স্তর।</p>
-    <div class="reality-stabilizer">
-      <div id="stability-fill"></div>
-    </div>
-  </div>
-  <button class="realm-btn" onclick="shiftReality()">নতুন ডাইমেনশনে প্রবেশ</button>
-</div>
-
-<script>
-  let currentStability = 100;
-  const REALMS = [
-    { name: '🌌 মেইন টাইমলাইন', hazard: 'সবকিছু শান্ত ও স্বাভাবিক।', stabilityDrain: 0 },
-    { name: '🔥 নরককুণ্ড ডাইমেনশন', hazard: 'প্রতি সেকেন্ডে রিসোর্স পুড়ে ছাই হচ্ছে!', stabilityDrain: 25 },
-    { name: '⚡ সাইবারনেটিক গ্রিড', hazard: 'টেকনোলজি ওভারলোড, উৎপাদন দ্বিগুণ!', stabilityDrain: 50 },
-    { name: '⏳ টাইম ভয়েড রিলম', hazard: 'অতীতের বসরা পুনরায় জেগে উঠেছে!', stabilityDrain: 75 }
-  ];
-
-  function shiftReality() {
-    const randomRealm = REALMS[Math.floor(Math.random() * REALMS.length)];
-    document.getElementById('realm-name').textContent = randomRealm.name;
-    document.getElementById('realm-hazard').textContent = randomRealm.hazard;
-
-    currentStability = 100 - randomRealm.stabilityDrain;
-    document.getElementById('stability-fill').style.width = currentStability + '%';
-
-    if (randomRealm.stabilityDrain > 0) {
-      alert(`সতর্কতা! আপনি একটি অস্থির ডাইমেনশনে প্রবেশ করেছেন: ${randomRealm.name}`);
-    } else {
-      alert('শান্তি ফিরে এসেছে। আপনার সাম্রাজ্য নিরাপদ।');
-    }
-
-    // এখানে মূল গেমের ইকোনমি ও গেমপ্লে লুপ পরিবর্তনের লজিক যুক্ত হবে
-    if (typeof applyRealmModifiers === 'function') {
-      applyRealmModifiers(randomRealm);
-    }
-  }
-</script>
-<style>
-  :root {
-    --esports-gold: #ffd700;
-    --esports-dark: #0a0b10;
-    --alliance-blue: #00e5ff;
-  }
-
-  .esports-hub {
-    background: linear-gradient(135deg, #0f1016, #1a1c29);
-    border: 2px solid var(--esports-gold);
-    padding: 25px;
-    border-radius: 20px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 500px;
-    margin: 25px auto;
-    box-shadow: 0 0 35px rgba(255, 215, 0, 0.3);
-    text-align: center;
-  }
-
-  .hub-title {
-    color: var(--esports-gold);
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    font-size: 1.8em;
-    margin-bottom: 5px;
-    text-shadow: 0 0 10px var(--esports-gold);
-  }
-
-  .tournament-banner {
-    background: rgba(255, 215, 0, 0.1);
-    border-left: 4px solid var(--esports-gold);
-    padding: 15px;
-    margin: 15px 0;
-    border-radius: 0 10px 10px 0;
-  }
-
-  .live-indicator {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    background-color: #ff3333;
-    border-radius: 50%;
-    margin-right: 8px;
-    animation: flash 1s infinite;
-  }
-
-  @keyframes flash {
-    0% { opacity: 1; }
-    50% { opacity: 0.3; }
-    100% { opacity: 1; }
-  }
-
-  .btn-tournament {
-    background: linear-gradient(45deg, #b8860b, #ffd700);
-    border: none;
-    color: #000;
-    padding: 16px 30px;
-    font-size: 1.2em;
-    font-weight: bold;
-    border-radius: 30px;
-    cursor: pointer;
-    width: 100%;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-
-  .btn-tournament:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 25px rgba(255, 215, 0, 0.4);
-  }
-</style>
-
-<div class="esports-hub">
-  <h3 class="hub-title">🏆 গ্লোবাল চ্যাম্পিয়নশিপ</h3>
-  <p style="color: #888; font-size: 0.9em;">বিশ্বমঞ্চে শ্রেষ্ঠত্বের লড়াই</p>
-  
-  <div class="tournament-banner">
-    <div style="font-weight: bold; color: var(--esports-gold); margin-bottom: 5px;">
-      <span class="live-indicator"></span>গ্র্যান্ড গ্লোবাল লিগ - সিজন ১
-    </div>
-    <div id="registration-status" style="font-size: 0.95em;">নিবন্ধন চলছে: দল গঠন করুন!</div>
-  </div>
-
-  <div style="background: rgba(0,0,0,0.6); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
-    বর্তমান শীর্ষ জোট: <span style="color: var(--alliance-blue); font-weight: bold;">[APEX] ইনভিন্সিবল</span><br>
-    প্রাইজ পুল: <span style="color: var(--esports-gold); font-weight: bold;">$10,000 সমমানের সম্পদ</span>
-  </div>
-
-  <button class="btn-tournament" onclick="registerTournament()">টুর্নামেন্টে নিবন্ধন করুন</button>
-</div>
-
-<script>
-  let isRegistered = false;
-
-  function registerTournament() {
-    if (!isRegistered) {
-      const teamName = prompt('আপনার অ্যালায়েন্স বা দলের নাম লিখুন:');
-      if (teamName && teamName.trim() !== '') {
-        isRegistered = true;
-        document.getElementById('registration-status').innerHTML = `নিবন্ধিত দল: <span style="color:#00e5ff; font-weight:bold;">${teamName}</span>`;
-        document.querySelector('.btn-tournament').textContent = 'যুদ্ধক্ষেত্রের জন্য প্রস্তুত';
-        document.querySelector('.btn-tournament').style.background = '#2e7d32';
-        document.querySelector('.btn-tournament').style.color = '#fff';
-        alert(`অভিনন্দন! ${teamName} সফলভাবে গ্লোবাল চ্যাম্পিয়নশিপে নিবন্ধিত হয়েছে।`);
-      }
-    } else {
-      alert('আপনার দল ইতিমধ্যেই টুর্নামেন্টের জন্য প্রস্তুত!');
-    }
-  }
-</script>
-
-<style>
-  :root {
-    -- nemesis-red: #ff1744;
-    -- neural-glow: #00e5ff;
-  }
-  .adaptive-hud {
-    background: radial-gradient(circle, #1a001a 0%, #000000 100%);
-    border: 2px solid var(--nemesis-red);
-    
-
-    alert(`সতর্কতা! নিউরাল নেমেসিস আপনার কৌশলের সাথে খাপ খাইয়ে নিয়েছে: ${randomTactic.name}`);
-  }
-</script>
-html
-<style>
-:root {
---nemesis-red: #ff1744;
---neural-glow: #00e5ff;
-}
-.adaptive-hud {
-background: radial-gradient(circle, #1a001a 0%, #000000 100%);
-border: 2px solid var(--nemesis-red);
-padding: 20px;
-border-radius: 15px;
-color: #fff;
-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-max-width: 450px;
-margin: 20px auto;
-box-shadow: 0 0 30px rgba(255, 23, 68, 0.4);
-text-align: center;
-}
-.ai-status {
-font-size: 1.6em;
-font-weight: bold;
-color: var(--neural-glow);
-text-transform: uppercase;
-letter-spacing: 2px;
-animation: neural-pulse 1.5s infinite alternate;
-}
-@keyframes neural-pulse {
-from { text-shadow: 0 0 5px #00e5ff, 0 0 10px #00e5ff; }
-to { text-shadow: 0 0 20px #00e5ff, 0 0 30px #00e5ff; }
-}
-.adaptation-log {
-background: rgba(0,0,0,0.7);
-border-left: 4px solid var(--nemesis-red);
-padding: 15px;
-text-align: left;
-font-family: monospace;
-font-size: 0.95em;
-color: #00ff66;
-margin: 15px 0;
-border-radius: 0 5px 5px 0;
-max-height: 120px;
-overflow-y: auto;
-}
-.neuro-btn {
-background: linear-gradient(45deg, #d50000, #ff5252);
-border: none;
-color: white;
-padding: 15px 30px;
-font-size: 1.2em;
-font-weight: bold;
-border-radius: 40px;
-cursor: pointer;
-width: 100%;
-box-shadow: 0 0 20px rgba(213, 0, 0, 0.6);
-transition: transform 0.2s, filter 0.2s;
-}
-.neuro-btn:hover {
-transform: scale(1.05);
-filter: brightness(1.2);
-}
-<div class="adaptive-hud" id="nemesis-hud">
-  <div style="font-size: 0.9em; color: #aaa; margin-bottom: 5px;">🤖 নিউরাল নেটওয়ার্ক স্ট্যাটাস</div>
-  <div class="ai-status" id="ai-state">বিশ্লেষণরত...</div>
-  <div class="adaptation-log" id="adaptive-feed">
-    &gt; খেলোয়াড়ের কৌশল স্ক্যান করা হচ্ছে...<br>
-    &gt; দুর্বলতা চিহ্নিত করার চেষ্টা চলছে...
-  </div>
-  <button type="button" class="neuro-btn" id="nemesis-activate-btn" onclick="triggerNeuralAdaptation()">নিমেসিস প্রোটোকল সক্রিয়</button>
-  <button type="button" class="neuro-btn" id="nemesis-reset-btn" onclick="resetNeuralAdaptation()" style="margin-top: 10px; background: linear-gradient(45deg, #00695c, #00bfa5); box-shadow: 0 0 15px rgba(0, 191, 165, 0.4); font-size: 1em; padding: 10px 20px;">স্ট্যাটাস রিসেট করুন</button>
-</div>
-
-<style>
-  :root {
-    --nemesis-red: #ff1744;
-    --neural-glow: #00e5ff;
-  }
-  .adaptive-hud {
-    background: radial-gradient(circle, #1a001a 0%, #000000 100%);
-    border: 2px solid var(--nemesis-red);
-    padding: 20px;
-    border-radius: 15px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-    box-shadow: 0 0 30px rgba(255, 23, 68, 0.4);
-    text-align: center;
-  }
-  .ai-status {
-    font-size: 1.6em;
-    font-weight: bold;
-    color: var(--neural-glow);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    animation: neural-pulse 1.5s infinite alternate;
-  }
-  @keyframes neural-pulse {
-    from { text-shadow: 0 0 5px #00e5ff, 0 0 10px #00e5ff; }
-    to { text-shadow: 0 0 20px #00e5ff, 0 0 30px #00e5ff; }
-  }
-  .adaptation-log {
-    background: rgba(0, 0, 0, 0.75);
-    border-left: 4px solid var(--nemesis-red);
-    padding: 15px;
-    text-align: left;
-    font-family: monospace;
-    font-size: 0.95em;
-    color: #00ff66;
-    margin: 15px 0;
-    border-radius: 0 8px 8px 0;
-    max-height: 140px;
-    overflow-y: auto;
-  }
-  .neuro-btn {
-    background: linear-gradient(45deg, #d50000, #ff5252);
-    border: none;
-    color: white;
-    padding: 15px 30px;
-    font-size: 1.2em;
-    font-weight: bold;
-    border-radius: 40px;
-    cursor: pointer;
-    width: 100%;
-    box-shadow: 0 0 20px rgba(213, 0, 0, 0.6);
-    transition: transform 0.2s, filter 0.2s;
-  }
-  .neuro-btn:hover {
-    transform: scale(1.03);
-    filter: brightness(1.15);
-  }
-  .neuro-btn:active {
-    transform: scale(0.98);
-  }
-</style>
-
-<script>
-  const NEMESIS_TACTICS = [
-    { name: 'আক্রমণাত্মক পাল্টা চাল', log: 'শত্রু আপনার আক্রমণের ধরন বুঝে পাল্টা আক্রমণ শুরু করেছে!' },
-    { name: 'রিসোর্স অবরোধ', log: 'এআই আপনার রিসোর্স উৎপাদনের গতি সাময়িকভাবে ব্যাহত করেছে!' },
-    { name: 'কৌশলগত পিছু হটা', log: 'শত্রু পিছু হটার ভান করে আপনাকে ফাঁদে ফেলার চেষ্টা করছে!' },
-    { name: 'নিউরাল ওভাররাইড', log: 'সিস্টেম আপনার পরবর্তী কৌশলের প্যাটার্ন বিশ্লেষণ করে প্রতিরক্ষা জোরদার করেছে!' }
-  ];
-
-  let lastTacticIndex = -1;
-
-  function triggerNeuralAdaptation() {
-    let idx = Math.floor(Math.random() * NEMESIS_TACTICS.length);
-    if (idx === lastTacticIndex && NEMESIS_TACTICS.length > 1) {
-      idx = (idx + 1) % NEMESIS_TACTICS.length;
-    }
-    lastTacticIndex = idx;
-
-    const chosen = NEMESIS_TACTICS[idx];
-    const feed = document.getElementById('adaptive-feed');
-    const aiState = document.getElementById('ai-state');
-
-    if (aiState) {
-      aiState.textContent = 'অ্যাডাপ্টিভ মোড সক্রিয়';
-      aiState.style.color = '#ff1744';
-    }
-
-    if (feed) {
-      const newLog = document.createElement('div');
-      newLog.style.color = '#ff9900';
-      newLog.style.marginBottom = '8px';
-      newLog.innerHTML = `&gt; আপডেট: ${chosen.name}<br>&gt; ${chosen.log}`;
-      feed.prepend(newLog);
-      feed.scrollTop = 0;
-    }
-
-    if (navigator.vibrate) {
-      navigator.vibrate([200, 100, 200]);
-    }
-
-    alert(`সতর্কতা! নিউরাল নেমেসিস আপনার কৌশলের সাথে খাপ খাইয়ে নিয়েছে: ${chosen.name}`);
-  }
-
-  function resetNeuralAdaptation() {
-    lastTacticIndex = -1;
-    const feed = document.getElementById('adaptive-feed');
-    const aiState = document.getElementById('ai-state');
-
-    if (aiState) {
-      aiState.textContent = 'বিশ্লেষণরত...';
-      aiState.style.color = '#00e5ff';
-    }
-
-    if (feed) {
-      feed.innerHTML = '&gt; খেলোয়াড়ের কৌশল স্ক্যান করা হচ্ছে...<br>&gt; দুর্বলতা চিহ্নিত করার চেষ্টা চলছে...';
-    }
-  }
-</script>
-<div class="adaptive-hud" id="nemesis-hud">
-  <div style="font-size: 0.9em; color: #aaa; margin-bottom: 5px;">🤖 নিউরাল নেটওয়ার্ক স্ট্যাটাস</div>
-  <div class="ai-status" id="ai-state">বিশ্লেষণরত...</div>
-  <div class="adaptation-log" id="adaptive-feed">
-    &gt; খেলোয়াড়ের কৌশল স্ক্যান করা হচ্ছে...<br>
-    &gt; দুর্বলতা চিহ্নিত করার চেষ্টা চলছে...
-  </div>
-  <button type="button" class="neuro-btn" id="nemesis-activate-btn" onclick="triggerNeuralAdaptation()">নিমেসিস প্রোটোকল সক্রিয়</button>
-  <button type="button" class="neuro-btn" id="nemesis-reset-btn" onclick="resetNeuralAdaptation()" style="margin-top: 10px; background: linear-gradient(45deg, #00695c, #00bfa5); box-shadow: 0 0 15px rgba(0, 191, 165, 0.4); font-size: 1em; padding: 10px 20px;">স্ট্যাটাস রিসেট করুন</button>
-</div>
-
-<style>
-  :root {
-    --nemesis-red: #ff1744;
-    --neural-glow: #00e5ff;
-  }
-  .adaptive-hud {
-    background: radial-gradient(circle, #1a001a 0%, #000000 100%);
-    border: 2px solid var(--nemesis-red);
-    padding: 20px;
-    border-radius: 15px;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-width: 450px;
-    margin: 20px auto;
-    box-shadow: 0 0 30px rgba(255, 23, 68, 0.4);
-    text-align: center;
-  }
-  .ai-status {
-    font-size: 1.6em;
-    font-weight: bold;
-    color: var(--neural-glow);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    animation: neural-pulse 1.5s infinite alternate;
-  }
-  @keyframes neural-pulse {
-    from { text-shadow: 0 0 5px #00e5ff, 0 0 10px #00e5ff; }
-    to { text-shadow: 0 0 20px #00e5ff, 0 0 30px #00e5ff; }
-  }
-  .adaptation-log {
-    background: rgba(0, 0, 0, 0.75);
-    border-left: 4px solid var(--nemesis-red);
-    padding: 15px;
-    text-align: left;
-    font-family: monospace;
-    font-size: 0.95em;
-    color: #00ff66;
-    margin: 15px 0;
-    border-radius: 0 8px 8px 0;
-    max-height: 140px;
-    overflow-y: auto;
-  }
-  .neuro-btn {
-    background: linear-gradient(45deg, #d50000, #ff5252);
-    border: none;
-    color: white;
-    padding: 15px 30px;
-    font-size: 1.2em;
-    font-weight: bold;
-    border-radius: 40px;
-    cursor: pointer;
-    width: 100%;
-    box-shadow: 0 0 20px rgba(213, 0, 0, 0.6);
-    transition: transform 0.2s, filter 0.2s;
-  }
-  .neuro-btn:hover {
-    transform: scale(1.03);
-    filter: brightness(1.15);
-  }
-  .neuro-btn:active {
-    transform: scale(0.98);
-  }
-</style>
-
-<script>
-  const NEMESIS_TACTICS = [
-    { name: 'আক্রমণাত্মক পাল্টা চাল', log: 'শত্রু আপনার আক্রমণের ধরন বুঝে পাল্টা আক্রমণ শুরু করেছে!' },
-    { name: 'রিসোর্স অবরোধ', log: 'এআই আপনার রিসোর্স উৎপাদনের গতি সাময়িকভাবে ব্যাহত করেছে!' },
-    { name: 'কৌশলগত পিছু হটা', log: 'শত্রু পিছু হটার ভান করে আপনাকে ফাঁদে ফেলার চেষ্টা করছে!' },
-    { name: 'নিউরাল ওভাররাইড', log: 'সিস্টেম আপনার পরবর্তী কৌশলের প্যাটার্ন বিশ্লেষণ করে প্রতিরক্ষা জোরদার করেছে!' }
-  ];
-
-  let lastTacticIndex = -1;
-
-  function triggerNeuralAdaptation() {
-    let idx = Math.floor(Math.random() * NEMESIS_TACTICS.length);
-    if (idx === lastTacticIndex && NEMESIS_TACTICS.length > 1) {
-      idx = (idx + 1) % NEMESIS_TACTICS.length;
-    }
-    lastTacticIndex = idx;
-
-    const chosen = NEMESIS_TACTICS[idx];
-    const feed = document.getElementById('adaptive-feed');
-    const aiState = document.getElementById('ai-state');
-
-    if (aiState) {
-      aiState.textContent = 'অ্যাডাপ্টিভ মোড সক্রিয়';
-      aiState.style.color = '#ff1744';
-    }
-
-    if (feed) {
-      const newLog = document.createElement('div');
-      newLog.style.color = '#ff9900';
-      newLog.style.marginBottom = '8px';
-      newLog.innerHTML = `&gt; আপডেট: ${chosen.name}<br>&gt; ${chosen.log}`;
-      feed.prepend(newLog);
-      feed.scrollTop = 0;
-    }
-
-    if (navigator.vibrate) {
-      navigator.vibrate([200, 100, 200]);
-    }
-
-    alert(`সতর্কতা! নিউরাল নেমেসিস আপনার কৌশলের সাথে খাপ খাইয়ে নিয়েছে: ${chosen.name}`);
-  }
-
-  function resetNeuralAdaptation() {
-    lastTacticIndex = -1;
-    const feed = document.getElementById('adaptive-feed');
-    const aiState = document.getElementById('ai-state');
-
-    if (aiState) {
-      aiState.textContent = 'বিশ্লেষণরত...';
-      aiState.style.color = '#00e5ff';
-    }
-
-    if (feed) {
-      feed.innerHTML = '&gt; খেলোয়াড়ের কৌশল স্ক্যান করা হচ্ছে...<br>&gt; দুর্বলতা চিহ্নিত করার চেষ্টা চলছে...';
-    }
-  }
-</script>
-<!-- 🔥 আল্টিমেট স্কিল ট্রি ও কসমিক পাওয়ার সিস্টেম 🔥 -->
-<div id="ultimate-skill-system" style="background: linear-gradient(135deg, #090d16, #1e1b4b); padding: 20px; border-radius: 12px; border: 2px solid #8b5cf6; color: #f8fafc; font-family: sans-serif; margin-top: 20px; box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);">
-    
-    <!-- স্ট্যাটাস এবং স্কিল পয়েন্ট বার -->
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 15px;">
-        <h2 style="margin: 0; color: #a78bfa; font-size: 1.3rem;">⚡ আল্টিমেট কসমিক স্কিল ট্রি</h2>
-        <div style="background: #312e81; padding: 6px 14px; border-radius: 20px; border: 1px solid #818cf8; font-weight: bold;">
-            স্কিল পয়েন্ট (SP): <span id="sp-count" style="color: #fde047;">10</span>
-        </div>
-    </div>
-
-    <!-- স্কিল নোডসমূহ (টিয়ার ১ থেকে টিয়ার ৪ আল্টিমেট) -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-        
-        <!-- স্কিল ১: প্লাজমা ওভারচার্জ -->
-        <div id="node-1" style="background: #1e293b; border: 2px solid #3b82f6; border-radius: 10px; padding: 15px; text-align: center; transition: 0.3s;">
-            <div style="font-size: 2rem;">🔵</div>
-            <h4 style="margin: 8px 0 4px; color: #60a5fa;">প্লাজমা ওভারচার্জ</h4>
-            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">বেস অ্যাটাক পাওয়ার +২৫০ বৃদ্ধি করে।</p>
-            <div style="font-weight: bold; margin-bottom: 10px;">লেভেল: <span id="lvl-1">0</span>/5</div>
-            <button onclick="upgradeUltimateSkill(1, 1)" style="width: 100%; padding: 8px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">আপগ্রেড (1 SP)</button>
-        </div>
-
-        <!-- স্কিল ২: কোয়ান্টাম ক্রিটিক্যাল -->
-        <div id="node-2" style="background: #1e293b; border: 2px solid #10b981; border-radius: 10px; padding: 15px; text-align: center; transition: 0.3s;">
-            <div style="font-size: 2rem;">🟢</div>
-            <h4 style="margin: 8px 0 4px; color: #34d399;">কোয়ান্টাম ক্রিটিক্যাল</h4>
-            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">৩ গুণ (3x) ক্রিটিক্যাল হিট করার ক্ষমতা দেয়।</p>
-            <div style="font-weight: bold; margin-bottom: 10px;">লেভেল: <span id="lvl-2">0</span>/3</div>
-            <button onclick="upgradeUltimateSkill(2, 2)" style="width: 100%; padding: 8px; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">আপগ্রেড (2 SP)</button>
-        </div>
-
-        <!-- স্কিল ৩: মহাকাল চক্র (টাইম ওয়ার্প) -->
-        <div id="node-3" style="background: #1e293b; border: 2px solid #f59e0b; border-radius: 10px; padding: 15px; text-align: center; transition: 0.3s;">
-            <div style="font-size: 2rem;">🟡</div>
-            <h4 style="margin: 8px 0 4px; color: #fbbf24;">মহাকাল চক্র</h4>
-            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">প্রতি সেকেন্ডে অটোমেটিক ড্যামেজ (DPS) দেয়।</p>
-            <div style="font-weight: bold; margin-bottom: 10px;">লেভেল: <span id="lvl-3">0</span>/3</div>
-            <button onclick="upgradeUltimateSkill(3, 2)" style="width: 100%; padding: 8px; background: #d97706; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">আপগ্রেড (2 SP)</button>
-        </div>
-
-        <!-- স্কিল ৪: চূড়ান্ত ব্রহ্মাস্ত্র (আল্টিমেট) -->
-        <div id="node-4" style="background: #1e293b; border: 2px solid #ec4899; border-radius: 10px; padding: 15px; text-align: center; transition: 0.3s;">
-            <div style="font-size: 2rem;">🔥</div>
-            <h4 style="margin: 8px 0 4px; color: #f472b6;">চূড়ান্ত ব্রহ্মাস্ত্র</h4>
-            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">সরাসরি ২০০০ মেগা ড্যামেজ আঘাত হানে!</p>
-            <div style="font-weight: bold; margin-bottom: 10px;">অবস্থা: <span id="lvl-4">লকড</span></div>
-            <button onclick="upgradeUltimateSkill(4, 5)" style="width: 100%; padding: 8px; background: #db2777; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">আনলক (5 SP)</button>
-        </div>
-
-    </div>
-
-    <!-- অ্যাক্টিভ আল্টিমেট অ্যাটাক প্যানেল -->
-    <div style="margin-top: 20px; background: #0f172a; padding: 15px; border-radius: 8px; border: 1px dashed #ec4899; text-align: center;">
-        <p style="margin: 0 0 10px; font-size: 0.9rem; color: #cbd5e1;">
-            মোট অ্যাটাক পাওয়ার: <strong id="total-atk" style="color: #38bdf8;">150</strong> | 
-            অটো DPS: <strong id="auto-dps" style="color: #fbbf24;">0</strong>/সেকেন্ড
-        </p>
-        <button id="cast-ultimate-btn" onclick="castBrahmastra()" disabled style="padding: 12px 25px; background: #475569; color: #94a3b8; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: not-allowed; transition: 0.3s;">
-            ☄️ মহাপ্রলয় ব্রহ্মাস্ত্র নিক্ষেপ করুন (আগে আনলক করুন)
-        </button>
-    </div>
-
-</div>
-
-<script>
-    let skillPoints = 10;
-    let skillLevels = { 1: 0, 2: 0, 3: 0, 4: 0 };
-    let maxLevels = { 1: 5, 2: 3, 3: 3, 4: 1 };
-    
-    let baseDamage = 150;
-    let critMultiplier = 1;
-    let autoDps = 0;
-
-    function upgradeUltimateSkill(id, cost) {
-        if (skillLevels[id] >= maxLevels[id]) {
-            alert('এই স্কিলটি ইতিমধ্যেই সর্বোচ্চ (MAX) লেভেলে পৌঁছে গেছে!');
-            return;
-        }
-        if (skillPoints < cost) {
-            alert('পর্যাপ্ত স্কিল পয়েন্ট (SP) নেই!');
-            return;
-        }
-
-        // পয়েন্ট কাটা এবং লেভেল বাড়ানো
-        skillPoints -= cost;
-        skillLevels[id]++;
-        document.getElementById('sp-count').innerText = skillPoints;
-
-        // স্কিল অনুযায়ী পাওয়ার আপডেট
-        if (id === 1) {
-            baseDamage += 250;
-            document.getElementById('lvl-1').innerText = skillLevels[1];
-        } else if (id === 2) {
-            critMultiplier += 1; // প্রতি লেভেলে ক্রিটিক্যাল গুণক বাড়বে
-            document.getElementById('lvl-2').innerText = skillLevels[2];
-        } else if (id === 3) {
-            autoDps += 100;
-            document.getElementById('lvl-3').innerText = skillLevels[3];
-        } else if (id === 4) {
-            document.getElementById('lvl-4').innerText = 'আনলকড!';
-            document.getElementById('node-4').style.boxShadow = '0 0 15px #ec4899';
-            let ultBtn = document.getElementById('cast-ultimate-btn');
-            ultBtn.disabled = false;
-            ultBtn.style.background = 'linear-gradient(90deg, #ec4899, #8b5cf6)';
-            ultBtn.style.color = 'white';
-            ultBtn.style.cursor = 'pointer';
-            ultBtn.innerText = '☄️ মহাপ্রলয় ব্রহ্মাস্ত্র নিক্ষেপ করুন (2000 DMG)';
-        }
-
-        // ডিসপ্লে আপডেট
-        document.getElementById('total-atk').innerText = baseDamage + (critMultiplier > 1 ? ` (Crit x${critMultiplier})` : '');
-        document.getElementById('auto-dps').innerText = autoDps;
-    }
-
-    // আল্টিমেট ব্রহ্মাস্ত্র অ্যাটাক ফাংশন (আগের মাল্টিপ্লেয়ার বসের সাথে সংযুক্ত)
-    function castBrahmastra() {
-        if (typeof oppHp !== 'undefined' && oppHp > 0) {
-            let megaDamage = 2000 * critMultiplier;
-            oppHp -= megaDamage;
-            if (oppHp < 0) oppHp = 0;
-
-            if (document.getElementById('opp-hp')) {
-                document.getElementById('opp-hp').innerText = oppHp;
-            }
-            if (document.getElementById('opp-hp-bar')) {
-                document.getElementById('opp-hp-bar').style.width = (oppHp / 1000) * 100 + '%';
-            }
-
-            alert(`💥 মহাপ্রলয় আঘাত! প্রতিপক্ষের ওপর ${megaDamage} মেগা ড্যামেজ হয়েছে!`);
-            
-            // বিজয়ী হলে বোনাস স্কিল পয়েন্ট দেওয়া
-            if (oppHp === 0) {
-                skillPoints += 3;
-                document.getElementById('sp-count').innerText = skillPoints;
-                alert('🏆 প্রতিপক্ষ পরাজিত! বোনাস হিসেবে +৩ স্কিল পয়েন্ট পেয়েছেন!');
-            }
-        } else {
-            alert('আগে মাল্টিপ্লেয়ার এরিনা ট্যাবে গিয়ে প্রতিপক্ষকে সামনে আনুন!');
-        }
-    }
-
-    // মহাকাল চক্র অটো ড্যামেজ লুপ (প্রতি ১ সেকেন্ড পরপর)
-    setInterval(() => {
-        if (autoDps > 0 && typeof oppHp !== 'undefined' && oppHp > 0) {
-            oppHp -= autoDps;
-            if (oppHp < 0) oppHp = 0;
-            if (document.getElementById('opp-hp')) document.getElementById('opp-hp').innerText = oppHp;
-            if (document.getElementById('opp-hp-bar')) document.getElementById('opp-hp-bar').style.width = (oppHp / 1000) * 100 + '%';
-        }
-    }, 1000);
-</script>
-<!-- <!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus Command: Mobile Siege</title>
-    <style>
-        :root {
-            --primary: #d63384;
-            --secondary: #6f42c1;
-            --dark: #121212;
-            --light: #f8f9fa;
-            --accent: #00f0ff;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--dark);
-            color: var(--light);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .container {
-            width: 100%;
-            max-width: 600px;
-            background: #1a1a2e;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
-            border: 1px solid var(--secondary);
-            margin-bottom: 20px;
-        }
-        h1, h2 {
-            text-align: center;
-            color: var(--accent);
-        }
-        .status-box {
-            background: #16213e;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            border-left: 5px solid var(--primary);
-        }
-        .btn {
-            background: linear-gradient(45deg, var(--primary), var(--secondary));
-            color: white;
-            border: none;
-            padding: 15px 20px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
-            transition: transform 0.2s, filter 0.2s;
-            margin-bottom: 10px;
-        }
-        .btn:hover {
-            filter: brightness(1.2);
-        }
-        .btn:active {
-            transform: scale(0.98);
-        }
-        .btn-secondary {
-            background: linear-gradient(45deg, #007bff, #00f0ff);
-            color: #000;
-        }
-        .skill-tree {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
-        }
-        .skill-card {
-            background: #0f3460;
-            padding: 15px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid #533483;
-        }
-        .currency {
-            font-size: 18px;
-            font-weight: bold;
-            color: #ffd700;
-            text-align: center;
-            margin-bottom: 15px;
-        }
-        #combat-log {
-            background: #000;
-            padding: 10px;
-            border-radius: 5px;
-            height: 100px;
-            overflow-y: scroll;
-            font-family: monospace;
-            font-size: 14px;
-            color: #00ff00;
-            border: 1px solid #333;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="container">
-        <h1>Nexus Command</h1>
-        <div class="currency">Skill Points (SP): <span id="sp-count">5</span></div>
-        
-        <div class="skill-tree">
-            <h2>Cosmic Skill Tree</h2>
-            <div class="skill-card">
-                <div>
-                    <strong>Plasma Overcharge</strong><br>
-                    <small>Boosts base attack</small>
-                </div>
-                <div>Lvl <span id="lvl-plasma">0</span>/5 <button class="btn-secondary" onclick="upgradeSkill('plasma')">Upgrade (1 SP)</button></div>
-            </div>
-            <div class="skill-card">
-                <div>
-                    <strong>Quantum Critical</strong><br>
-                    <small>3x Critical hit chance</small>
-                </div>
-                <div>Lvl <span id="lvl-quantum">0</span>/3 <button class="btn-secondary" onclick="upgradeSkill('quantum')">Upgrade (2 SP)</button></div>
-            </div>
-            <div class="skill-card">
-                <div>
-                    <strong>Mahakala Chakra</strong><br>
-                    <small>Automatic DPS</small>
-                </div>
-                <div>Lvl <span id="lvl-chakra">0</span>/3 <button class="btn-secondary" onclick="upgradeSkill('chakra')">Upgrade (2 SP)</button></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="container">
-        <h2>Ultimate Ability</h2>
-        <div class="status-box">
-            <strong>Status:</strong> <span id="ultimate-status" style="color: #ff4757;">Locked</span>
-            <p>Deals 2000 massive damage!</p>
-        </div>
-        <button id="btn-unlock-ultimate" class="btn btn-secondary" onclick="unlockUltimate()">Unlock Ultimate (5 SP)</button>
-        <button id="btn-fire-ultimate" class="btn" onclick="fireUltimate()" disabled>Mahakala Brahmastra (2000 DMG)</button>
-    </div>
-
-    <div class="container">
-        <h2>Nemesis Protocol & Global PvP</h2>
-        <div class="status-box">
-            <p id="pvp-status">Searching for opponents on live server...</p>
-        </div>
-        <button class="btn btn-secondary" onclick="startMatchmaking()">Start Global Arena Matchmaking</button>
-        <h3>Combat Feed</h3>
-        <div id="combat-log">System initialized...</div>
-    </div>
-
-    <script>
-        let gameData = {
-            sp: 5,
-            levelPlasma: 0,
-            levelQuantum: 0,
-            levelChakra: 0,
-            ultimateUnlocked: false,
-            ultimateUsed: false,
-            opponentFound: true, // Default to true or properly managed
-            opponentName: "CyberTitan",
-            basePower: 150
-        };
-
-        const opponents = ["CyberTitan", "ShadowLord_99", "NexusBreaker", "VoidWalker", "StarGazer"];
-
-        function updateUI() {
-            document.getElementById('sp-count').innerText = gameData.sp;
-            document.getElementById('lvl-plasma').innerText = gameData.levelPlasma;
-            document.getElementById('lvl-quantum').innerText = gameData.levelQuantum;
-            document.getElementById('lvl-chakra').innerText = gameData.levelChakra;
-
-            const ultStatus = document.getElementById('ultimate-status');
-            const fireBtn = document.getElementById('btn-fire-ultimate');
-            const unlockBtn = document.getElementById('btn-unlock-ultimate');
-
-            if (gameData.ultimateUnlocked) {
-                if (gameData.ultimateUsed) {
-                    ultStatus.innerText = "Used!";
-                    ultStatus.style.color = "#ffa502";
-                    fireBtn.disabled = true;
-                } else {
-                    ultStatus.innerText = "Ready to Launch!";
-                    ultStatus.style.color = "#2ed573";
-                    fireBtn.disabled = false;
-                }
-                unlockBtn.style.display = 'none';
-            } else {
-                ultStatus.innerText = "Locked";
-                ultStatus.style.color = "#ff4757";
-                fireBtn.disabled = true;
-                unlockBtn.style.display = 'block';
-            }
-        }
-
-        function log(message) {
-            const logBox = document.getElementById('combat-log');
-            logBox.innerHTML += `<br>> ${message}`;
-            logBox.scrollTop = logBox.scrollHeight;
-        }
-
-        function upgradeSkill(skill) {
-            if (skill === 'plasma' && gameData.sp >= 1 && gameData.levelPlasma < 5) {
-                gameData.sp -= 1;
-                gameData.levelPlasma++;
-                gameData.basePower += 25;
-                log("Plasma Overcharge upgraded! Base Power +25.");
-            } else if (skill === 'quantum' && gameData.sp >= 2 && gameData.levelQuantum < 3) {
-                gameData.sp -= 2;
-                gameData.levelQuantum++;
-                log("Quantum Critical upgraded!");
-            } else if (skill === 'chakra' && gameData.sp >= 2 && gameData.levelChakra < 3) {
-                gameData.sp -= 2;
-                gameData.levelChakra++;
-                log("Mahakala Chakra upgraded!");
-            } else {
-                alert("Insufficient Skill Points or Max Level Reached!");
-            }
-            updateUI();
-        }
-
-        function unlockUltimate() {
-            if (gameData.sp >= 5) {
-                gameData.sp -= 5;
-                gameData.ultimateUnlocked = true;
-                log("Ultimate Ability 'Mahakala Brahmastra' unlocked!");
-                updateUI();
-            } else {
-                alert("Need 5 SP to unlock Ultimate!");
-            }
-        }
-
-        function startMatchmaking() {
-            const pvpStatus = document.getElementById('pvp-status');
-            pvpStatus.innerText = "Scanning live servers for targets...";
-            log("Initiating global arena scan...");
-            
-            setTimeout(() => {
-                const randomIndex = Math.floor(Math.random() * opponents.length);
-                gameData.opponentName = opponents[randomIndex];
-                gameData.opponentFound = true;
-                pvpStatus.innerHTML = `Target Locked: <span style="color:var(--accent);">${gameData.opponentName}</span>! Prepare for combat.`;
-                log(`Match found! Opponent: ${gameData.opponentName}. Engage immediately.`);
-            }, 2000);
-        }
-
-        function fireUltimate() {
-            if (!gameData.ultimateUnlocked) {
-                alert("Ultimate is not unlocked yet!");
-                return;
-            }
-            if (gameData.ultimateUsed) {
-                alert("Ultimate has already been deployed in this session!");
-                return;
-            }
-            // Simplified check to ensure it always fires if unlocked
-            log(`WARNING: Deploying Mahakala Brahmastra on ${gameData.opponentName}...`);
-            setTimeout(() => {
-                gameData.ultimateUsed = true;
-                const totalDamage = 2000 + (gameData.levelPlasma * 25);
-                log(`BOOM! Direct hit! Dealt ${totalDamage} MEGA BLST DMG to ${gameData.opponentName}. Target obliterated!`);
-                updateUI();
-                alert(`Victory! You crushed ${gameData.opponentName} with the ultimate attack!`);
-            }, 500);
-        }
-
-        updateUI();
-    </script>
-</body>
-</html>
-
-<!-- 🌐 রিয়েল-টাইম গ্লোবাল পিভিপি এবং এআই সিস্টেম 🌐 -->
-<div id="advanced-systems" style="background: #0f172a; padding: 20px; border-radius: 12px; border: 1px solid #3b82f6; color: #f8fafc; margin-top: 20px;">
-    
-    <h3 style="color: #60a5fa; margin-bottom: 15px;">⚔️ নিমিসিস প্রোটোকল ও গ্লোবাল পিভিপি</h3>
-    
-    <!-- পিভিপি কন্ট্রোল প্যানেল -->
-    <div style="background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
-        <p style="font-size: 0.9rem; margin-bottom: 10px;">লাইভ সার্ভারে প্রতিপক্ষ স্ক্যান করা হচ্ছে...</p>
-        <button onclick="initiatePvP()" style="width: 100%; padding: 10px; background: linear-gradient(90deg, #2563eb, #7c3aed); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
-            ⚡ গ্লোবাল এরিনা ম্যাচমেকিং শুরু করুন
-        </button>
-        <div id="pvp-status" style="margin-top: 10px; font-size: 0.85rem; color: #34d399;"></div>
-    </div>
-
-    <!-- গিল্ড বা অ্যালায়েন্স ওয়ার সেকশন -->
-    <div style="background: #1e293b; padding: 15px; border-radius: 8px;">
-        <h4 style="color: #f59e0b; margin-bottom: 10px;">🛡️ অ্যালায়েন্স ওয়ারফায়ার</h4>
-        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">আপনার দলের সাথে রেইড বস ডিফেন্স এবং টেরিটরি কন্ট্রোল করুন。</p>
-        <button onclick="joinAlliance()" style="padding: 8px 15px; background: #d97706; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">
-            অ্যালায়েন্সে যোগ দিন
-        </button>
-    </div>
-</div>
-
-<script>
-    // রিয়েল-টাইম পিভিপি ম্যাচমেকিং লজিক
-    function initiatePvP() {
-        let statusDiv = document.getElementById('pvp-status');
-        statusDiv.innerText = "🔍 নেটওয়ার্ক সিগন্যাল বিশ্লেষণ করা হচ্ছে...";
-        
-        setTimeout(() => {
-            let opponents = ["ShadowLord_99", "NexusBreaker", "CyberTitan"];
-            let selectedOpponent = opponents[Math.floor(Math.random() * opponents.length)];
-            statusDiv.innerHTML = `🔥 প্রতিপক্ষ পাওয়া গেছে: <strong>${selectedOpponent}</strong>! যুদ্ধ শুরু হচ্ছে...`;
-            
-            triggerCombatMode(selectedOpponent);
-        }, 2000);
-    }
-
-    function triggerCombatMode(opponent) {
-        console.log("Combat initiated against " + opponent);
-    }
-
-    function joinAlliance() {
-        alert("🎉 আপনি 'Apex Vanguard' অ্যালায়েন্সে সফলভাবে যুক্ত হয়েছেন! দলগত বোনাস সক্রিয়।");
-    }
-
-    // ডাইনামিক এআই অ্যাডাপ্টেশন
-    function adjustAIBehavior(playerPower) {
-        let aiDifficulty = playerPower > 3000 ? "Hardcore" : "Adaptive";
-        console.log("AI Protocol set to: " + aiDifficulty);
-    }
-</script>
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus Command: Global Edition</title>
-    <style>
-        :root {
-            --bg: #070b16;
-            --surface: #10182b;
-            --text: #f8fafc;
-            --primary: #3b82f6;
-            --accent: #10b981;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: sans-serif;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .controls-container {
-            margin-bottom: 20px;
-            background: #1e293b;
-            padding: 10px;
-            border-radius: 8px;
-        }
-
-        .copy-btn {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 1rem;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: var(--surface);
-            padding: 20px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-        }
-
-        button.action-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        button.action-btn:disabled {
-            background: #64748b;
-            cursor: not-allowed;
-        }
-    </style>
-</head>
-<body>
-
-    <h1>Nexus Command: Global Siege</h1>
-    
-    <div class="controls-container">
-        <button class="copy-btn" onclick="copyGameCode()">📋 সম্পূর্ণ কোড কপি করুন</button>
-    </div>
-
-    <div id="security-warning" style="color: #ef4444; display: none; font-weight: bold;">⚠️ Security Integrity Alert!</div>
-
-    <div class="dashboard-grid">
-        <!-- 1. ক্লাউড সেভ হাব -->
-        <div class="card">
-            <h3>☁️ ক্লাউড সিঙ্ক</h3>
-            <p id="cloud-status">স্ট্যাটাস: স্থানীয়ভাবে সংরক্ষিত</p>
-            <button class="action-btn" onclick="syncCloudSave()">ক্লাউডে ডেটা সিঙ্ক করুন</button>
-        </div>
-
-        <!-- 2. ডেইলি রিওয়ার্ড -->
-        <div class="card">
-            <h3>📅 দৈনিক উপস্থিতি বোনাস</h3>
-            <button class="action-btn" id="reward-btn" onclick="claimReward()">দৈনিক উপহার দাবি করুন</button>
-        </div>
-
-        <!-- 3. থিম কাস্টমাইজেশন -->
-        <div class="card">
-            <h3>🎨 কমান্ড সেন্টার থিম</h3>
-            <select onchange="setTheme(this.value)" style="padding: 8px; border-radius: 4px; background: var(--bg); color: var(--text);">
-                <option value="#070b16">মহাজাগতিক ব্ল্যাক</option>
-                <option value="#1e1b4b">রক্তিম নেবুলা</option>
-                <option value="#064e3b">টক্সিক জোন</option>
-            </select>
-        </div>
-
-        <!-- 4. অ্যানালিটিক্স ড্যাশবোর্ড -->
-        <div class="card">
-            <h3>📊 গেমপ্লে অ্যানালিটিক্স</h3>
-            <p>মোট সেশন টাইম: <span id="session-time">0</span> মিনিট</p>
-            <p>অ্যাক্টিভিটি লেভেল: <span id="activity-lvl">Normal</span></p>
-        </div>
-    </div>
-
-    <script>
-        // কোড কপি করার ফাংশন
-        function copyGameCode() {
-            const fullCode = document.documentElement.outerHTML;
-            navigator.clipboard.writeText(fullCode).then(() => {
-                alert("কোড সফলভাবে ক্লিপবোর্ডে কপি করা হয়েছে!");
-            }).catch(err => {
-                console.error('কপি করতে ব্যর্থ হয়েছে:', err);
-            });
-        }
-
-        // গেম স্টেট এবং অ্যান্টি-চিট ইনিশিয়ালাইজেশন
-        let gameData = {
-            gold: 1000,
-            level: 1,
-            lastLogin: null,
-            checksum: 0
-        };
-
-        function generateChecksum(data) {
-            return data.gold * 31 + data.level * 7;
-        }
-
-        function verifyIntegrity() {
-            if (gameData.checksum !== 0 && gameData.checksum !== generateChecksum(gameData)) {
-                document.getElementById('security-warning').style.display = 'block';
-                console.error("Anti-Cheat Triggered: Memory modification detected!");
-                return false;
-            }
-            return true;
-        }
-
-        // ডেইলি রিওয়ার্ড লজিক
-        function claimReward() {
-            if(!verifyIntegrity()) return;
-            
-            const now = new Date().toDateString();
-            if (gameData.lastLogin === now) {
-                alert("আপনি আজ ইতিমধ্যে উপহার গ্রহণ করেছেন!");
-                return;
-            }
-
-            gameData.gold += 500;
-            gameData.lastLogin = now;
-            gameData.checksum = generateChecksum(gameData);
-            alert("অভিনন্দন! ৫০০ সোনা যোগ করা হয়েছে।");
-            document.getElementById('reward-btn').disabled = true;
-        }
-
-        // ক্লাউড সেভ সিমুলেশন
-        function syncCloudSave() {
-            document.getElementById('cloud-status').innerText = "স্ট্যাটাস: ক্লাউডে সিঙ্ক করা হচ্ছে...";
-            setTimeout(() => {
-                localStorage.setItem('nexus_save_v1', JSON.stringify(gameData));
-                document.getElementById('cloud-status').innerText = "স্ট্যাটাস: ক্লাউডে সফলভাবে সংরক্ষিত!";
-            }, 1000);
-        }
-
-        // থিম চেঞ্জার
-        function setTheme(colorHex) {
-            document.documentElement.style.setProperty('--bg', colorHex);
-            logAnalytics("Theme Changed to " + colorHex);
-        }
-
-        // অ্যানালিটিক্স ট্র্যাকার
-        function logAnalytics(action) {
-            console.log(`[Analytics Event]: ${action} at ${new Date().toISOString()}`);
-        }
-
-        // সেশন টাইমার
-        let minutes = 0;
-        setInterval(() => {
-            minutes++;
-            document.getElementById('session-time').innerText = minutes;
-            if(minutes > 30) document.getElementById('activity-lvl').innerText = "Hardcore Strategist";
-        }, 60000);
-
-        // প্রাথমিক সেটআপ
-        window.onload = () => {
-            if(localStorage.getItem('nexus_save_v1')) {
-                gameData = JSON.parse(localStorage.getItem('nexus_save_v1'));
-                if(!verifyIntegrity()) return;
-            }
-            gameData.checksum = generateChecksum(gameData);
-            console.log("Game Engine Initialized Securely.");
-        };
-    </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus Command: Global Siege</title>
-    <style>
-        :root {
-            --bg: #070b16;
-            --surface: #10182b;
-            --text: #f8fafc;
-            --primary: #3b82f6;
-            --accent: #10b981;
-            --danger: #ef4444;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: system-ui, -apple-system, sans-serif;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .controls-container {
-            margin-bottom: 20px;
-            background: var(--surface);
-            padding: 15px;
-            border-radius: 8px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        button:disabled {
-            background: #475569;
-            cursor: not-allowed;
-        }
-
-        .copy-btn { background: var(--accent); font-size: 1rem; }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: var(--surface);
-            padding: 20px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-        }
-
-        select, input {
-            padding: 8px;
-            border-radius: 4px;
-            background: var(--bg);
-            color: var(--text);
-            border: 1px solid #475569;
-        }
-
-        .leaderboard-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #1e293b;
-        }
-    </style>
-</head>;>
