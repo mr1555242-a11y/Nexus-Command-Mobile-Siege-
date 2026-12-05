@@ -1346,46 +1346,4 @@ class SoundManager {
     osc.stop(this.ctx.currentTime + 0.1);
   }
 }
-// Quantum Game Director & Reality Anchor
-class QuantumGameDirector {
-  constructor(boss, particles, soundManager) {
-    this.boss = boss;
-    this.particles = particles;
-    this.soundManager = soundManager;
-    this.realityStateHash = 0;
-    this.isAnchorLocked = true;
-  }
-
-  syncMasterState(playerData) {
-    this.validateRealityAnchor();
-    const currentHash = this.calculateStateHash(playerData);
-    if (this.realityStateHash !== 0 && currentHash !== this.realityStateHash) {
-      console.warn("Reality Desync Detected! Re-anchoring state...");
-      this.reconcileState(playerData);
-    }
-    this.realityStateHash = currentHash;
-  }
-
-  validateRealityAnchor() {
-    if (!this.boss || !this.particles || !this.soundManager) {
-      throw new Error("CRITICAL_FAILURE: Subsystem unbound from Quantum Director.");
-    }
-  }
-
-  calculateStateHash(data) {
-    const str = `${data.hp}_${data.score}_${this.boss.maxHp}_${this.boss.attack}`;
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash) + str.charCodeAt(i);
-        hash |= 0;
-    }
-    return hash;
-  }
-
-  reconcileState(data) {
-    this.isAnchorLocked = false;
-    this.particles.createExplosion(window.innerWidth/2, window.innerHeight/2, '#00e5ff');
-    this.soundManager.playHitSound();
-    setTimeout(() => { this.isAnchorLocked = true; }, 100);
-  }
-}
+/
