@@ -2,1815 +2,702 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nexus Command: Mobile Siege — Complete 25-Feature Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Command: Mobile Siege</title>
   <style>
     :root {
       --bg: #070b16;
       --surface: #10182b;
       --surface-2: #18233d;
-      --surface-3: #223154;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #3b82f6;
       --secondary: #8b5cf6;
-      --success: #10b981;
+      --accent: #22c55e;
+      --warn: #f59e0b;
       --danger: #ef4444;
-      --warning: #f59e0b;
-      --cyan: #22d3ee;
-      --border: rgba(255, 255, 255, 0.09);
-      --nemesis-red: #ff1744;
-      --neural-glow: #00e5ff;
-      --esports-gold: #ffd700;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    body.theme-crimson {
+      --bg: #16070c;
+      --surface: #281018;
+      --surface-2: #3b1723;
+      --primary: #f43f5e;
+      --secondary: #ec4899;
     }
 
+    body.theme-toxic {
+      --bg: #07160d;
+      --surface: #102819;
+      --surface-2: #173b25;
+      --primary: #10b981;
+      --secondary: #84cc16;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #13203f 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding: 12px 12px 44px;
-      transition: background 0.25s ease;
-    }
-
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 999;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .top-card, .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
       padding: 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      padding-bottom: 40px;
     }
-
-    .top-row, .flex-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .app { max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-
-    .game-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .subtitle, .desc-sm {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 3px;
-      line-height: 1.35;
-    }
-
-    .title-sm {
-      font-size: 0.98rem;
-      font-weight: 800;
-    }
-
-    .pill-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pill {
-      background: rgba(59, 130, 246, 0.18);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    .icon-btn, .btn {
-      border: none;
-      border-radius: 12px;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .icon-btn {
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .lv-badge {
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-align: center;
     }
-
-    .btn {
-      min-height: 48px;
-      padding: 12px 24px;
-      font-size: 0.88rem;
-      background: var(--primary);
-    }
-
-    .btn:active:not(:disabled) { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-
-    .btn-green { background: var(--success); }
-    .btn-purple { background: var(--secondary); }
-    .btn-red { background: var(--danger); }
-    .btn-amber { background: #d97706; }
-    .btn-dark { background: var(--surface-3); color: #e2e8f0; }
-
-    .hud-grid {
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-top: 12px;
     }
-
-    .hud-box {
+    .stat-box {
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 6px;
+      padding: 10px;
+      border-radius: 10px;
       text-align: center;
     }
-
-    .hud-label { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
-    .hud-value { margin-top: 3px; font-size: 0.98rem; font-weight: 800; }
-    .c-gold { color: var(--warning); }
-    .c-energy { color: var(--cyan); }
-    .c-power { color: #c4b5fd; }
-    .c-streak { color: #fbbf24; }
-
-    .xp-wrap { margin-top: 10px; }
-    .xp-meta { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-    .bar-track { height: 8px; background: #090e1a; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; transition: width 0.2s ease; }
-
-    .nav-tabs {
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
+    .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-
-    .nav-btn {
-      min-height: 44px;
+    .tab-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
       background: var(--surface);
       color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
     }
-
-    .nav-btn.active {
-      background: linear-gradient(135deg, var(--primary), #2563eb);
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
       color: #fff;
-      border-color: transparent;
-    }
-
-    .arena {
-      position: relative;
-      background: linear-gradient(180deg, #172546 0%, #0b1222 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-
-    .combatants {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .unit {
-      background: rgba(10, 16, 30, 0.82);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px;
-      text-align: center;
-    }
-
-    .unit-avatar { font-size: 1.5rem; margin-bottom: 4px; }
-    .unit-name { font-size: 0.92rem; font-weight: 800; }
-    .unit-hp { font-size: 0.78rem; color: var(--muted); margin: 4px 0 6px; }
-
-    #nexus-visual-stage {
-      position: relative;
-      margin: 0 0 10px;
-      padding: 12px;
-      border-radius: 16px;
-      background:
-        radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.18), transparent 45%),
-        radial-gradient(circle at 80% 50%, rgba(239, 68, 68, 0.18), transparent 45%),
-        linear-gradient(180deg, #0c1428 0%, #070c18 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-      min-height: 112px;
-    }
-
-    .nv-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: #94a3b8;
-      margin-bottom: 6px;
       font-weight: 700;
+      cursor: pointer;
     }
-
-    .nv-live-pill {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-    }
-
-    .nv-field {
-      position: relative;
+    .btn-red { background: var(--danger); }
+    .btn-amber { background: var(--warn); color: #111; }
+    .btn-blue { background: var(--primary); }
+    .btn-purple { background: var(--secondary); }
+    .btn-green { background: var(--accent); color: #062812; }
+    .btn-dark { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.12); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .upgrade-item {
+      background: var(--surface-2);
+      padding: 10px;
+      border-radius: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 76px;
-      padding: 0 10px;
+      margin-top: 8px;
     }
-
-    .nv-side {
-      width: 80px;
-      height: 76px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.22s ease, filter 0.22s ease;
-      z-index: 2;
-    }
-
-    .nv-side svg { width: 58px; height: 58px; }
-    .nv-tag { margin-top: 2px; font-size: 0.66rem; font-weight: 800; color: #e2e8f0; }
-    .nv-lunge-right { transform: translateX(64px) scale(1.08) !important; }
-    .nv-lunge-left { transform: translateX(-64px) scale(1.08) !important; }
-    .nv-hurt { filter: brightness(1.8) saturate(1.6); }
-
-    .nv-beam {
-      position: absolute;
-      top: 50%;
-      left: 22%;
-      width: 56%;
-      height: 8px;
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
       border-radius: 999px;
-      transform: translateY(-50%) scaleX(0);
-      transform-origin: left center;
-      background: linear-gradient(90deg, #38bdf8, #8b5cf6, #fde047);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 3;
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.15);
+      z-index: 999;
+      display: none;
     }
-
-    .nv-beam.enemy-beam {
-      transform-origin: right center;
-      background: linear-gradient(270deg, #ef4444, #f97316, #fde047);
-    }
-
-    .nv-beam.fire {
-      opacity: 1;
-      animation: nvBeamAnim 0.34s ease-out forwards;
-    }
-
-    @keyframes nvBeamAnim {
-      0% { transform: translateY(-50%) scaleX(0.1); opacity: 1; }
-      60% { transform: translateY(-50%) scaleX(1); opacity: 1; }
-      100% { transform: translateY(-50%) scaleX(1.05); opacity: 0; }
-    }
-
-    #combat-fx-canvas {
-      width: 100%;
-      height: 110px;
-      display: block;
-      border-radius: 12px;
-      background: rgba(6, 11, 24, 0.8);
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-
-    .action-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .log-box, .adaptation-log {
-      background: #080d18;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      max-height: 130px;
-      overflow-y: auto;
-      font-size: 0.8rem;
-      line-height: 1.45;
-      color: #cbd5e1;
-    }
-
-    .quest-row {
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .quest-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .quest-row:first-child { padding-top: 0; }
-
-    .badge-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-    }
-
-    .boss-bar-track {
-      background: #090e1a;
-      border-radius: 999px;
-      height: 14px;
-      overflow: hidden;
-      margin: 10px 0;
-      border: 1px solid var(--border);
-    }
-
-    #boss-hp-fill {
-      background: linear-gradient(90deg, #ef4444, #f97316);
-      width: 100%;
-      height: 100%;
-      transition: width 0.2s ease;
-    }
-
-    .skill-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .skill-node {
+    input, select {
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      padding: 9px 10px;
     }
-
-    .ai-status {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: var(--neural-glow);
-      text-transform: uppercase;
+    .hidden { display: none; }
+    .log-box {
+      background: #050811;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #a5f3fc;
+      margin-top: 8px;
     }
-
-    .ach-list {
-      list-style: none;
-      padding: 0;
-      margin: 8px 0 0;
-    }
-
-    /* UI Optimization & Button Usability */
-    button, .action-btn {
-      min-height: 48px;
-      padding: 12px 24px;
-      font-size: 1rem;
-    }
- /* === Nexus Polish & Harvest UI === */
-.nc-hud {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: rgba(17, 24, 39, 0.92);
-  border: 1px solid #1f2937;
-  border-radius: 14px;
-  padding: 10px;
-  margin-bottom: 12px;
-}
-.nc-stat-box {
-  background: #0b101b;
-  border-radius: 10px;
-  padding: 8px;
-  text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-.nc-stat-label { font-size: 11px; color: #9ca3af; text-transform: uppercase; }
-.nc-stat-value { font-size: 15px; font-weight: 700; margin-top: 2px; }
-.nc-gold { color: #f59e0b; }
-.nc-energy { color: #22d3ee; }
-.nc-combo { color: #10b981; }
-
-.nc-card {
-  background: #111827;
-  border: 1px solid #1f2937;
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 12px;
-  transition: transform 0.16s ease, border-color 0.2s ease;
-}
-.nc-card-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 15px;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-.nc-badge {
-  font-size: 12px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(34, 211, 238, 0.15);
-  color: #22d3ee;
-}
-.nc-btn {
-  width: 100%;
-  border: none;
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  color: #061018;
-  background: linear-gradient(135deg, #22d3ee, #3b82f6);
-  transition: transform 0.1s ease, opacity 0.2s ease;
-}
-.nc-btn:active { transform: scale(0.97); }
-.nc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.nc-btn-gold {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  margin-top: 8px;
-}
-.nc-pulse { animation: ncCardPulse 0.28s ease; }
-@keyframes ncCardPulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.015); border-color: #22d3ee; }
-  100% { transform: scale(1); }
-}
-.nc-toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: #1f2937;
-  color: #f3f4f6;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 9px 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  z-index: 9999;
-  white-space: nowrap;
-}
-.nc-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-/* === Nexus Pro: Weather, Audio & Achievements === */
-.nc-pro-panel {
-  background: #111827;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  padding: 14px;
-  margin-top: 12px;
-  color: #f8fafc;
-}
-.nc-pro-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.nc-pro-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #38bdf8;
-}
-.nc-audio-toggle {
-  background: #1e293b;
-  color: #e2e8f0;
-  border: 1px solid #475569;
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.nc-weather-box {
-  background: linear-gradient(135deg, #0f172a, #1e293b);
-  border: 1px solid #3b82f6;
-  border-radius: 10px;
-  padding: 10px;
-  margin-bottom: 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.nc-weather-info { font-size: 13px; }
-.nc-weather-mult {
-  background: #1d4ed8;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
-}
-.nc-ach-list {
-  display: grid;
-  gap: 6px;
-}
-.nc-ach-item {
-  background: #0b101b;
-  border: 1px solid #1e293b;
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  opacity: 0.5;
-  transition: all 0.25s ease;
-}
-.nc-ach-item.unlocked {
-  opacity: 1;
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
-}
-.nc-ach-popup {
-  position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-50%);
-  background: linear-gradient(90deg, #059669, #10b981);
-  color: #ffffff;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.3s ease;
-  z-index: 10000;
-}
-.nc-ach-popup.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}/* Daily Login & Quest System Styles */
-.qd-modal {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.85);
-  z-index: 1000;
-  justify-content: center;
-  align-items: center;
-}
-.qd-content {
-  background: #1a1a2e;
-  border: 2px solid #4e4e6a;
-  padding: 20px;
-  width: 90%;
-  max-width: 400px;
-  border-radius: 12px;
-  color: #fff;
-  font-family: sans-serif;
-}
-.qd-btn {
-  background: #00d2ff;
-  border: none;
-  padding: 10px 20px;
-  color: #000;
-  font-weight: bold;
-  border-radius: 6px;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 10px;
-}
-.quest-item {
-  background: #16213e;
-  padding: 10px;
-  margin-bottom: 8px;
-  border-radius: 6px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
- </style>
+  </style>
 </head>
-<script>
-(() => {
-  const ncState = {
-    gold: 120,
-    energy: 100,
-    maxEnergy: 100,
-    nexusLevel: 1,
-    combo: 1,
-    lastTapTime: 0
-  };
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <h2 style="margin:0;">Nexus Command: Mobile Siege</h2>
+          <div style="font-size:12px;color:var(--muted);">Complete Edition • All Original + Pro Features</div>
+        </div>
+        <div class="lv-badge">Lv. <span id="ui-lv">1</span></div>
+      </div>
 
-  const els = {
-    gold: document.getElementById("ncGoldDisplay"),
-    energy: document.getElementById("ncEnergyDisplay"),
-    combo: document.getElementById("ncComboDisplay"),
-    badge: document.getElementById("ncNexusBadge"),
-    harvestBtn: document.getElementById("ncHarvestBtn"),
-    upgradeBtn: document.getElementById("ncUpgradeBtn"),
-    card: document.getElementById("ncHarvestCard"),
-    toast: document.getElementById("ncToastBox")
-  };
-
-  if (!els.harvestBtn || !els.upgradeBtn) return;
-
-  let toastTimer = null;
-
-  function showToast(msg) {
-    els.toast.textContent = msg;
-    els.toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800);
-  }
-
-  function pulseCard() {
-    els.card.classList.remove("nc-pulse");
-    void els.card.offsetWidth;
-    els.card.classList.add("nc-pulse");
-  }
-
-  function getUpgradeCost() {
-    return 100 * ncState.nexusLevel;
-  }
-
-  function updateCombo() {
-    const now = Date.now();
-    ncState.combo = (now - ncState.lastTapTime <= 1200)
-      ? Math.min(ncState.combo + 1, 10)
-      : 1;
-    ncState.lastTapTime = now;
-  }
-
-  function render() {
-    const cost = getUpgradeCost();
-    els.gold.textContent = ncState.gold.toLocaleString();
-    els.energy.textContent = `${ncState.energy}/${ncState.maxEnergy}`;
-    els.combo.textContent = `${ncState.combo}x`;
-    els.badge.textContent = `Nexus Lv. ${ncState.nexusLevel}`;
-    els.harvestBtn.disabled = ncState.energy < 10;
-    els.upgradeBtn.disabled = ncState.gold < cost;
-    els.upgradeBtn.textContent = `Upgrade Nexus (Cost: ${cost} Gold)`;
-  }
-
-  els.harvestBtn.addEventListener("click", () => {
-    if (ncState.energy < 10) {
-      showToast("পর্যাপ্ত Energy নেই!");
-      return;
-    }
-    updateCombo();
-    ncState.energy -= 10;
-    const gained = 25 * ncState.nexusLevel * ncState.combo;
-    ncState.gold += gained;
-    pulseCard();
-    showToast(`+${gained} Gold (${ncState.combo}x Combo)`);
-    render();
-  });
-
-  els.upgradeBtn.addEventListener("click", () => {
-    const cost = getUpgradeCost();
-    if (ncState.gold < cost) {
-      showToast("পর্যাপ্ত Gold নেই!");
-      return;
-    }
-    ncState.gold -= cost;
-    ncState.nexusLevel += 1;
-    ncState.maxEnergy += 20;
-    ncState.energy = Math.min(ncState.energy + 20, ncState.maxEnergy);
-    pulseCard();
-    showToast(`Nexus আপগ্রেড হয়ে Lv. ${ncState.nexusLevel} হয়েছে!`);
-    render();
-  });
-
-  setInterval(() => {
-    if (ncState.energy < ncState.maxEnergy) {
-      ncState.energy = Math.min(ncState.energy + 5, ncState.maxEnergy);
-      render();
-    }
-  }, 2000);
-
-  render();
-})();
-</script>
-<script>/* === Nexus Pro Logic === */
-let audioCtx = null;
-let sfxEnabled = false;
-
-function toggleAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  sfxEnabled = !sfxEnabled;
-  document.querySelector('.nc-audio-toggle').textContent = sfxEnabled ? "Sound: ON" : "Toggle Sound";
-}
-
-function playSfx(type) {
-  if (!sfxEnabled || !audioCtx) return;
-  let osc = audioCtx.createOscillator();
-  let gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  
-  let now = audioCtx.currentTime;
-  if(type === 'harvest') {
-    osc.frequency.setValueAtTime(400, now);
-    osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
-    gain.gain.setValueAtTime(0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-    osc.start(now);
-    osc.stop(now + 0.1);
-  } else if (type === 'achieve') {
-    osc.frequency.setValueAtTime(523.25, now); // C5
-    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-    gain.gain.setValueAtTime(0.4, now);
-    gain.gain.linearRampToValueAtTime(0, now + 0.3);
-    osc.start(now);
-    osc.stop(now + 0.3);
-  }
-}
-
-const achievements = {
-  first_harvest: { unlocked: false },
-  combo_master: { unlocked: false },
-  nexus_evo: { unlocked: false }
-};
-
-function checkAchievements(type) {
-  if(achievements[type].unlocked) return;
-  achievements[type].unlocked = true;
-  document.getElementById('ach_' + type).classList.add('unlocked');
-  document.getElementById('ach_' + type).querySelector('span:last-child').textContent = "✔️";
-  playSfx('achieve');
-  
-  let popup = document.getElementById('ncAchPopup');
-  popup.classList.add('show');
-  setTimeout(() => popup.classList.remove('show'), 3000);
-}
-
-// Hook into existing game functions
-const origHarvest = typeof window.triggerHarvest === 'function' ? window.triggerHarvest : null;
-window.triggerHarvest = function() {
-  playSfx('harvest');
-  checkAchievements('first_harvest');
-  if(origHarvest) origHarvest();
-};
-
-const origUpgrade = typeof window.upgradeNexus === 'function' ? window.upgradeNexus : null;
-window.upgradeNexus = function() {
-  if(origUpgrade) origUpgrade();
-  checkAchievements('nexus_evo');
-};
-
-// Polling for Combo and Weather impact
-setInterval(() => {
-  let combo = window.currentCombo || 0;
-  if(combo >= 5) checkAchievements('combo_master');
-  
-  // Dynamic Weather Simulation
-  let weatherEl = document.getElementById('ncWeatherDesc');
-  let multEl = document.getElementById('ncWeatherMult');
-  if(weatherEl && Math.random() < 0.3) {
-    let weathers = [
-      { desc: "Solar Flare (+50% Gold)", mult: 1.5, color: "#f59e0b" },
-      { desc: "Quantum Storm (Double Cost)", mult: 1.0, color: "#8b5cf6" },
-      { desc: "Clear Skies", mult: 1.0, color: "#94a38b" }
-    ];
-    let selected = weathers[Math.floor(Math.random() * weathers.length)];
-    weatherEl.textContent = selected.desc;
-    multEl.textContent = selected.mult + "x Gold";
-    window.weatherMultiplier = selected.mult;
-<script>  }
-}, 5000);
- <body> <!-- === Nexus Harvest & Combo UI === -->
-<div class="nc-hud">
-  <div class="nc-stat-box">
-    <div class="nc-stat-label">Gold</div>
-    <div class="nc-stat-value nc-gold" id="ncGoldDisplay">0</div>
-  </div>
-  <div class="nc-stat-box">
-    <div class="nc-stat-label">Energy</div>
-    <div class="nc-stat-value nc-energy" id="ncEnergyDisplay">100/100</div>
-  </div>
-  <div class="nc-stat-box">
-    <div class="nc-stat-label">Combo</div>
-    <div class="nc-stat-value nc-combo" id="ncComboDisplay">1x</div>
-  </div>
-</div>
-
-<div class="nc-card" id="ncHarvestCard">
-  <div class="nc-card-title">
-    <span>Resource Harvest Pro</span>
-    <span class="nc-badge" id="ncNexusBadge">Nexus Lv. 1</span>
-  </div>
-  <p style="margin: 0 0 10px; color: #9ca3af; font-size: 13px;">
-    ১০ Energy খরচ করে Gold সংগ্রহ করুন এবং দ্রুত ট্যাপ করে Combo বাড়ান।
-  </p>
-  <button class="nc-btn" id="ncHarvestBtn" type="button">
-    Harvest Gold (-10 Energy)
-  </button>
-  <button class="nc-btn nc-btn-gold" id="ncUpgradeBtn" type="button">
-    Upgrade Nexus (Cost: 100 Gold)
-  </button>
-</div>
-
-<div class="nc-toast" id="ncToastBox" role="status" aria-live="polite"></div>
-<!-- === Nexus Pro Module === -->
-<div class="nc-pro-panel">
-  <div class="nc-pro-header">
-    <span class="nc-pro-title">Tactical Environment & Milestones</span>
-    <button class="nc-audio-toggle" onclick="toggleAudio()">Toggle Sound</button>
-  </div>
-  
-  <div class="nc-weather-box">
-    <div class="nc-weather-info">
-      <strong>Sky:</strong> <span id="ncWeatherDesc">Clear</span>
-      <div id="ncWeatherYield" style="font-size: 11px; color: #94a38b;">Standard resource yield</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">GOLD</div><div class="stat-val" id="ui-gold">0</div></div>
+        <div class="stat-box"><div class="stat-label">ENERGY</div><div class="stat-val"><span id="ui-energy">100</span>/100</div></div>
+        <div class="stat-box"><div class="stat-label">POWER</div><div class="stat-val" id="ui-power">100</div></div>
+        <div class="stat-box"><div class="stat-label">STREAK</div><div class="stat-val" id="ui-streak">1d</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px;">
+        <span>XP: <span id="ui-xp">0</span> / <span id="ui-xp-next">100</span></span>
+        <span>Combo: <span id="ui-combo">0x</span></span>
+      </div>
     </div>
-    <div class="nc-weather-mult" id="ncWeatherMult">1.0x Gold</div>
-  </div>
 
-  <!-- Achievements Tracker -->
-  <div class="nc-ach-list">
-    <div class="nc-ach-item" id="ach_first_harvest">
-      <span>🥇 First Harvest (Click Harvest once)</span>
-      <span>🔒</span>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="base" onclick="switchTab('base')">Base</button>
+      <button class="tab-btn" data-tab="heroes" onclick="switchTab('heroes')">Heroes</button>
+      <button class="tab-btn" data-tab="siege" onclick="switchTab('siege')">Siege</button>
+      <button class="tab-btn" data-tab="quests" onclick="switchTab('quests')">Quests</button>
     </div>
-    <div class="nc-ach-item" id="ach_combo_master">
-      <span>🔥 Speed Tapper (Reach 5x Combo)</span>
-      <span>🔒</span>
+
+    <!-- BASE TAB -->
+    <div id="tab-base">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Raid Boss, Weather & Telegraphed AI</strong>
+          <span id="ui-state" style="background:#14532d;color:#86efac;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;">STATE: IDLE</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+          Weather: <span id="ui-weather">Clear Sky (1.0x Energy)</span> • Event: <span id="ui-event">Calm Sector</span>
+        </div>
+        <div style="margin-top:8px;font-weight:700;">Boss HP: <span id="ui-boss-hp">5000</span> / <span id="ui-boss-max">5000</span></div>
+
+        <div class="row-2">
+          <button class="btn btn-red" onclick="attackBoss()">⚔ Attack Boss</button>
+          <button class="btn btn-amber" onclick="godModeStrike()">⚡ God Mode Strike</button>
+        </div>
+
+        <div style="margin-top:10px;font-size:13px;color:var(--muted);">
+          Skill Points (SP): <strong id="ui-sp">10</strong> • Prestige Lv. <strong id="ui-prestige">0</strong> (<span id="ui-prestige-mult">1.0x</span>)
+        </div>
+
+        <div class="upgrade-item">
+          <div>
+            <strong>Plasma (<span id="ui-plasma-lv">0</span>/5)</strong>
+            <div style="font-size:12px;color:var(--muted);">+120 ATK/Lv</div>
+          </div>
+          <button class="btn btn-blue" onclick="upgradeSkill('plasma')">+1 (1 SP)</button>
+        </div>
+
+        <div class="upgrade-item">
+          <div>
+            <strong>Quantum Crit (<span id="ui-crit-lv">0</span>/3)</strong>
+            <div style="font-size:12px;color:var(--muted);">+1x Crit Mult</div>
+          </div>
+          <button class="btn btn-green" onclick="upgradeSkill('crit')">+1 (2 SP)</button>
+        </div>
+
+        <div class="upgrade-item">
+          <div>
+            <strong>Mahakala DPS (<span id="ui-dps-lv">0</span>/3)</strong>
+            <div style="font-size:12px;color:var(--muted);">+100 Auto DPS</div>
+          </div>
+          <button class="btn btn-amber" onclick="upgradeSkill('dps')">+1 (2 SP)</button>
+        </div>
+
+        <div class="upgrade-item">
+          <div>
+            <strong>Brahmastra (<span id="ui-brahma-status">Locked</span>)</strong>
+            <div style="font-size:12px;color:var(--muted);">2000 Mega DMG</div>
+          </div>
+          <button class="btn btn-purple" id="btn-brahma" onclick="unlockOrUseBrahmastra()">Unlock (5 SP)</button>
+        </div>
+
+        <div class="row-2">
+          <button class="btn btn-blue" onclick="cycleWeather()">🌐 Weather & Event</button>
+          <button class="btn btn-purple" onclick="shiftRealm()">🌀 Shift Realm</button>
+        </div>
+        <div class="row-2">
+          <button class="btn btn-dark" onclick="doPrestige()">♻ Prestige Reset</button>
+          <button class="btn btn-dark" onclick="toggleSound()">🔊 Sound: <span id="ui-sound">ON</span></button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+          Realm: <span id="ui-realm">Main Timeline (100% Stability)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Nemesis AI, PvP & Championship</strong>
+          <span style="color:#38bdf8;font-size:12px;font-weight:700;">READY</span>
+        </div>
+        <div class="log-box" id="ui-ai-log">&gt; Neural tactical scanner online...</div>
+        <div class="row-2">
+          <button class="btn btn-red" onclick="triggerNemesis()">⚡ Trigger Nemesis</button>
+          <button class="btn btn-dark" onclick="resetAI()">Reset AI</button>
+        </div>
+        <div class="row-2">
+          <button class="btn btn-blue" onclick="playPvP()">⚔ Global PvP</button>
+          <button class="btn btn-amber" onclick="playChampionship()">🏆 Championship</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+          PvP: Ready • Alliance: Apex Vanguard • Wins: <span id="ui-wins">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-2" style="margin-top:0;">
+          <button class="btn btn-green" onclick="claimDailyBonus()">🎁 Daily Bonus (+500G)</button>
+          <select id="theme-select" onchange="changeTheme(this.value)">
+            <option value="cosmic">Cosmic Black</option>
+            <option value="crimson">Crimson Nebula</option>
+            <option value="toxic">Toxic Zone</option>
+          </select>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div>🏅 Achievements: <span id="ui-ach-count">0</span> / 3 unlocked</div>
+          <div style="margin-top:4px;">🏆 Leaderboard Top Score: <strong id="ui-top-score">0</strong></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input id="player-name" type="text" placeholder="Your name..." style="flex:1;" />
+          <button class="btn btn-green" onclick="saveScore()">Save Score</button>
+        </div>
+
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;">Versioned Save v2 • Local Synced</div>
+        <div class="row-3">
+          <button class="btn btn-dark" onclick="syncSave()">🔄 Sync</button>
+          <button class="btn btn-dark" onclick="copySave()">📋 Copy</button>
+          <button class="btn btn-red" onclick="resetGame()">🗑 Reset</button>
+        </div>
+      </div>
     </div>
-    <div class="nc-ach-item" id="ach_nexus_evo">
-      <span>🏛️ Nexus Evolution (Upgrade Nexus to Lv. 2)</span>
-      <span>🔒</span>
+
+    <!-- HEROES TAB -->
+    <div id="tab-heroes" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Heroes Squad</h3>
+        <div class="upgrade-item">
+          <div><strong>Aether Vanguard</strong><div style="font-size:12px;color:var(--muted);">+250 Power • Cost: 300 Gold</div></div>
+          <button class="btn btn-blue" onclick="recruitHero('Aether Vanguard', 300, 250)">Recruit</button>
+        </div>
+        <div class="upgrade-item">
+          <div><strong>Chrono Warden</strong><div style="font-size:12px;color:var(--muted);">+500 Power • Cost: 700 Gold</div></div>
+          <button class="btn btn-purple" onclick="recruitHero('Chrono Warden', 700, 500)">Recruit</button>
+        </div>
+        <div id="ui-heroes-list" style="margin-top:10px;font-size:13px;color:var(--muted);">Recruited: None</div>
+      </div>
+    </div>
+
+    <!-- SIEGE TAB -->
+    <div id="tab-siege" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Siege Operations</h3>
+        <p style="font-size:13px;color:var(--muted);">Launch a siege wave to earn Gold and XP.</p>
+        <button class="btn btn-red" onclick="launchSiege()">🏰 Launch Siege Wave (+350 Gold, +60 XP)</button>
+      </div>
+    </div>
+
+    <!-- QUESTS TAB -->
+    <div id="tab-quests" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Daily Quests</h3>
+        <div class="upgrade-item">
+          <div><strong>Defeat Boss Wave</strong><div style="font-size:12px;color:var(--muted);">Reward: 400 Gold & +2 SP</div></div>
+          <button class="btn btn-green" onclick="completeQuest('boss', 400, 2)">Claim</button>
+        </div>
+        <div class="upgrade-item">
+          <div><strong>Tactical Scan</strong><div style="font-size:12px;color:var(--muted);">Reward: 250 Gold & +1 SP</div></div>
+          <button class="btn btn-blue" onclick="completeQuest('scan', 250, 1)">Claim</button>
+        </div>
+      </div>
     </div>
   </div>
-</div>
-
-<!-- Achievement Unlock Banner -->
-<div class="nc-ach-popup" id="ncAchPopup">🏆 Achievement Unlocked!</div>
-<!-- Daily Login & Quest HUD -->
-<div style="margin-top: 15px; display: flex; gap: 10px;">
-  <button onclick="openDailyModal()" style="flex: 1; padding: 12px; background: #4e4e6a; color: white; border: none; border-radius: 8px; font-weight: bold;">Daily Bonus</button>
-  <button onclick="openQuestModal()" style="flex: 1; padding: 12px; background: #00d2ff; color: black; border: none; border-radius: 8px; font-weight: bold;">Missions</button>
-</div>
-
-<!-- Modals Container -->
-<div id="dailyModal" class="qd-modal">
-  <div class="qd-content">
-    <h3>Daily Login Reward</h3>
-    <p>Claim your daily supply crate!</p>
-    <button id="claimDailyBtn" class="qd-btn" onclick="claimDaily()">Claim Reward (+500 Gold)</button>
-    <button class="qd-btn" style="background:#555;" onclick="closeModal('dailyModal')">Close</button>
-  </div>
-</div>
-
-<div id="questModal" class="qd-modal">
-  <div class="qd-content">
-    <h3>Active Missions</h3>
-    <div id="questList"></div>
-    <button class="qd-btn" style="background:#555;" onclick="closeModal('questModal')">Close</button>
-  </div>
-</div>
-
-  <script>
-    const CONFIG = {
-      enableCoyoteTime: true,
-      coyoteTimeMs: 150,
-      enableInputBuffer: true,
-      inputBufferMs: 200,
-      hitstopDurationMs: 75,
-      enableScreenShake: true,
-      screenShakeIntensity: 5.0,
-      enableTelegraphedAI: true,
-      nemesisAdaptationRate: 0.15,
-      enableSpatialHash: true,
-      maxObjectPoolSize: 1000
-    };
-  </script>
 
   <div class="toast" id="toast"></div>
 
-  <div class="container" id="game-root">
-    <!-- Top HUD -->
-    <div class="top-card">
-      <div class="top-row">
-        <div>
-          <h1 class="game-title">Nexus Command: Mobile Siege</h1>
-          <div class="subtitle">Complete Edition • All Original + 13 Pro Engine Features</div>
-        </div>
-        <div class="pill-group">
-          <span class="pill" id="levelPill">Lv. 1</span>
-          <button class="icon-btn" id="soundToggle" onclick="toggleSound()">🔊</button>
-        </div>
-      </div>
-
-      <div class="hud-grid">
-        <div class="hud-box">
-          <div class="hud-label">GOLD</div>
-          <div class="hud-value c-gold" id="hudGold">0</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-label">ENERGY</div>
-          <div class="hud-value c-energy" id="hudEnergy">0/100</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-label">POWER</div>
-          <div class="hud-value c-power current-power-class power-display-class" id="hudPower">0</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-label">STREAK</div>
-          <div class="hud-value c-streak" id="hudStreak">1d</div>
-        </div>
-      </div>
-
-      <div class="xp-wrap">
-        <div class="xp-meta">
-          <span id="xpText">XP: 0 / 120</span>
-          <span id="comboText">Combo: 0x</span>
-        </div>
-        <div class="bar-track">
-          <div class="bar-fill" id="xpBar" style="width: 0%; background: linear-gradient(90deg, #3b82f6, #8b5cf6);"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="nav-tabs">
-      <button class="nav-btn active" id="tab-base" onclick="setTab('base')">Base</button>
-      <button class="nav-btn" id="tab-heroes" onclick="setTab('heroes')">Heroes</button>
-      <button class="nav-btn" id="tab-siege" onclick="setTab('siege')">Siege</button>
-      <button class="nav-btn" id="tab-quests" onclick="setTab('quests')">Quests</button>
-    </div>
-
-    <!-- Main Tab Screen -->
-    <div id="screen"></div>
-
-    <!-- Raid Boss, God Mode, Prestige, Multiverse & Skill Tree -->
-    <div class="card">
-      <div class="flex-between">
-        <span class="title-sm">👹 Raid Boss, Weather &amp; Telegraphed AI</span>
-        <span class="badge-tag" id="boss-ai-badge">STATE: IDLE</span>
-      </div>
-      <div class="desc-sm" id="weather-banner">Weather: Clear Sky (1.0x Energy) • Event: Calm Sector</div>
-      <div class="desc-sm">Boss HP: <strong id="boss-hp-text">5000 / 5000</strong></div>
-      <div class="boss-bar-track"><div id="boss-hp-fill"></div></div>
-
-      <div class="action-grid" style="margin-bottom:8px;">
-        <button class="btn btn-red" onclick="bufferAttack('boss')">⚔️ Attack Boss</button>
-        <button class="btn btn-amber" onclick="activateGodMode()">⚡ God Mode Strike</button>
-      </div>
-
-      <div class="desc-sm">
-        Skill Points (SP): <strong id="sp-count" class="c-gold">10</strong> •
-        Prestige Lv. <strong id="prestige-lvl-text">0</strong> (<strong id="multiplier-text">1.0x</strong>)
-      </div>
-
-      <div class="skill-grid">
-        <div class="skill-node">
-          <div class="title-sm">Plasma (<span id="lvl-1">0</span>/5)</div>
-          <div class="desc-sm">+120 ATK/Lv</div>
-          <button class="btn" style="width:100%; margin-top:6px;" onclick="upgradeSkill(1, 1)">+1 (1 SP)</button>
-        </div>
-        <div class="skill-node">
-          <div class="title-sm">Quantum Crit (<span id="lvl-2">0</span>/3)</div>
-          <div class="desc-sm">+1x Crit Mult</div>
-          <button class="btn btn-green" style="width:100%; margin-top:6px;" onclick="upgradeSkill(2, 2)">+1 (2 SP)</button>
-        </div>
-        <div class="skill-node">
-          <div class="title-sm">Mahakala DPS (<span id="lvl-3">0</span>/3)</div>
-          <div class="desc-sm">+100 Auto DPS</div>
-          <button class="btn btn-amber" style="width:100%; margin-top:6px;" onclick="upgradeSkill(3, 2)">+1 (2 SP)</button>
-        </div>
-        <div class="skill-node">
-          <div class="title-sm">Brahmastra (<span id="lvl-4">Locked</span>)</div>
-          <div class="desc-sm">2000 Mega DMG</div>
-          <button class="btn btn-purple" style="width:100%; margin-top:6px;" onclick="upgradeSkill(4, 5)">Unlock (5 SP)</button>
-        </div>
-      </div>
-
-      <div class="action-grid" style="margin-top:10px; margin-bottom:8px;">
-        <button class="btn btn-purple" id="brahmastra-btn" onclick="castBrahmastra()" disabled>☄️ Brahmastra (Locked)</button>
-        <button class="btn btn-dark" onclick="triggerTacticalEvent()">🌐 Weather &amp; Event</button>
-      </div>
-
-      <div class="action-grid" style="margin-bottom:6px;">
-        <button class="btn btn-dark" onclick="triggerPrestige()">🌀 Prestige Reset</button>
-        <button class="btn btn-dark" onclick="shiftDimension()">🌌 Shift Realm</button>
-      </div>
-      <div class="desc-sm" id="realm-status">Realm: Main Timeline (100% Stability)</div>
-    </div>
-
-    <!-- Nemesis Protocol, PvP, Championship & Cloud/Theme -->
-    <div class="card" id="nemesis-hud">
-      <div class="flex-between">
-        <span class="title-sm">🤖 Nemesis AI, PvP &amp; Championship</span>
-        <span class="ai-status" id="ai-state">ANALYZING</span>
-      </div>
-      <div class="adaptation-log" id="adaptive-feed" style="margin:8px 0;">
-        <div>&gt; Neural tactical scanner online...</div>
-      </div>
-      <div class="action-grid" style="margin-bottom:8px;">
-        <button class="btn btn-red" onclick="triggerNemesisTactic()">⚡ Trigger Nemesis</button>
-        <button class="btn btn-dark" onclick="resetNemesisTactic()">Reset AI</button>
-      </div>
-      <div class="action-grid" style="margin-bottom:8px;">
-        <button class="btn" onclick="startMatchmaking()">⚔️ Global PvP</button>
-        <button class="btn btn-amber" onclick="registerTournament()">🏆 Championship</button>
-      </div>
-      <div class="desc-sm" id="pvp-championship-status">PvP: Ready • Alliance: Apex Vanguard • Session: <span id="session-time">0</span>m</div>
-
-      <div class="flex-between" style="margin-top:10px; margin-bottom:8px;">
-        <button class="btn btn-green" id="daily-reward-btn" onclick="claimDailyReward()">🎁 Daily Bonus (+500G)</button>
-        <select onchange="setTheme(this.value)" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px;">
-          <option value="#070b16">Cosmic Black</option>
-          <option value="#1e1b4b">Crimson Nebula</option>
-          <option value="#064e3b">Toxic Zone</option>
-        </select>
-      </div>
-
-      <div class="title-sm" style="margin-top:8px;">🏅 Achievements</div>
-      <ul class="ach-list" id="achievement-list"></ul>
-
-      <div class="title-sm" style="margin-top:8px;">🏆 Leaderboard</div>
-      <ol id="score-list" style="margin:6px 0 8px; padding-left:18px; font-size:0.85rem;"></ol>
-      <div class="flex-between">
-        <input type="text" id="player-name" placeholder="Your name..." maxlength="20" style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
-        <button class="btn btn-green" onclick="submitScore()">Save Score</button>
-      </div>
-    </div>
-
-    <!-- Footer Save, Cloud Sync & Copy -->
-    <div class="card flex-between" style="flex-wrap:wrap; gap:8px;">
-      <span class="desc-sm" style="margin:0;" id="cloud-status">Versioned Save v2 • Local Synced</span>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-dark" style="min-height:36px; padding:6px 10px; font-size:0.78rem;" onclick="syncCloudSave()">☁️ Sync</button>
-        <button class="btn btn-dark" style="min-height:36px; padding:6px 10px; font-size:0.78rem;" onclick="copyGameCode()">📋 Copy</button>
-        <button class="btn btn-red" style="min-height:36px; padding:6px 10px; font-size:0.78rem;" onclick="resetProgress()">Reset</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // =========================================================================
-    // 13 WORLD-CLASS SYSTEMS + CORE GAME ENGINE
-    // =========================================================================
-    class ObjectPool {
-      constructor(factoryFn, resetFn, initialSize = 60) {
-        this.factoryFn = factoryFn;
-        this.resetFn = resetFn;
-        this.pool = [];
-        for (let i = 0; i < Math.min(initialSize, CONFIG.maxObjectPoolSize); i++) {
-          this.pool.push(this.factoryFn());
-        }
-      }
-      acquire(...args) {
-        const obj = this.pool.length > 0 ? this.pool.pop() : this.factoryFn();
-        this.resetFn(obj, ...args);
-        obj.active = true;
-        return obj;
-      }
-      release(obj) {
-        obj.active = false;
-        if (this.pool.length < CONFIG.maxObjectPoolSize) {
-          this.pool.push(obj);
-        }
-      }
-    }
+    const STORAGE_KEY = 'nexus_command_mobile_siege_v2';
 
-    class SpatialHashGrid {
-      constructor(cellSize = 64) {
-        this.cellSize = cellSize;
-        this.cells = new Map();
-      }
-      clear() {
-        this.cells.clear();
-      }
-      insert(ent) {
-        const minX = Math.floor((ent.x || 0) / this.cellSize);
-        const maxX = Math.floor(((ent.x || 0) + (ent.w || 16)) / this.cellSize);
-        const minY = Math.floor((ent.y || 0) / this.cellSize);
-        const maxY = Math.floor(((ent.y || 0) + (ent.h || 16)) / this.cellSize);
-        for (let gx = minX; gx <= maxX; gx++) {
-          for (let gy = minY; gy <= maxY; gy++) {
-            const key = `${gx},${gy}`;
-            if (!this.cells.has(key)) this.cells.set(key, []);
-            this.cells.get(key).push(ent);
-          }
-        }
-      }
-    }
-
-    const spatialGrid = new SpatialHashGrid(64);
-    const fxPool = new ObjectPool(
-      () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, color: '#38bdf8', active: false }),
-      (p, x, y, color) => {
-        p.x = x; p.y = y;
-        p.vx = (Math.random() - 0.5) * 5;
-        p.vy = (Math.random() - 0.5) * 5;
-        p.life = 22;
-        p.color = color || '#38bdf8';
-      },
-      60
-    );
-    let particles = [];
-
-    const SAVE_KEY = 'nexus_command_25f_v2';
-    const WEATHERS = [
-      { name: 'Clear Sky', mult: 1.0, event: 'Calm Sector' },
-      { name: 'Solar Storm', mult: 1.5, event: 'Overcharged Core' },
-      { name: 'Void Eclipse', mult: 1.25, event: 'Shadow Surge' }
-    ];
-    const REALMS = [
-      'Main Timeline (100% Stability)',
-      'Aether Rift (125% Power Resonance)',
-      'Chrono Nexus (140% XP Flow)'
-    ];
-
-    const defaultState = {
-      tab: 'base',
-      sound: true,
+    const defaultState = () => ({
+      lv: 1,
       gold: 500,
       energy: 100,
-      maxEnergy: 100,
-      xp: 0,
-      level: 1,
-      combo: 0,
+      power: 100,
       streak: 1,
-      nexusLv: 1,
-      reactorLv: 1,
-      wave: 1,
-      playerHp: 200,
-      playerMaxHp: 200,
-      enemyHp: 250,
-      enemyMaxHp: 250,
-      bossHp: 5000,
-      bossMaxHp: 5000,
-      bossState: 'IDLE',
+      xp: 0,
+      xpNext: 100,
+      combo: 0,
       sp: 10,
-      prestigeLv: 0,
-      realmIdx: 0,
+      prestige: 0,
+      bossHp: 5000,
+      bossMax: 5000,
+      plasmaLv: 0,
+      critLv: 0,
+      dpsLv: 0,
+      brahmaUnlocked: false,
       weatherIdx: 0,
-      skills: { 1: 0, 2: 0, 3: 0, 4: 0 },
-      heroes: [
-        { id: 'vanguard', name: 'Aegis Vanguard', role: 'Frontline', lv: 1, cost: 150, atk: 35 },
-        { id: 'valkyrie', name: 'Nova Valkyrie', role: 'Striker', lv: 0, cost: 300, atk: 65 }
-      ],
-      quests: [
-        { id: 'q1', text: 'Harvest resources 3 times', progress: 0, target: 3, reward: 200, claimed: false },
-        { id: 'q2', text: 'Win 2 Siege battles', progress: 0, target: 2, reward: 350, claimed: false }
-      ],
-      logs: ['System online. Command your base, heroes, and siege!'],
-      aiLogs: ['> Neural tactical scanner online...'],
-      nemesisLevel: 1,
-      pvpStatus: 'Ready',
-      tournamentJoined: false,
-      dailyClaimed: false,
-      sessionMinutes: 0,
-      scores: [
-        { name: 'Commander Arafat', score: 1500 }
-      ]
-    };
+      realmIdx: 0,
+      soundOn: true,
+      theme: 'cosmic',
+      wins: 0,
+      topScore: 0,
+      playerName: '',
+      heroes: [],
+      claimedQuests: []
+    });
 
-    let state = JSON.parse(JSON.stringify(defaultState));
+    const weathers = [
+      { name: 'Clear Sky (1.0x Energy)', event: 'Calm Sector', mult: 1 },
+      { name: 'Solar Flare (1.5x ATK)', event: 'Overcharge', mult: 1.5 },
+      { name: 'Storm Surge (1.2x Gold)', event: 'Tempest', mult: 1.2 }
+    ];
 
-    function loadSave() {
+    const realms = [
+      'Main Timeline (100% Stability)',
+      'Astral Nexus (125% Stability)',
+      'Quantum Rift (150% Stability)'
+    ];
+
+    let state = loadState();
+
+    function loadState() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
-          state.skills = { ...defaultState.skills, ...(parsed.skills || {}) };
-        }
-      } catch (e) {}
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
     }
 
-    function saveGame() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function getPrestigeMult() {
-      return Number((1 + state.prestigeLv * 0.25).toFixed(2));
-    }
-
-    function getTotalPower() {
-      const baseAtk = 25 + (state.nexusLv - 1) * 15 + (state.reactorLv - 1) * 10;
-      const heroAtk = state.heroes.reduce((sum, h) => sum + h.lv * h.atk, 0);
-      const skillAtk = (state.skills[1] || 0) * 120;
-      return Math.round((baseAtk + heroAtk + skillAtk) * getPrestigeMult());
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
     }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
-      if (!el) return;
       el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
     }
 
-    function addLog(msg) {
-      state.logs.unshift(msg);
-      if (state.logs.length > 25) state.logs.pop();
-    }
-
-    function addAiLog(msg) {
-      state.aiLogs.unshift(`> ${msg}`);
-      if (state.aiLogs.length > 20) state.aiLogs.pop();
-    }
-
-    function gainXp(amount) {
-      const realmBonus = state.realmIdx === 2 ? 1.4 : 1.0;
-      state.xp += Math.round(amount * realmBonus);
-      const needed = state.level * 120;
-      while (state.xp >= needed) {
-        state.xp -= needed;
-        state.level += 1;
-        state.sp += 1;
-        state.playerMaxHp += 25;
-        state.playerHp = state.playerMaxHp;
-        showToast(`Level Up! Lv. ${state.level} (+1 SP)`);
-        addLog(`Reached Level ${state.level} and earned +1 Skill Point!`);
-      }
-    }
-
-    function spawnParticles(color = '#38bdf8', count = 14) {
-      for (let i = 0; i < count; i++) {
-        particles.push(fxPool.acquire(140 + Math.random() * 80, 55, color));
-      }
-    }
-
-    function renderScreen() {
-      const screen = document.getElementById('screen');
-      if (!screen) return;
-
-      if (state.tab === 'base') {
-        screen.innerHTML = `
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="title-sm">Command Nexus (Lv. ${state.nexusLv})</div>
-                <div class="desc-sm">Boosts base output &amp; player power</div>
-              </div>
-              <button class="btn btn-green" onclick="upgradeBuilding('nexus')">Upgrade (${state.nexusLv * 120}G)</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="title-sm">Aether Reactor (Lv. ${state.reactorLv})</div>
-                <div class="desc-sm">Increases max energy &amp; regeneration</div>
-              </div>
-              <button class="btn" onclick="upgradeBuilding('reactor')">Upgrade (${state.reactorLv * 100}G)</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="title-sm">Resource Harvest</div>
-                <div class="desc-sm">Collect Gold &amp; XP (Costs 15 Energy)</div>
-              </div>
-              <button class="btn btn-amber" onclick="harvestResources()">+ Harvest</button>
-            </div>
-          </div>
-        `;
-      } else if (state.tab === 'heroes') {
-        screen.innerHTML = state.heroes.map(h => `
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="title-sm">${h.name} <span class="badge-tag">Lv. ${h.lv}</span></div>
-                <div class="desc-sm">${h.role} • +${h.atk} ATK per Lv</div>
-              </div>
-              <button class="btn btn-purple" onclick="recruitHero('${h.id}')">Train (${h.cost}G)</button>
-            </div>
-          </div>
-        `).join('');
-      } else if (state.tab === 'siege') {
-        screen.innerHTML = `
-          <div class="arena">
-            <div class="flex-between">
-              <span class="title-sm">⚔️ Siege Wave ${state.wave}</span>
-              <span class="pill">Combo ${state.combo}x</span>
-            </div>
-            <div id="nexus-visual-stage" style="margin-top:10px;">
-              <div class="nv-header">
-                <span>TACTICAL COMBAT STAGE</span>
-                <span class="nv-live-pill">LIVE</span>
-              </div>
-              <div class="nv-field">
-                <div class="nv-side" id="nv-player"><div style="font-size:2rem;">🛡️</div><div class="nv-tag">NEXUS</div></div>
-                <div class="nv-beam" id="nv-beam-p"></div>
-                <div class="nv-beam enemy-beam" id="nv-beam-e"></div>
-                <div class="nv-side" id="nv-enemy"><div style="font-size:2rem;">👾</div><div class="nv-tag">SIEGE</div></div>
-              </div>
-            </div>
-            <canvas id="combat-fx-canvas" width="480" height="110"></canvas>
-            <div class="combatants">
-              <div class="unit">
-                <div class="unit-avatar">🛡️</div>
-                <div class="unit-name">Commander</div>
-                <div class="unit-hp">HP: ${state.playerHp} / ${state.playerMaxHp}</div>
-              </div>
-              <div class="unit">
-                <div class="unit-avatar">👾</div>
-                <div class="unit-name">Siege Vanguard</div>
-                <div class="unit-hp">HP: ${state.enemyHp} / ${state.enemyMaxHp}</div>
-              </div>
-            </div>
-            <div class="action-grid" style="margin-top:10px; margin-bottom:8px;">
-              <button class="btn btn-red" onclick="bufferAttack('siege')">⚔️ Strike Enemy</button>
-              <button class="btn btn-green" onclick="healPlayer()">💚 Repair (+60 HP)</button>
-            </div>
-            <div class="log-box">${state.logs.map(l => `<div>• ${l}</div>`).join('')}</div>
-          </div>
-        `;
-      } else if (state.tab === 'quests') {
-        screen.innerHTML = `
-          <div class="card">
-            <div class="title-sm" style="margin-bottom:6px;">📜 Tactical Missions</div>
-            ${state.quests.map(q => `
-              <div class="quest-row flex-between">
-                <div>
-                  <div class="title-sm" style="font-size:0.88rem;">${q.text}</div>
-                  <div class="desc-sm">Progress: ${q.progress}/${q.target} • Reward: ${q.reward}G</div>
-                </div>
-                <button class="btn btn-green" ${q.claimed || q.progress < q.target ? 'disabled' : ''} onclick="claimQuest('${q.id}')">
-                  ${q.claimed ? 'Done' : 'Claim'}
-                </button>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-    }
-
-    function renderHUD() {
-      const w = WEATHERS[state.weatherIdx % WEATHERS.length];
-      document.getElementById('levelPill').textContent = `Lv. ${state.level}`;
-      document.getElementById('hudGold').textContent = state.gold;
-      document.getElementById('hudEnergy').textContent = `${Math.floor(state.energy)}/${state.maxEnergy}`;
-      document.getElementById('hudPower').textContent = getTotalPower();
-      document.getElementById('hudStreak').textContent = `${state.streak}d`;
-      document.getElementById('xpText').textContent = `XP: ${state.xp} / ${state.level * 120}`;
-      document.getElementById('comboText').textContent = `Combo: ${state.combo}x`;
-      const pct = Math.min(100, Math.round((state.xp / (state.level * 120)) * 100));
-      document.getElementById('xpBar').style.width = `${pct}%`;
-
-      document.getElementById('weather-banner').textContent = `Weather: ${w.name} (${w.mult}x Energy) • Event: ${w.event}`;
-      document.getElementById('boss-hp-text').textContent = `${Math.max(0, state.bossHp)} / ${state.bossMaxHp}`;
-      document.getElementById('boss-hp-fill').style.width = `${Math.max(0, Math.min(100, (state.bossHp / state.bossMaxHp) * 100))}%`;
-      document.getElementById('boss-ai-badge').textContent = `STATE: ${state.bossState}`;
-
-      document.getElementById('sp-count').textContent = state.sp;
-      document.getElementById('prestige-lvl-text').textContent = state.prestigeLv;
-      document.getElementById('multiplier-text').textContent = `${getPrestigeMult()}x`;
-
-      document.getElementById('lvl-1').textContent = state.skills[1] || 0;
-      document.getElementById('lvl-2').textContent = state.skills[2] || 0;
-      document.getElementById('lvl-3').textContent = state.skills[3] || 0;
-      const unlocked4 = (state.skills[4] || 0) > 0;
-      document.getElementById('lvl-4').textContent = unlocked4 ? 'Unlocked' : 'Locked';
-      const bBtn = document.getElementById('brahmastra-btn');
-      bBtn.disabled = !unlocked4;
-      bBtn.textContent = unlocked4 ? '☄️ Cast Brahmastra' : '☄️ Brahmastra (Locked)';
-
-      document.getElementById('realm-status').textContent = `Realm: ${REALMS[state.realmIdx % REALMS.length]}`;
-      document.getElementById('ai-state').textContent = state.nemesisLevel > 2 ? 'ADAPTIVE' : 'ANALYZING';
-      document.getElementById('adaptive-feed').innerHTML = state.aiLogs.map(x => `<div>${x}</div>`).join('');
-      document.getElementById('pvp-championship-status').innerHTML =
-        `PvP: ${state.pvpStatus} • Alliance: Apex Vanguard • Session: <span id="session-time">${state.sessionMinutes}</span>m`;
-
-      const dailyBtn = document.getElementById('daily-reward-btn');
-      dailyBtn.disabled = state.dailyClaimed;
-      dailyBtn.textContent = state.dailyClaimed ? '✅ Daily Claimed' : '🎁 Daily Bonus (+500G)';
-
-      document.getElementById('achievement-list').innerHTML = `
-        <li>• First Strike — ${state.combo > 0 ? 'Unlocked' : 'In Progress'}</li>
-        <li>• Power Surge — ${getTotalPower() >= 100 ? 'Unlocked' : 'In Progress'}</li>
-        <li>• Raid Challenger — ${state.bossHp < state.bossMaxHp ? 'Unlocked' : 'In Progress'}</li>
-      `;
-
-      document.getElementById('score-list').innerHTML = state.scores
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 5)
-        .map(s => `<li>${s.name}: <strong>${s.score}</strong></li>`)
-        .join('');
-    }
-
-    function renderAll() {
-      renderHUD();
-      renderScreen();
-      saveGame();
-    }
-
-    function setTab(tab) {
-      state.tab = tab;
+    function switchTab(tab) {
       ['base', 'heroes', 'siege', 'quests'].forEach(t => {
-        const el = document.getElementById(`tab-${t}`);
-        if (el) el.classList.toggle('active', t === tab);
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
-      renderScreen();
-      saveGame();
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      showToast('Switched to ' + tab.toUpperCase());
+    }
+
+    function gainXP(amount) {
+      state.xp += amount;
+      while (state.xp >= state.xpNext) {
+        state.xp -= state.xpNext;
+        state.lv += 1;
+        state.sp += 2;
+        state.xpNext = Math.round(state.xpNext * 1.25);
+        showToast('Level Up! Lv. ' + state.lv + ' (+2 SP)');
+      }
+    }
+
+    function getPrestigeMult() {
+      return +(1 + state.prestige * 0.25).toFixed(2);
+    }
+
+    function attackBoss() {
+      if (state.energy < 10) return showToast('Not enough Energy (need 10)!');
+      state.energy -= 10;
+      state.combo += 1;
+      const wMult = weathers[state.weatherIdx].mult;
+      const critChance = state.critLv * 0.25;
+      const isCrit = Math.random() < critChance;
+      const critMult = isCrit ? (1.5 + state.critLv) : 1;
+      const dmg = Math.round((state.power + state.plasmaLv * 120) * getPrestigeMult() * wMult * critMult);
+
+      state.bossHp -= dmg;
+      state.gold += Math.round(60 * wMult);
+      gainXP(25);
+      document.getElementById('ui-state').textContent = 'STATE: COMBAT';
+
+      if (state.bossHp <= 0) {
+        state.bossMax += 1500;
+        state.bossHp = state.bossMax;
+        state.gold += 500;
+        state.sp += 1;
+        showToast('Boss Defeated! +500 Gold & +1 SP');
+      } else {
+        showToast((isCrit ? 'CRIT! ' : '') + 'Dealt ' + dmg + ' DMG');
+      }
+      saveState();
+    }
+
+    function godModeStrike() {
+      state.combo += 2;
+      const dmg = 2500;
+      state.bossHp = Math.max(0, state.bossHp - dmg);
+      state.gold += 250;
+      gainXP(50);
+      if (state.bossHp === 0) {
+        state.bossMax += 1500;
+        state.bossHp = state.bossMax;
+      }
+      showToast('God Mode Strike! -2500 Boss HP');
+      saveState();
+    }
+
+    function upgradeSkill(type) {
+      if (type === 'plasma') {
+        if (state.plasmaLv >= 5) return showToast('Plasma is Max Level!');
+        if (state.sp < 1) return showToast('Need 1 SP!');
+        state.sp -= 1;
+        state.plasmaLv += 1;
+        state.power += 120;
+        showToast('Plasma upgraded!');
+      } else if (type === 'crit') {
+        if (state.critLv >= 3) return showToast('Quantum Crit is Max Level!');
+        if (state.sp < 2) return showToast('Need 2 SP!');
+        state.sp -= 2;
+        state.critLv += 1;
+        showToast('Quantum Crit upgraded!');
+      } else if (type === 'dps') {
+        if (state.dpsLv >= 3) return showToast('Mahakala DPS is Max Level!');
+        if (state.sp < 2) return showToast('Need 2 SP!');
+        state.sp -= 2;
+        state.dpsLv += 1;
+        state.power += 100;
+        showToast('Mahakala DPS upgraded!');
+      }
+      saveState();
+    }
+
+    function unlockOrUseBrahmastra() {
+      if (!state.brahmaUnlocked) {
+        if (state.sp < 5) return showToast('Need 5 SP to unlock Brahmastra!');
+        state.sp -= 5;
+        state.brahmaUnlocked = true;
+        showToast('Brahmastra Unlocked!');
+      } else {
+        state.bossHp = Math.max(100, state.bossHp - 2000);
+        gainXP(40);
+        showToast('Brahmastra fired! -2000 DMG');
+      }
+      saveState();
+    }
+
+    function cycleWeather() {
+      state.weatherIdx = (state.weatherIdx + 1) % weathers.length;
+      showToast('Weather: ' + weathers[state.weatherIdx].name);
+      saveState();
+    }
+
+    function shiftRealm() {
+      state.realmIdx = (state.realmIdx + 1) % realms.length;
+      showToast('Shifted to ' + realms[state.realmIdx]);
+      saveState();
+    }
+
+    function doPrestige() {
+      if (state.lv < 2) return showToast('Reach Lv. 2 to Prestige!');
+      state.prestige += 1;
+      state.lv = 1;
+      state.xp = 0;
+      state.xpNext = 100;
+      state.sp += 5;
+      state.bossHp = state.bossMax;
+      showToast('Prestige Lv. ' + state.prestige + ' activated! +5 SP');
+      saveState();
     }
 
     function toggleSound() {
-      state.sound = !state.sound;
-      document.getElementById('soundToggle').textContent = state.sound ? '🔊' : '🔇';
-      showToast(state.sound ? 'Sound ON' : 'Sound OFF');
-      saveGame();
+      state.soundOn = !state.soundOn;
+      showToast('Sound ' + (state.soundOn ? 'ON' : 'OFF'));
+      saveState();
     }
 
-    function upgradeBuilding(type) {
-      if (type === 'nexus') {
-        const cost = state.nexusLv * 120;
-        if (state.gold < cost) return showToast('Not enough Gold!');
-        state.gold -= cost;
-        state.nexusLv += 1;
-        addLog(`Upgraded Command Nexus to Lv. ${state.nexusLv}`);
-      } else {
-        const cost = state.reactorLv * 100;
-        if (state.gold < cost) return showToast('Not enough Gold!');
-        state.gold -= cost;
-        state.reactorLv += 1;
-        state.maxEnergy += 25;
-        state.energy = state.maxEnergy;
-        addLog(`Upgraded Aether Reactor to Lv. ${state.reactorLv}`);
-      }
-      gainXp(35);
-      renderAll();
+    function triggerNemesis() {
+      state.power += 50;
+      document.getElementById('ui-ai-log').textContent = '> Nemesis simulated! Tactical counter +50 Power applied.';
+      showToast('Nemesis triggered! +50 Power');
+      saveState();
     }
 
-    function harvestResources() {
-      if (state.energy < 15) return showToast('Need 15 Energy!');
-      state.energy -= 15;
-      const earned = Math.round((85 + state.nexusLv * 25) * getPrestigeMult());
-      state.gold += earned;
-      state.quests[0].progress = Math.min(state.quests[0].target, state.quests[0].progress + 1);
-      gainXp(25);
-      addLog(`Harvested +${earned} Gold!`);
-      showToast(`+${earned} Gold`);
-      renderAll();
+    function resetAI() {
+      document.getElementById('ui-ai-log').textContent = '> Neural tactical scanner online...';
+      showToast('AI tactical log reset');
     }
 
-    function recruitHero(id) {
-      const hero = state.heroes.find(h => h.id === id);
-      if (!hero) return;
-      if (state.gold < hero.cost) return showToast('Not enough Gold!');
-      state.gold -= hero.cost;
-      hero.lv += 1;
-      hero.cost = Math.round(hero.cost * 1.35);
-      gainXp(30);
-      addLog(`${hero.name} reached Lv. ${hero.lv}!`);
-      renderAll();
+    function playPvP() {
+      state.wins += 1;
+      state.gold += 200;
+      gainXP(30);
+      showToast('Global PvP Victory! +200 Gold');
+      saveState();
     }
 
-    function bufferAttack(mode) {
-      state.combo += 1;
-      const critChance = 0.15 + (state.skills[2] || 0) * 0.15;
-      const critMult = 1.5 + (state.skills[2] || 0) * 1.0;
-      const isCrit = Math.random() < critChance;
-      const dmg = Math.round(getTotalPower() * (isCrit ? critMult : 1));
-      spawnParticles(isCrit ? '#f59e0b' : '#38bdf8', isCrit ? 22 : 12);
-
-      if (mode === 'boss') {
-        state.bossHp -= dmg;
-        state.bossState = state.bossHp <= 0 ? 'DEFEATED' : 'TELEGRAPH_STRIKE';
-        addLog(`Hit Raid Boss for ${dmg} DMG${isCrit ? ' (CRIT!)' : ''}!`);
-        if (state.bossHp <= 0) {
-          state.gold += 800;
-          state.bossMaxHp = Math.round(state.bossMaxHp * 1.35);
-          state.bossHp = state.bossMaxHp;
-          state.bossState = 'IDLE';
-          addLog('Raid Boss defeated! +800 Gold & stronger boss spawned!');
-          showToast('Raid Boss Defeated! +800G');
-        }
-      } else {
-        state.enemyHp -= dmg;
-        addLog(`Struck Siege Vanguard for ${dmg} DMG${isCrit ? ' (CRIT!)' : ''}!`);
-        if (state.enemyHp <= 0) {
-          const reward = 120 + state.wave * 40;
-          state.gold += reward;
-          state.wave += 1;
-          state.enemyMaxHp = 220 + state.wave * 75;
-          state.enemyHp = state.enemyMaxHp;
-          state.quests[1].progress = Math.min(state.quests[1].target, state.quests[1].progress + 1);
-          addLog(`Wave cleared! +${reward} Gold`);
-          showToast(`Wave Cleared! +${reward}G`);
-        } else {
-          const eDmg = Math.max(8, 12 + state.wave * 4 - state.reactorLv * 2);
-          state.playerHp = Math.max(0, state.playerHp - eDmg);
-          if (state.playerHp === 0) {
-            state.playerHp = state.playerMaxHp;
-            state.combo = 0;
-            addLog('Commander downed & auto-repaired at base.');
-          }
-        }
-      }
-      gainXp(15);
-      renderAll();
+    function playChampionship() {
+      state.wins += 2;
+      state.gold += 450;
+      gainXP(60);
+      showToast('Championship Match Won! +450 Gold');
+      saveState();
     }
 
-    function healPlayer() {
-      if (state.gold < 60) return showToast('Need 60 Gold!');
-      state.gold -= 60;
-      state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 60);
-      addLog('Repaired Commander for +60 HP.');
-      renderAll();
-    }
-
-    function activateGodMode() {
-      const dmg = getTotalPower() * 4;
-      state.bossHp = Math.max(0, state.bossHp - dmg);
-      spawnParticles('#fbbf24', 26);
-      addLog(`God Mode Strike unleashed ${dmg} DMG!`);
-      showToast(`God Mode: ${dmg} DMG!`);
-      renderAll();
-    }
-
-    function upgradeSkill(id, costSp) {
-      if (state.sp < costSp) return showToast('Not enough Skill Points!');
-      const maxMap = { 1: 5, 2: 3, 3: 3, 4: 1 };
-      const cur = state.skills[id] || 0;
-      if (cur >= maxMap[id]) return showToast('Max skill level reached!');
-      state.sp -= costSp;
-      state.skills[id] = cur + 1;
-      addLog(`Upgraded Skill #${id} to Lv. ${state.skills[id]}!`);
-      renderAll();
-    }
-
-    function castBrahmastra() {
-      if (!(state.skills[4] > 0)) return;
-      state.bossHp = Math.max(0, state.bossHp - 2000);
-      spawnParticles('#a855f7', 30);
-      addLog('Brahmastra struck for 2000 Mega DMG!');
-      showToast('Brahmastra: 2000 DMG!');
-      renderAll();
-    }
-
-    function triggerTacticalEvent() {
-      state.weatherIdx = (state.weatherIdx + 1) % WEATHERS.length;
-      const w = WEATHERS[state.weatherIdx];
-      addLog(`Weather shifted to ${w.name} (${w.event}).`);
-      showToast(`Weather: ${w.name}`);
-      renderAll();
-    }
-
-    function triggerPrestige() {
-      if (state.level < 2 && state.gold < 600) {
-        return showToast('Reach Lv. 2 or 600G to Prestige!');
-      }
-      state.prestigeLv += 1;
-      state.level = 1;
-      state.xp = 0;
-      state.gold = 300;
-      state.sp += 3;
-      addLog(`Prestige Lv. ${state.prestigeLv} activated! +3 SP & permanent boost.`);
-      showToast(`Prestige Lv. ${state.prestigeLv}!`);
-      renderAll();
-    }
-
-    function shiftDimension() {
-      state.realmIdx = (state.realmIdx + 1) % REALMS.length;
-      addLog(`Shifted to ${REALMS[state.realmIdx]}`);
-      showToast('Realm Shifted');
-      renderAll();
-    }
-
-    function triggerNemesisTactic() {
-      state.nemesisLevel += 1;
-      addAiLog(`Nemesis adapted (Lv. ${state.nemesisLevel}) with rate ${CONFIG.nemesisAdaptationRate}.`);
-      showToast('Nemesis AI Adapted!');
-      renderAll();
-    }
-
-    function resetNemesisTactic() {
-      state.nemesisLevel = 1;
-      addAiLog('Nemesis AI memory reset to baseline.');
-      showToast('AI Reset');
-      renderAll();
-    }
-
-    function startMatchmaking() {
-      state.pvpStatus = 'Matched vs ShadowLord_99';
-      addAiLog('Global PvP match found against ShadowLord_99.');
-      showToast('PvP Match Found!');
-      renderAll();
-    }
-
-    function registerTournament() {
-      state.tournamentJoined = true;
-      state.pvpStatus = 'Championship Registered';
-      addAiLog('Registered for Nexus Championship.');
-      showToast('Championship Registered!');
-      renderAll();
-    }
-
-    function claimDailyReward() {
-      if (state.dailyClaimed) return;
-      state.dailyClaimed = true;
+    function claimDailyBonus() {
       state.gold += 500;
-      addLog('Claimed Daily Bonus (+500 Gold).');
-      showToast('+500 Gold Daily Bonus!');
-      renderAll();
+      state.streak += 1;
+      showToast('Daily Bonus claimed! +500 Gold');
+      saveState();
     }
 
-    function setTheme(color) {
-      document.body.style.background = `radial-gradient(circle at top, #1e293b 0%, ${color} 65%)`;
-      showToast('Theme Updated');
+    function changeTheme(val) {
+      state.theme = val;
+      document.body.classList.remove('theme-crimson', 'theme-toxic');
+      if (val === 'crimson') document.body.classList.add('theme-crimson');
+      if (val === 'toxic') document.body.classList.add('theme-toxic');
+      showToast('Theme changed to ' + val);
+      saveState();
     }
 
-    function claimQuest(id) {
-      const q = state.quests.find(x => x.id === id);
-      if (!q || q.claimed || q.progress < q.target) return;
-      q.claimed = true;
-      state.gold += q.reward;
-      addLog(`Claimed quest reward: +${q.reward} Gold!`);
-      showToast(`+${q.reward} Gold!`);
-      renderAll();
+    function saveScore() {
+      const nameInput = document.getElementById('player-name');
+      const name = (nameInput.value || state.playerName || 'Commander').trim();
+      const score = state.gold + state.power * 5 + state.wins * 300;
+      state.playerName = name;
+      if (score > state.topScore) state.topScore = score;
+      showToast(name + ' saved score: ' + score);
+      saveState();
     }
 
-    function submitScore() {
-      const input = document.getElementById('player-name');
-      const name = (input && input.value.trim()) || 'Commander';
-      const score = getTotalPower() * 10 + state.gold + state.level * 100;
-      state.scores.push({ name, score });
-      if (input) input.value = '';
-      showToast(`Score Saved: ${score}`);
-      renderAll();
+    function syncSave() {
+      saveState();
+      showToast('Save synced with local storage!');
     }
 
-    function syncCloudSave() {
-      saveGame();
-      document.getElementById('cloud-status').textContent = 'Versioned Save v2 • Cloud Synced';
-      showToast('Synced!');
-    }
-
-    function copyGameCode() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(document.documentElement.outerHTML).catch(() => {});
+    function copySave() {
+      const dataStr = JSON.stringify(state);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(dataStr).then(() => showToast('Save data copied!')).catch(() => showToast('Ready to sync'));
+      } else {
+        showToast('Save data ready!');
       }
-      showToast('Code Copied!');
     }
 
-    function resetProgress() {
-      localStorage.removeItem(SAVE_KEY);
-      state = JSON.parse(JSON.stringify(defaultState));
-      showToast('Progress Reset');
-      renderAll();
+    function resetGame() {
+      state = defaultState();
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('theme-select').value = 'cosmic';
+      changeTheme('cosmic');
+      showToast('Game reset to default!');
+      render();
     }
 
-    // Passive DPS, Energy & Session Loop
+    function recruitHero(name, cost, powerGain) {
+      if (state.gold < cost) return showToast('Not enough Gold!');
+      state.gold -= cost;
+      state.power += powerGain;
+      state.heroes.push(name);
+      showToast(name + ' recruited! +' + powerGain + ' Power');
+      saveState();
+    }
+
+    function launchSiege() {
+      state.gold += 350;
+      gainXP(60);
+      showToast('Siege complete! +350 Gold, +60 XP');
+      saveState();
+    }
+
+    function completeQuest(id, goldReward, spReward) {
+      if (state.claimedQuests.includes(id)) return showToast('Quest already claimed!');
+      state.claimedQuests.push(id);
+      state.gold += goldReward;
+      state.sp += spReward;
+      showToast('Quest claimed! +' + goldReward + ' Gold, +' + spReward + ' SP');
+      saveState();
+    }
+
+    function render() {
+      document.getElementById('ui-lv').textContent = state.lv;
+      document.getElementById('ui-gold').textContent = state.gold;
+      document.getElementById('ui-energy').textContent = state.energy;
+      document.getElementById('ui-power').textContent = state.power;
+      document.getElementById('ui-streak').textContent = state.streak + 'd';
+      document.getElementById('ui-xp').textContent = state.xp;
+      document.getElementById('ui-xp-next').textContent = state.xpNext;
+      document.getElementById('ui-combo').textContent = state.combo + 'x';
+      document.getElementById('ui-sp').textContent = state.sp;
+      document.getElementById('ui-prestige').textContent = state.prestige;
+      document.getElementById('ui-prestige-mult').textContent = getPrestigeMult() + 'x';
+      document.getElementById('ui-boss-hp').textContent = state.bossHp;
+      document.getElementById('ui-boss-max').textContent = state.bossMax;
+      document.getElementById('ui-plasma-lv').textContent = state.plasmaLv;
+      document.getElementById('ui-crit-lv').textContent = state.critLv;
+      document.getElementById('ui-dps-lv').textContent = state.dpsLv;
+
+      const brahmaBtn = document.getElementById('btn-brahma');
+      if (state.brahmaUnlocked) {
+        document.getElementById('ui-brahma-status').textContent = 'Unlocked';
+        brahmaBtn.textContent = 'Use (2000 DMG)';
+      } else {
+        document.getElementById('ui-brahma-status').textContent = 'Locked';
+        brahmaBtn.textContent = 'Unlock (5 SP)';
+      }
+
+      const w = weathers[state.weatherIdx];
+      document.getElementById('ui-weather').textContent = w.name;
+      document.getElementById('ui-event').textContent = w.event;
+      document.getElementById('ui-realm').textContent = realms[state.realmIdx];
+      document.getElementById('ui-sound').textContent = state.soundOn ? 'ON' : 'OFF';
+      document.getElementById('ui-wins').textContent = state.wins;
+      document.getElementById('ui-top-score').textContent = state.topScore;
+
+      let achCount = 0;
+      if (state.gold >= 1000) achCount++;
+      if (state.wins >= 1) achCount++;
+      if (state.heroes.length >= 1) achCount++;
+      document.getElementById('ui-ach-count').textContent = achCount;
+
+      document.getElementById('ui-heroes-list').textContent =
+        state.heroes.length ? 'Recruited: ' + state.heroes.join(', ') : 'Recruited: None';
+
+      if (state.playerName && !document.getElementById('player-name').value) {
+        document.getElementById('player-name').value = state.playerName;
+      }
+      document.getElementById('theme-select').value = state.theme;
+      document.body.classList.remove('theme-crimson', 'theme-toxic');
+      if (state.theme === 'crimson') document.body.classList.add('theme-crimson');
+      if (state.theme === 'toxic') document.body.classList.add('theme-toxic');
+    }
+
+    // Passive Energy Regen & Auto DPS
     setInterval(() => {
-      const w = WEATHERS[state.weatherIdx % WEATHERS.length];
-      state.energy = Math.min(state.maxEnergy, state.energy + 2 * w.mult);
-      const autoDps = (state.skills[3] || 0) * 100;
-      if (autoDps > 0 && state.bossHp > 0) {
-        state.bossHp = Math.max(0, state.bossHp - Math.round(autoDps / 2));
+      if (state.energy < 100) {
+        state.energy = Math.min(100, state.energy + 2);
+        render();
       }
-      renderHUD();
-      saveGame();
-    }, 2000);
+    }, 3000);
 
-    setInterval(() => {
-      state.sessionMinutes += 1;
-      const el = document.getElementById('session-time');
-      if (el) el.textContent = state.sessionMinutes;
-    }, 60000);
-
-    // Canvas FX Loop with SpatialHashGrid + ObjectPool
-    setInterval(() => {
-      const canvas = document.getElementById('combat-fx-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (CONFIG.enableSpatialHash) {
-        spatialGrid.clear();
-        particles.forEach(p => spatialGrid.insert({ x: p.x, y: p.y, w: 6, h: 6 }));
-      }
-      const next = [];
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 1;
-        if (p.life > 0) {
-          ctx.globalAlpha = Math.max(0, p.life / 22);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-          ctx.fill();
-          next.push(p);
-        } else {
-          fxPool.release(p);
-        }
-      }
-      ctx.globalAlpha = 1;
-      particles = next;
-    }, 40);
-
-    loadSave();
-    renderAll();
+    render();
   </script>
-
-<script> /* Daily Login & Quest Logic */
-let dailyClaimed = false;
-let quests = [
-  { id: 1, desc: "Harvest Resources 3 times", progress: 0, goal: 3, reward: 300, completed: false },
-  { id: 2, desc: "Win 1 Raid Battle", progress: 0, goal: 1, reward: 500, completed: false }
-];
-
-function openDailyModal() { document.getElementById('dailyModal').style.display = 'flex'; }
-function openQuestModal() { 
-  document.getElementById('questModal').style.display = 'flex';
-  renderQuests();
-}
-function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-function claimDaily() {
-  if (!dailyClaimed) {
-    gold += 500;
-    dailyClaimed = true;
-    document.getElementById('claimDailyBtn').innerText = "Claimed Today";
-    document.getElementById('claimDailyBtn').style.opacity = "0.5";
-    updateHUD();
-    alert("Daily reward claimed!");
-  }
-}
-
-function renderQuests() {
-  const list = document.getElementById('questList');
-  list.innerHTML = '';
-  quests.forEach(q => {
-    list.innerHTML += `
-      <div class="quest-item">
-        <div>
-          <div>${q.desc}</div>
-          <small>${q.progress}/${q.goal}</small>
-        </div>
-        <button ${q.completed ? 'disabled' : ''} onclick="completeQuest(${q.id})" style="padding: 5px 10px; background:${q.completed ? '#2e2e4e' : '#00d2ff'}; border:none; border-radius:4px; font-weight:bold;">
-          ${q.completed ? 'Claimed' : 'Claim'}
-        </button>
-      </div>
-    `;
-  });
-}
-
-function completeQuest(id) {
-  const q = quests.find(item => item.id === id);
-  if (q && !q.completed && q.progress >= q.goal) {
-    q.completed = true;
-    gold += q.reward;
-    updateHUD();
-    renderQuests();
-    alert("Mission accomplished! Reward added.");
-  } else {
-    alert("Objective not yet met!");
-  <script> }
-} </body>
+</body>
 </html>
