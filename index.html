@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
@@ -595,7 +595,47 @@
 .nc-ach-popup.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}/* Daily Login & Quest System Styles */
+.qd-modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
 }
+.qd-content {
+  background: #1a1a2e;
+  border: 2px solid #4e4e6a;
+  padding: 20px;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 12px;
+  color: #fff;
+  font-family: sans-serif;
+}
+.qd-btn {
+  background: #00d2ff;
+  border: none;
+  padding: 10px 20px;
+  color: #000;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+}
+.quest-item {
+  background: #16213e;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
  </style>
 </head>
 <script>
@@ -853,6 +893,29 @@ setInterval(() => {
 
 <!-- Achievement Unlock Banner -->
 <div class="nc-ach-popup" id="ncAchPopup">🏆 Achievement Unlocked!</div>
+<!-- Daily Login & Quest HUD -->
+<div style="margin-top: 15px; display: flex; gap: 10px;">
+  <button onclick="openDailyModal()" style="flex: 1; padding: 12px; background: #4e4e6a; color: white; border: none; border-radius: 8px; font-weight: bold;">Daily Bonus</button>
+  <button onclick="openQuestModal()" style="flex: 1; padding: 12px; background: #00d2ff; color: black; border: none; border-radius: 8px; font-weight: bold;">Missions</button>
+</div>
+
+<!-- Modals Container -->
+<div id="dailyModal" class="qd-modal">
+  <div class="qd-content">
+    <h3>Daily Login Reward</h3>
+    <p>Claim your daily supply crate!</p>
+    <button id="claimDailyBtn" class="qd-btn" onclick="claimDaily()">Claim Reward (+500 Gold)</button>
+    <button class="qd-btn" style="background:#555;" onclick="closeModal('dailyModal')">Close</button>
+  </div>
+</div>
+
+<div id="questModal" class="qd-modal">
+  <div class="qd-content">
+    <h3>Active Missions</h3>
+    <div id="questList"></div>
+    <button class="qd-btn" style="background:#555;" onclick="closeModal('questModal')">Close</button>
+  </div>
+</div>
 
   <script>
     const CONFIG = {
@@ -1031,6 +1094,61 @@ setInterval(() => {
       </div>
     </div>
   </div>
+/* Daily Login & Quest Logic */
+let dailyClaimed = false;
+let quests = [
+  { id: 1, desc: "Harvest Resources 3 times", progress: 0, goal: 3, reward: 300, completed: false },
+  { id: 2, desc: "Win 1 Raid Battle", progress: 0, goal: 1, reward: 500, completed: false }
+];
+
+function openDailyModal() { document.getElementById('dailyModal').style.display = 'flex'; }
+function openQuestModal() { 
+  document.getElementById('questModal').style.display = 'flex';
+  renderQuests();
+}
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function claimDaily() {
+  if (!dailyClaimed) {
+    gold += 500;
+    dailyClaimed = true;
+    document.getElementById('claimDailyBtn').innerText = "Claimed Today";
+    document.getElementById('claimDailyBtn').style.opacity = "0.5";
+    updateHUD();
+    alert("Daily reward claimed!");
+  }
+}
+
+function renderQuests() {
+  const list = document.getElementById('questList');
+  list.innerHTML = '';
+  quests.forEach(q => {
+    list.innerHTML += `
+      <div class="quest-item">
+        <div>
+          <div>${q.desc}</div>
+          <small>${q.progress}/${q.goal}</small>
+        </div>
+        <button ${q.completed ? 'disabled' : ''} onclick="completeQuest(${q.id})" style="padding: 5px 10px; background:${q.completed ? '#2e2e4e' : '#00d2ff'}; border:none; border-radius:4px; font-weight:bold;">
+          ${q.completed ? 'Claimed' : 'Claim'}
+        </button>
+      </div>
+    `;
+  });
+}
+
+function completeQuest(id) {
+  const q = quests.find(item => item.id === id);
+  if (q && !q.completed && q.progress >= q.goal) {
+    q.completed = true;
+    gold += q.reward;
+    updateHUD();
+    renderQuests();
+    alert("Mission accomplished! Reward added.");
+  } else {
+    alert("Objective not yet met!");
+  }
+}
 
   <script>
     // =========================================================================
