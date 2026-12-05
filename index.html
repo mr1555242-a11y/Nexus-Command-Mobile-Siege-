@@ -411,19 +411,28 @@
       margin: 8px 0 0;
     }
 
-    .ach-item {
-      background: var(--surface-2);
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-    }
+    
+
+/* UI Optimization & Button Usability */
+button, .action-btn {
+    min-height: 48px;
+    padding: 12px 24px;
+    font-size:—1rem./
   </style>
 </head>
-<body>
+<body>  <script> const CONFIG = {
+  enableCoyoteTime: true,
+  coyoteTimeMs: 150,
+  enableInputBuffer: true,
+  inputBufferMs: 200,
+  hitstopDurationMs: 75,
+  enableScreenShake: true,
+  screenShakeIntensity: 5.0,
+  enableTelegraphedAI: true,
+  nemesisAdaptationRate: 0.15,
+  enableSpatialHash: true,
+  maxObjectPoolSize —1000
+
   <div class="toast" id="toast"></div>
 
   <div class="container" id="game-root">
