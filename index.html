@@ -43,13 +43,15 @@
       padding-bottom: 44px;
       transition: background 0.25s ease;
     }
-    .app { max-width: 680px; margin: 0 auto; }
+    .app { max-width: 680px; margin: 0 auto; position: relative; }
     .card {
       background: var(--surface);
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
     }
     .card.hit-shake {
       animation: hitShake 0.22s ease;
@@ -61,6 +63,23 @@
       75% { transform: translateX(-3px); }
       100% { transform: translateX(0); }
     }
+
+    /* Particle Burst Effect */
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: burst 0.6s cubic-bezier(0.1, 0.9, 0.3, 1) forwards;
+      z-index: 100;
+    }
+    @keyframes burst {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .lv-badge {
       background: var(--surface-2);
@@ -97,6 +116,7 @@
       color: var(--muted);
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s, color 0.2s;
     }
     .tab-btn.active { background: var(--primary); color: #fff; }
     .btn {
@@ -107,8 +127,9 @@
       font-weight: 700;
       cursor: pointer;
       font-size: 13px;
+      transition: transform 0.1s, background 0.2s;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.96); }
     .btn-red { background: var(--danger); }
     .btn-amber { background: var(--warn); color: #111; }
     .btn-blue { background: var(--primary); }
@@ -140,7 +161,7 @@
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, #ef4444, #f97316);
-      transition: width 0.25s ease;
+      transition: width 0.3s cubic-bezier(0.1, 1, 0.1, 1);
     }
     .list-box {
       background: var(--surface-2);
@@ -173,6 +194,7 @@
       display: none;
       max-width: 92vw;
       text-align: center;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5);
     }
     input, select, textarea {
       background: var(--surface-2);
@@ -247,9 +269,9 @@
           <div class="hp-fill" id="ui-hp-bar"></div>
         </div>
 
-        <div class="row-2">
-          <button class="btn btn-red" onclick="attackBoss()">⚔ Attack Boss</button>
-          <button class="btn btn-amber" onclick="godModeStrike()">⚡ God Mode Strike</button>
+        <div class="row-2" id="attack-container">
+          <button class="btn btn-red" onclick="attackBoss(event)">⚔ Attack Boss</button>
+          <button class="btn btn-amber" onclick="godModeStrike(event)">⚡ God Mode Strike</button>
         </div>
 
         <div style="margin-top:10px;font-size:13px;color:var(--muted);">
@@ -470,6 +492,36 @@
       } catch {}
     }
 
+    function spawnParticles(event, color = '#3b82f6', count = 12) {
+      const bossCard = document.getElementById('boss-card');
+      if (!bossCard) return;
+      const rect = bossCard.getBoundingClientRect();
+      
+      let originX = rect.left + rect.width / 2;
+      let originY = rect.top + rect.height / 2;
+      
+      if (event && event.clientX && event.clientY) {
+        originX = event.clientX;
+        originY = event.clientY;
+      }
+
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.backgroundColor = color;
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = 40 + Math.random() * 80;
+        const tx = Math.cos(angle) * velocity;
+        const ty = Math.sin(angle) * velocity;
+        p.style.setProperty('--tx', `${tx}px`);
+        p.style.setProperty('--ty', `${ty}px`);
+        p.style.left = `${originX}px`;
+        p.style.top = `${originY}px`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 600);
+      }
+    }
+
     function triggerHitAnim() {
       const card = document.getElementById('boss-card');
       if (!card) return;
@@ -527,7 +579,7 @@
       return +(1 + state.prestige * 0.25).toFixed(2);
     }
 
-    function attackBoss() {
+    function attackBoss(event) {
       if (state.energy < 10) {
         playTone(220, 0.12, 'sawtooth');
         return showToast('Not enough Energy (need 10)!');
@@ -544,6 +596,7 @@
       state.gold += Math.round(60 * wMult);
       gainXP(25);
       triggerHitAnim();
+      spawnParticles(event, isCrit ? '#f59e0b' : '#3b82f6', 14);
       playTone(isCrit ? 880 : 340, 0.1, 'square');
       document.getElementById('ui-state').textContent = 'STATE: COMBAT';
 
@@ -552,6 +605,7 @@
         state.bossHp = state.bossMax;
         state.gold += 500;
         state.sp += 1;
+        spawnParticles(event, '#22c55e', 24);
         showToast('Boss Defeated! +500 Gold & +1 SP');
       } else {
         showToast((isCrit ? 'CRIT! ' : '') + 'Dealt ' + dmg + ' DMG');
@@ -559,13 +613,14 @@
       saveState();
     }
 
-    function godModeStrike() {
+    function godModeStrike(event) {
       state.combo += 2;
       const dmg = 2500;
       state.bossHp = Math.max(0, state.bossHp - dmg);
       state.gold += 250;
       gainXP(50);
       triggerHitAnim();
+      spawnParticles(event, '#ec4899', 20);
       playTone(960, 0.15, 'sawtooth');
       if (state.bossHp === 0) {
         state.bossMax += 1500;
@@ -614,6 +669,7 @@
         state.bossHp = Math.max(100, state.bossHp - 2000);
         gainXP(40);
         triggerHitAnim();
+        spawnParticles(null, '#a855f7', 18);
         playTone(920, 0.16, 'sawtooth');
         showToast('Brahmastra fired! -2000 DMG');
       }
