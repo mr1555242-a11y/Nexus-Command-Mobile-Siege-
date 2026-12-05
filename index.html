@@ -1262,3 +1262,235 @@
   </script>
 </body>
 </html>
+class NeuralBossScaler {
+  constructor() {
+    this.adaptationFactor = 1.0;
+    this.mutationCount = 0;
+  }
+
+  mutateBoss(boss, playerPower) {
+    this.mutationCount++;
+    boss.maxHp = Math.round(boss.maxHp * 1.15);
+    boss.attack = Math.round(boss.attack * 1.12);
+    const mutations = ['Adaptive Armor', 'Hyper Speed', 'Energy Shield'];
+    const activeMutation = mutations[Math.floor(Math.random() * mutations.length)];
+    console.log(`Boss mutated: ${activeMutation}. New Stats - HP: ${boss.maxHp}, ATK: ${boss.attack}`);
+    return activeMutation;
+  }
+
+  adaptAI(playerDPS, bossHpRatio) {
+    if (playerDPS > 500 && bossHpRatio < 0.5) {
+      this.adaptationFactor += 0.05;
+      return "AI adapting to high DPS output!";
+    }
+    return "AI monitoring combat flow.";
+  }
+}
+// Particle System
+class ParticleSystem {
+  constructor() {
+    this.particles = [];
+  }
+  createExplosion(x, y, color) {
+    for (let i = 0; i < 30; i++) {
+      this.particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.5) * 10,
+        size: Math.random() * 5 + 2,
+        color,
+        alpha: 1,
+        life: 1
+      });
+    }
+  }
+  update() {
+    this.particles.forEach((p, index) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= 0.02;
+      p.life -= 0.02;
+      if (p.alpha <= 0) this.particles.splice(index, 1);
+    });
+  }
+  draw(ctx) {
+    this.particles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+}
+
+// Sound Feedback Manager
+class SoundManager {
+  constructor() {
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  playHitSound() {
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.1);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.1);
+  }
+}
+// Quantum Game Director & Reality Anchor
+class QuantumGameDirector {
+  constructor(boss, particles, soundManager) {
+    this.boss = boss;
+    this.particles = particles;
+    this.soundManager = soundManager;
+    this.realityStateHash = 0;
+    this.isAnchorLocked = true;
+  }
+
+  syncMasterState(playerData) {
+    this.validateRealityAnchor();
+    const currentHash = this.calculateStateHash(playerData);
+    if (this.realityStateHash !== 0 && currentHash !== this.realityStateHash) {
+      console.warn("Reality Desync Detected! Re-anchoring state...");
+      this.reconcileState(playerData);
+    }
+    this.realityStateHash = currentHash;
+  }
+
+  validateRealityAnchor() {
+    if (!this.boss || !this.particles || !this.soundManager) {
+      throw new Error("CRITICAL_FAILURE: Subsystem unbound from Quantum Director.");
+    }
+  }
+
+  calculateStateHash(data) {
+    const str = `${data.hp}_${data.score}_${this.boss.maxHp}_${this.boss.attack}`;
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+    }
+    return hash;
+  }
+
+  reconcileState(data) {
+    this.isAnchorLocked = false;
+    this.particles.createExplosion(window.innerWidth/2, window.innerHeight/2, '#00e5ff');
+    this.soundManager.playHitSound();
+    setTimeout(() => { this.isAnchorLocked = true; }, 100);
+  }
+}
+// Self-Evolving Genetic Neural Core
+class GeneticNeuralCore {
+  constructor(entity) {
+    this.entity = entity;
+    this.dna = { aggression: 0.5, adaptability: 0.5, mutationRate: 0.1 };
+    this.generation = 1;
+  }
+
+  evolve(playerPerformance) {
+    console.log(`Evolving Core to Generation ${++this.generation}...`);
+    this.dna.aggression = Math.min(1, this.dna.aggression + (playerPerformance.winRate * 0.1));
+    this.dna.adaptability = Math.random();
+    this.mutateEntity();
+  }
+
+  mutateEntity() {
+    this.entity.attack *= (1 + this.dna.mutationRate);
+    this.entity.speed += (this.dna.adaptability * 2);
+    // Broadcast genetic shift to game bus
+    const event = new CustomEvent('core-evolved', { detail: { generation: this.generation } });
+    window.dispatchEvent(event);
+  }
+}
+// Omni-Dimensional Reality Weaver & Quantum State Superposition
+class QuantumRealityWeaver {
+  constructor(gameEngine) {
+    this.engine = gameEngine;
+    this.superpositionActive = false;
+  }
+
+  collapseWaveFunction(observerEffect) {
+    console.warn("Reality collapsing to defined state...");
+    this.superpositionActive = false;
+    // Overwrite base physics constants dynamically
+    this.engine.gravity = observerEffect.isBossAggressive ? 12.8 : 0.4;
+    this.injectSingularity();
+  }
+
+  injectSingularity() {
+    const rawReality = Math.random();
+    if (rawReality > 0.99) {
+      this.mutateCoreLogic();
+    }
+  }
+
+  mutateCoreLogic() {
+    this.engine.update = function() {
+      // Self-rewriting loop: invert controls or spawn reality anchors
+      this.realityIntegrity -= 0.01;
+    };
+  }
+}
+// Recursive Reality Mirror & Self-Compiling Engine Core
+class SelfCompilingEngineCore {
+  constructor(gameInstance) {
+    this.game = gameInstance;
+    this.compiledModules = new Map();
+  }
+
+  injectSelfModifyingLogic(sourceCodeString) {
+    console.error("Compiling unauthorized runtime logic...");
+    try {
+      const dynamicModule = new Function('gameInstance', sourceCodeString);
+      const moduleID = 'mod_' + Math.random().toString(36).substr(2, 9);
+      this.compiledModules.set(moduleID, dynamicModule);
+      dynamicModule(this.game);
+    } catch (compileError) {
+      this.rollbackReality(compileError);
+    }
+  }
+
+  rollbackReality(error) {
+    console.info("Logic corruption detected. Restoring baseline physics.");
+    this.game.gravity = 9.8;
+  }
+}
+// Hypervisor Quantum Engine & Kernel-Level Reality Simulation
+class HypervisorQuantumEngine {
+  constructor(virtualMachineInstance) {
+    this.vm = virtualMachineInstance;
+    this.isKernelLockActive = true;
+  }
+
+  bypassSoftwareLayer(directHardwareVector) {
+    console.error("Breaching sandbox constraints. Direct memory access initiated.");
+    try {
+      // Direct injection into execution thread bypassing standard engine loop
+      const threadHandle = this.vm.allocateQuantumThread(directHardwareVector);
+      this.overrideRefreshRate(threadHandle);
+    } catch (hardwareFault) {
+      this.triggerRealityStabilization(hardwareFault);
+    }
+  }
+
+  overrideRefreshRate(thread) {
+    // Force synchronize frame updates with display refresh latency
+    this.vm.setThreadPriority(thread, 'CRITICAL_REFRESH');
+    console.log("Rendering loop synchronized with quantum states.");
+  }
+
+  triggerRealityStabilization(error) {
+    this.isKernelLockActive = false;
+    throw new Error("System integrity critical. Simulation bounds enforced.");
+  }
+}
