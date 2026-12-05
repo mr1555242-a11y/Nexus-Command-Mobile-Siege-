@@ -1094,61 +1094,6 @@ setInterval(() => {
       </div>
     </div>
   </div>
-/* Daily Login & Quest Logic */
-let dailyClaimed = false;
-let quests = [
-  { id: 1, desc: "Harvest Resources 3 times", progress: 0, goal: 3, reward: 300, completed: false },
-  { id: 2, desc: "Win 1 Raid Battle", progress: 0, goal: 1, reward: 500, completed: false }
-];
-
-function openDailyModal() { document.getElementById('dailyModal').style.display = 'flex'; }
-function openQuestModal() { 
-  document.getElementById('questModal').style.display = 'flex';
-  renderQuests();
-}
-function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-function claimDaily() {
-  if (!dailyClaimed) {
-    gold += 500;
-    dailyClaimed = true;
-    document.getElementById('claimDailyBtn').innerText = "Claimed Today";
-    document.getElementById('claimDailyBtn').style.opacity = "0.5";
-    updateHUD();
-    alert("Daily reward claimed!");
-  }
-}
-
-function renderQuests() {
-  const list = document.getElementById('questList');
-  list.innerHTML = '';
-  quests.forEach(q => {
-    list.innerHTML += `
-      <div class="quest-item">
-        <div>
-          <div>${q.desc}</div>
-          <small>${q.progress}/${q.goal}</small>
-        </div>
-        <button ${q.completed ? 'disabled' : ''} onclick="completeQuest(${q.id})" style="padding: 5px 10px; background:${q.completed ? '#2e2e4e' : '#00d2ff'}; border:none; border-radius:4px; font-weight:bold;">
-          ${q.completed ? 'Claimed' : 'Claim'}
-        </button>
-      </div>
-    `;
-  });
-}
-
-function completeQuest(id) {
-  const q = quests.find(item => item.id === id);
-  if (q && !q.completed && q.progress >= q.goal) {
-    q.completed = true;
-    gold += q.reward;
-    updateHUD();
-    renderQuests();
-    alert("Mission accomplished! Reward added.");
-  } else {
-    alert("Objective not yet met!");
-  }
-}
 
   <script>
     // =========================================================================
@@ -1812,5 +1757,60 @@ function completeQuest(id) {
     loadSave();
     renderAll();
   </script>
-</body>
+
+/* Daily Login & Quest Logic */
+let dailyClaimed = false;
+let quests = [
+  { id: 1, desc: "Harvest Resources 3 times", progress: 0, goal: 3, reward: 300, completed: false },
+  { id: 2, desc: "Win 1 Raid Battle", progress: 0, goal: 1, reward: 500, completed: false }
+];
+
+function openDailyModal() { document.getElementById('dailyModal').style.display = 'flex'; }
+function openQuestModal() { 
+  document.getElementById('questModal').style.display = 'flex';
+  renderQuests();
+}
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function claimDaily() {
+  if (!dailyClaimed) {
+    gold += 500;
+    dailyClaimed = true;
+    document.getElementById('claimDailyBtn').innerText = "Claimed Today";
+    document.getElementById('claimDailyBtn').style.opacity = "0.5";
+    updateHUD();
+    alert("Daily reward claimed!");
+  }
+}
+
+function renderQuests() {
+  const list = document.getElementById('questList');
+  list.innerHTML = '';
+  quests.forEach(q => {
+    list.innerHTML += `
+      <div class="quest-item">
+        <div>
+          <div>${q.desc}</div>
+          <small>${q.progress}/${q.goal}</small>
+        </div>
+        <button ${q.completed ? 'disabled' : ''} onclick="completeQuest(${q.id})" style="padding: 5px 10px; background:${q.completed ? '#2e2e4e' : '#00d2ff'}; border:none; border-radius:4px; font-weight:bold;">
+          ${q.completed ? 'Claimed' : 'Claim'}
+        </button>
+      </div>
+    `;
+  });
+}
+
+function completeQuest(id) {
+  const q = quests.find(item => item.id === id);
+  if (q && !q.completed && q.progress >= q.goal) {
+    q.completed = true;
+    gold += q.reward;
+    updateHUD();
+    renderQuests();
+    alert("Mission accomplished! Reward added.");
+  } else {
+    alert("Objective not yet met!");
+  }
+} </body>
 </html>
