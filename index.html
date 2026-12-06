@@ -339,6 +339,31 @@
       color: #a5f3fc;
       margin-top: 8px;
     }
+ .floating-text {
+    position: absolute;
+    font-weight: bold;
+    font-size: 20px;
+    pointer-events: none;
+    animation: floatUp 1s ease-out forwards;
+    z-index: 9999;
+}
+
+.floating-text.damage { color: #ff4444; text-shadow: 1px 1px 2px #000; }
+.floating-text.gold { color: #ffd700; }
+
+@keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-50px) scale(0.8); }
+}
+/* Dynamic Themes */
+body.theme-calm {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+}
+
+body.theme-solar-flare {
+    background: linear-gradient(135deg, #870000, #190A05);
+    box-shadow: inset 0 0 100px rgba(255, 69, 0, 0.5);
+}
   </style>
 </head>
  <body> <!-- Resource & Status Header -->
@@ -580,7 +605,169 @@
   </div>
 
   <div class="toast" id="toast"></div>
-<script>
+// Off-line Progression & Welcome Back System
+const OfflineManager = {
+    lastSeenKey: 'nexus_last_save_time',
+    initialize() {
+        const lastTime = localStorage.getItem(this.lastSeenKey);
+        if (lastTime) {
+            const elapsedSeconds = Math.floor((Date.now() - parseInt(lastTime)) / 1000);
+            if (elapsedSeconds > 30) { // Only calculate if away more than 30s
+                this.calculateAndReward(elapsedSeconds);
+            }
+        }
+        this.startHeartbeat();
+    },
+    calculateAndReward(seconds) {
+        // Calculate earnings based on current passive DPS (Auto DPS)
+        const dps = Game.stats.autoDps || 100; 
+        const offlineMultiplier = 0.5; // Gain 50% efficiency while offline
+        const earnedGold = Math.floor(seconds * dps * offlineMultiplier);
+        
+        Game.gold += earnedGold;
+        this.showWelcomeModal(seconds, earnedGold);
+    },
+    showWelcomeModal(seconds, gold) {
+        const minutes = Math.floor(seconds / 60);
+        alert(`Welcome back Commander! While you were away for ${minutes} minutes, your drones generated ${gold} Gold.`);
+    },
+    startHeartbeat() {
+        setInterval(() => {
+            localStorage.setItem(this.lastSeenKey, Date.now().toString());
+        }, 10000); // Save timestamp every 10 seconds
+    }
+};
+
+// Initialize on startup
+window.addEventListener('DOMContentLoaded', () => {
+    OfflineManager.initialize();
+});
+// Multi-Layered Prestige & Ascension System
+const PrestigeSystem = {
+    prestigeCurrency: 'Quantum Shards',
+    ascensionCurrency: 'Astral Cores',
+    
+    // Tier 1 Reset
+    triggerPrestige() {
+        if (Game.gold < 100000) {
+            alert("Need at least 100,000 Gold to Prestige!");
+            return;
+        }
+        const gainedShards = Math.floor(Math.sqrt(Game.gold / 1000));
+        Game.stats.prestigeCurrency += gainedShards;
+        Game.stats.prestigeLevel++;
+        
+        this.resetGameCore();
+        alert(`Prestiged! Gained ${gainedShards} ${this.prestigeCurrency}.`);
+    },
+
+    // Tier 2 Reset
+    triggerAscension() {
+        if (Game.stats.prestigeLevel < 10) {
+            alert("Need at least Prestige Level 10 to Ascend!");
+            return;
+        }
+        Game.stats.ascensionCurrency += 1;
+        Game.stats.prestigeLevel = 0;
+        Game.stats.prestigeCurrency = 0;
+        
+        this.resetGameCore();
+        alert(`Ascended! Resetting to unlock Meta-Permanent Buffs.`);
+    },
+
+    resetGameCore() {
+        Game.gold = 500;
+        Game.stats.power = 100;
+        Game.stats.streak = 0;
+        UI.renderAll();
+    }
+};
+// Environment Controller
+const EnvController = {
+    setTheme(themeName) {
+        document.body.className = `theme-${themeName}`;
+    }
+};
+
+// উদাহরণ: ইভেন্ট শুরু হলে থিম পরিবর্তন
+// EnvController.setTheme('solar-flare');
+l <script> 
+// Multi-Layered Prestige & Ascension System
+const PrestigeSystem = {// গিল্ড সিস্টেম ও লাইভ বস ইভেন্ট আর্কিটেকচার
+class GuildSystem {
+    constructor() {
+        this.guilds = JSON.parse(localStorage.getItem('guilds')) || {};
+    }
+    createGuild(name, creator) {
+        if (this.guilds[name]) return "Guild exists";
+        this.guilds[name] = { members: [creator], level: 1, exp: 0 };
+        this.save();
+        return "Guild created";
+    }
+    save() {
+        localStorage.setItem('guilds', JSON.stringify(this.guilds));
+    }
+}
+
+class LiveBossEvent {
+    constructor() {
+        this.active = false;
+        this.hp = 1000000;
+    }
+    startEvent() {
+        this.active = true;
+        this.hp = 1000000;
+        console.log("Bossraid started!");
+    }
+    attackBoss(damage) {
+        if (!this.active) return;
+        this.hp -= damage;
+        if (this.hp <= 0) this.defeated();
+    }
+    defeated() {
+        this.active = false;
+        console.log("Boss defeated! Distributing rewards.");
+    }
+}
+
+    prestigeCurrency: 'Quantum Shards',
+    ascensionCurrency: 'Astral Cores',
+    
+    // Tier 1 Reset
+    triggerPrestige() {
+        if (Game.gold < 100000) {
+            alert("Need at least 100,000 Gold to Prestige!");
+            return;
+        }
+        const gainedShards = Math.floor(Math.sqrt(Game.gold / 1000));
+        Game.stats.prestigeCurrency += gainedShards;
+        Game.stats.prestigeLevel++;
+        
+        this.resetGameCore();
+        alert(`Prestiged! Gained ${gainedShards} ${this.prestigeCurrency}.`);
+    },
+
+    // Tier 2 Reset
+    triggerAscension() {
+        if (Game.stats.prestigeLevel < 10) {
+            alert("Need at least Prestige Level 10 to Ascend!");
+            return;
+        }
+        Game.stats.ascensionCurrency += 1;
+        Game.stats.prestigeLevel = 0;
+        Game.stats.prestigeCurrency = 0;
+        
+        this.resetGameCore();
+        alert(`Ascended! Resetting to unlock Meta-Permanent Buffs.`);
+    },
+
+    resetGameCore() {
+        Game.gold = 500;
+        Game.stats.power = 100;
+        Game.stats.streak = 0;
+        UI.renderAll();
+    }
+};
   /**
    * Core Game State
    */
@@ -902,7 +1089,84 @@
   // Boot
   UI.renderAll();
   setInterval(gameTick, 1000);
-</script>
+// Core Idle Mechanics: Offline Progress & Automation
+
+const IdleMech = {
+    // ১. অফলাইন প্রগ্রেস হিসাব নিকাশ
+    lastSaveTimeKey: 'nexus_last_save_timestamp',
+    
+    saveTimestamp() {
+        localStorage.setItem(this.lastSaveTimeKey, Date.now().toString());
+    },
+
+    calculateOfflineEarnings() {
+        const lastTime = localStorage.getItem(this.lastSaveTimeKey);
+        if (!lastTime) return;
+
+        const elapsedSeconds = Math.floor((Date.now() - parseInt(lastTime)) / 1000);
+        const offlineDurationCap = 86400; // সর্বোচ্চ ২৪ ঘণ্টা
+        const effectiveTime = Math.min(elapsedSeconds, offlineDurationCap);
+
+        if (effectiveTime > 60) { // অন্তত ৬০ সেকেন্ড হলে কার্যকর
+            // প্রতি সেকেন্ডে আয় = Auto DPS * ৫০% এফিসিয়েন্সি
+            const earnings = Math.floor(effectiveTime * (Game.stats.autoDps * 0.5));
+            Game.gold += earnings;
+            alert(`কমান্ডার, আপনার অনুপস্থিতিতে ড্রোনগুলো ${earnings.toLocaleString()} গোল্ড সংগ্রহ করেছে।`);
+        }
+    },
+
+    // ২. অটোমেশন সিস্টেম (স্বয়ংক্রিয় ক্রয় ও ম্যানেজার)
+    automationState: {
+        autoBuyersEnabled: true,
+        managerTiers: { tier1: false, tier2: false }
+    },
+
+    runAutomation() {
+        if (!this.automationState.autoBuyersEnabled) return;
+
+        // উদাহরণ: সর্বনিম্ন দামের আপগ্রেড স্বয়ংক্রিয়ভাবে কেনা
+        const affordableUpgrade = Game.upgrades.find(u => !u.purchased && u.cost <= Game.gold);
+        if (affordableUpgrade) {
+            Game.buyUpgrade(affordableUpgrade.id);
+        }
+
+        // ম্যানেজার সক্রিয় থাকলে নির্দিষ্ট ব্যবধানে বোনাস জেনারেট করা
+        if (this.automationState.managerTiers.tier1) {
+            Game.gold += Math.floor(Game.stats.autoDps * 0.1); // অতিরিক্ত ১০% ডিপিএস আয়
+        }
+    }
+};
+
+// গেম স্টার্টিংয়ে ইনিশিয়ালাইজেশন
+window.addEventListener('load', () => {
+    IdleMech.calculateOfflineEarnings();
+});
+
+// মেইন গেম লুপে যুক্ত করার নিয়ম (প্রতি সেকেন্ডে কল হবে)
+setInterval(() => {
+    IdleMech.runAutomation();
+    IdleMech.saveTimestamp();
+}, 1000);
+// Floating Text Manager
+const FloatingTextManager = {
+    create(x, y, text, type = 'damage') {
+        const span = document.createElement('span');
+        span.textContent = text;
+        span.className = `floating-text ${type}`;
+        
+        // পজিশন নির্ধারণ
+        span.style.left = `${x}px`;
+        span.style.top = `${y}px`;
+        
+        document.body.appendChild(span);
+        
+        // অ্যানিমেশন শেষে রিমুভ করা
+        span.addEventListener('animationend', () => {
+            span.remove();
+        });
+    }
+};
+ </script>
 
   <script>
     const STORAGE_KEY = 'nexus_command_mobile_siege_v2';
