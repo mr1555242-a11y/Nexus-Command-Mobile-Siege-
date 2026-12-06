@@ -1,6 +1,126 @@
 <!DOCTYPE html>
 <html lang="bn">
-<head>
+<head> <style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #3b82f6;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+    max-width: 720px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--accent);
+  }
+  .badge.active-event {
+    background: rgba(245, 158, 11, 0.2);
+    color: var(--warning);
+  }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .stat-box {
+    background: #0d1117;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .talent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .branch {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    background: #0d1117;
+  }
+  .branch h4 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .node {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .node.locked {
+    opacity: 0.5;
+  }
+  .node-info {
+    font-size: 13px;
+  }
+  .node-title {
+    font-weight: 600;
+    display: block;
+  }
+  .node-desc {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled {
+    background: #21262d;
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  button.secondary {
+    background: #21262d;
+    border: 1px solid var(--border);
+  }
+</style>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexus Command: Mobile Siege</title>
@@ -221,7 +341,43 @@
     }
   </style>
 </head>
-<body>
+ <body> <!-- Resource & Status Header -->
+<div class="panel">
+  <div class="header-row">
+    <strong>Nexus Command: Mobile Siege</strong>
+    <span class="badge">SP: <span id="sp-display">0</span></span>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-box">Gold: <strong id="gold-display">0</strong></div>
+    <div class="stat-box">Auto DPS: <strong id="dps-display">0</strong></div>
+    <div class="stat-box">Crit Mult: <strong id="crit-display">1.0x</strong></div>
+    <div class="stat-box">Boss HP: <strong id="boss-hp-display">0</strong></div>
+  </div>
+</div>
+
+<!-- Dynamic World Events Panel -->
+<div class="panel">
+  <div class="header-row">
+    <strong>Dynamic World Event</strong>
+    <span id="event-status" class="badge">Calm Sector</span>
+  </div>
+  <p id="event-desc" style="font-size: 13px; color: var(--muted); margin: 0 0 12px 0;">
+    Standard combat parameters. Next anomaly scan in <span id="event-timer">--</span>s.
+  </p>
+  <div style="display: flex; gap: 8px;">
+    <button id="force-event-btn" class="secondary">Trigger Anomaly Scan</button>
+  </div>
+</div>
+
+<!-- Deep Talent Tree Panel -->
+<div class="panel">
+  <div class="header-row">
+    <strong>Command Talent Tree</strong>
+    <button id="respec-btn" class="secondary">Reset Talents</button>
+  </div>
+  <div id="talent-tree-container" class="talent-grid"></div>
+</div>
+
   <div class="app">
     <div class="card">
       <div class="top-bar">
@@ -424,6 +580,329 @@
   </div>
 
   <div class="toast" id="toast"></div>
+<script>
+  /**
+   * Core Game State
+   */
+  const GameState = {
+    gold: 18368,
+    skillPoints: 26,
+    baseDps: 100,
+    baseGoldRate: 10,
+    baseCritMult: 1.5,
+    bossMaxHp: 25000,
+    bossHp: 25000,
+    talents: {}, // { [nodeId]: currentRank }
+    activeEvent: null,
+    eventRemainingSec: 0,
+    nextEventCooldownSec: 30
+  };
+
+  /**
+   * Dynamic World Events Registry
+   */
+  const WORLD_EVENTS = [
+    {
+      id: "solar_flare",
+      name: "Solar Flare Surge",
+      duration: 20,
+      description: "Auto DPS +100% | Gold generation -25%",
+      modifiers: { dpsMult: 2.0, goldMult: 0.75, critBonus: 0 }
+    },
+    {
+      id: "quantum_rift",
+      name: "Quantum Rift Instability",
+      duration: 25,
+      description: "Crit Multiplier +1.5x | Auto DPS +25%",
+      modifiers: { dpsMult: 1.25, goldMult: 1.0, critBonus: 1.5 }
+    },
+    {
+      id: "supply_convoy",
+      name: "Orbital Supply Convoy",
+      duration: 15,
+      description: "Gold yield +150% | Standard DPS",
+      modifiers: { dpsMult: 1.0, goldMult: 2.5, critBonus: 0 }
+    }
+  ];
+
+  /**
+   * Deep Talent Tree Schema (Multi-branch with prerequisites)
+   */
+  const TALENT_TREE = [
+    {
+      branch: "Offense",
+      nodes: [
+        {
+          id: "plasma_core",
+          name: "Plasma Overdrive",
+          maxRank: 5,
+          costPerRank: 1,
+          req: null,
+          effectDesc: "+25 Auto DPS / rank",
+          apply: (rank, stats) => { stats.dps += rank * 25; }
+        },
+        {
+          id: "quantum_crit",
+          name: "Quantum Precision",
+          maxRank: 3,
+          costPerRank: 2,
+          req: { id: "plasma_core", rank: 2 },
+          effectDesc: "+0.5x Crit Mult / rank",
+          apply: (rank, stats) => { stats.critMult += rank * 0.5; }
+        },
+        {
+          id: "brahmastra_amp",
+          name: "Brahmastra Resonance",
+          maxRank: 3,
+          costPerRank: 3,
+          req: { id: "quantum_crit", rank: 2 },
+          effectDesc: "+15% Total DPS / rank",
+          apply: (rank, stats) => { stats.dpsMult += rank * 0.15; }
+        }
+      ]
+    },
+    {
+      branch: "Logistics",
+      nodes: [
+        {
+          id: "salvage_drones",
+          name: "Salvage Drones",
+          maxRank: 5,
+          costPerRank: 1,
+          req: null,
+          effectDesc: "+5 Gold/sec / rank",
+          apply: (rank, stats) => { stats.goldRate += rank * 5; }
+        },
+        {
+          id: "nexus_efficiency",
+          name: "Nexus Protocol",
+          maxRank: 3,
+          costPerRank: 2,
+          req: { id: "salvage_drones", rank: 3 },
+          effectDesc: "+20% All Gold / rank",
+          apply: (rank, stats) => { stats.goldMult += rank * 0.20; }
+        }
+      ]
+    }
+  ];
+
+  /**
+   * Talent System Controller
+   */
+  const TalentSystem = {
+    getRank(nodeId) {
+      return GameState.talents[nodeId] || 0;
+    },
+
+    isUnlocked(node) {
+      if (!node.req) return true;
+      return this.getRank(node.req.id) >= node.req.rank;
+    },
+
+    canAllocate(node) {
+      const current = this.getRank(node.id);
+      return (
+        this.isUnlocked(node) &&
+        current < node.maxRank &&
+        GameState.skillPoints >= node.costPerRank
+      );
+    },
+
+    allocate(nodeId) {
+      const node = this.findNode(nodeId);
+      if (!node || !this.canAllocate(node)) return false;
+
+      GameState.skillPoints -= node.costPerRank;
+      GameState.talents[nodeId] = this.getRank(nodeId) + 1;
+      UI.renderAll();
+      return true;
+    },
+
+    respec() {
+      let refunded = 0;
+      for (const branch of TALENT_TREE) {
+        for (const node of branch.nodes) {
+          const rank = this.getRank(node.id);
+          refunded += rank * node.costPerRank;
+        }
+      }
+      GameState.skillPoints += refunded;
+      GameState.talents = {};
+      UI.renderAll();
+    },
+
+    findNode(nodeId) {
+      for (const branch of TALENT_TREE) {
+        const found = branch.nodes.find(n => n.id === nodeId);
+        if (found) return found;
+      }
+      return null;
+    },
+
+    computeDerivedStats() {
+      const stats = {
+        dps: GameState.baseDps,
+        dpsMult: 1.0,
+        goldRate: GameState.baseGoldRate,
+        goldMult: 1.0,
+        critMult: GameState.baseCritMult
+      };
+
+      // 1. Apply Talent Tree bonuses
+      for (const branch of TALENT_TREE) {
+        for (const node of branch.nodes) {
+          const rank = this.getRank(node.id);
+          if (rank > 0) node.apply(rank, stats);
+        }
+      }
+
+      // 2. Apply Active World Event modifiers
+      if (GameState.activeEvent) {
+        const mod = GameState.activeEvent.modifiers;
+        stats.dpsMult *= mod.dpsMult;
+        stats.goldMult *= mod.goldMult;
+        stats.critMult += mod.critBonus;
+      }
+
+      return {
+        totalDps: Math.round(stats.dps * stats.dpsMult),
+        totalGoldPerSec: Math.round(stats.goldRate * stats.goldMult),
+        critMult: stats.critMult.toFixed(1)
+      };
+    }
+  };
+
+  /**
+   * Real-Time World Event Scheduler
+   */
+  const EventEngine = {
+    triggerRandomEvent() {
+      const pool = WORLD_EVENTS;
+      const selected = pool[Math.floor(Math.random() * pool.length)];
+      GameState.activeEvent = selected;
+      GameState.eventRemainingSec = selected.duration;
+      UI.renderEventBanner();
+    },
+
+    tick(deltaSec) {
+      if (GameState.activeEvent) {
+        GameState.eventRemainingSec -= deltaSec;
+        if (GameState.eventRemainingSec <= 0) {
+          GameState.activeEvent = null;
+          GameState.nextEventCooldownSec = 25;
+        }
+      } else {
+        GameState.nextEventCooldownSec -= deltaSec;
+        if (GameState.nextEventCooldownSec <= 0) {
+          this.triggerRandomEvent();
+        }
+      }
+    }
+  };
+
+  /**
+   * Main Idle Loop (1000ms tick)
+   */
+  function gameTick() {
+    EventEngine.tick(1);
+    const stats = TalentSystem.computeDerivedStats();
+
+    // Passive Gold & Auto-DPS combat
+    GameState.gold += stats.totalGoldPerSec;
+    GameState.bossHp -= stats.totalDps;
+
+    if (GameState.bossHp <= 0) {
+      GameState.bossMaxHp = Math.round(GameState.bossMaxHp * 1.15);
+      GameState.bossHp = GameState.bossMaxHp;
+      GameState.skillPoints += 1; // Reward SP on boss defeat
+    }
+
+    UI.renderStats(stats);
+    UI.renderEventBanner();
+  }
+
+  /**
+   * UI Rendering Layer
+   */
+  const UI = {
+    renderStats(stats = TalentSystem.computeDerivedStats()) {
+      document.getElementById("sp-display").textContent = GameState.skillPoints;
+      document.getElementById("gold-display").textContent = GameState.gold.toLocaleString();
+      document.getElementById("dps-display").textContent = stats.totalDps.toLocaleString();
+      document.getElementById("crit-display").textContent = `${stats.critMult}x`;
+      document.getElementById("boss-hp-display").textContent =
+        `${Math.max(0, GameState.bossHp).toLocaleString()} / ${GameState.bossMaxHp.toLocaleString()}`;
+    },
+
+    renderEventBanner() {
+      const statusEl = document.getElementById("event-status");
+      const descEl = document.getElementById("event-desc");
+
+      if (GameState.activeEvent) {
+        statusEl.textContent = `${GameState.activeEvent.name} (${GameState.eventRemainingSec}s)`;
+        statusEl.classList.add("active-event");
+        descEl.textContent = GameState.activeEvent.description;
+      } else {
+        statusEl.textContent = "Calm Sector";
+        statusEl.classList.remove("active-event");
+        descEl.innerHTML = `Standard combat parameters. Next anomaly scan in <span id="event-timer">${GameState.nextEventCooldownSec}</span>s.`;
+      }
+    },
+
+    renderTalentTree() {
+      const container = document.getElementById("talent-tree-container");
+      container.innerHTML = "";
+
+      for (const branch of TALENT_TREE) {
+        const branchEl = document.createElement("div");
+        branchEl.className = "branch";
+        branchEl.innerHTML = `<h4>${branch.branch}</h4>`;
+
+        for (const node of branch.nodes) {
+          const rank = TalentSystem.getRank(node.id);
+          const unlocked = TalentSystem.isUnlocked(node);
+          const canBuy = TalentSystem.canAllocate(node);
+
+          const nodeEl = document.createElement("div");
+          nodeEl.className = `node ${unlocked ? "" : "locked"}`;
+          nodeEl.innerHTML = `
+            <div class="node-info">
+              <span class="node-title">${node.name} (${rank}/${node.maxRank})</span>
+              <span class="node-desc">${node.effectDesc}</span>
+            </div>
+            <button ${canBuy ? "" : "disabled"} data-node="${node.id}">
+              ${rank >= node.maxRank ? "MAX" : `+1 (${node.costPerRank} SP)`}
+            </button>
+          `;
+          branchEl.appendChild(nodeEl);
+        }
+        container.appendChild(branchEl);
+      }
+    },
+
+    renderAll() {
+      this.renderStats();
+      this.renderEventBanner();
+      this.renderTalentTree();
+    }
+  };
+
+  // Event Listeners
+  document.getElementById("talent-tree-container").addEventListener("click", (e) => {
+    const nodeId = e.target.getAttribute("data-node");
+    if (nodeId) TalentSystem.allocate(nodeId);
+  });
+
+  document.getElementById("respec-btn").addEventListener("click", () => TalentSystem.respec());
+  document.getElementById("force-event-btn").addEventListener("click", () => {
+    EventEngine.triggerRandomEvent();
+    UI.renderStats();
+  });
+
+  // Boot
+  UI.renderAll();
+  setInterval(gameTick, 1000);
+</script>
 
   <script>
     const STORAGE_KEY = 'nexus_command_mobile_siege_v2';
