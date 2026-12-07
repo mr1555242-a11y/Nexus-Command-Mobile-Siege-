@@ -570,51 +570,41 @@
     }
   </style>
 </head>
-<script>
+<<script>
 (function () {
-  // প্লেয়ার সরাসরি বাটনে ক্লিক না করলে স্কিল যেন নিজে থেকে না চলে, তার জন্য হালকা গার্ড
-  let allowManualSkillUse = false;
+  // স্কিল আনলক করার জন্য প্রয়োজনীয় গোল্ডের পরিমাণ
+  const REQUIRED_GOLD = 10000; 
 
-  document.addEventListener('pointerdown', (e) => {
-    const btn = e.target.closest('.skill-btn');
-    if (btn && e.isTrusted) {
-      allowManualSkillUse = true;
-      setTimeout(() => {
-        allowManualSkillUse = false;
-      }, 250);
-    }
-  }, true);
+  function enforceSkillUnlockRequirement() {
+    // গেমের স্টেট থেকে অথবা UI থেকে গোল্ডের পরিমাণ সংগ্রহ
+    const currentGold = window.state ? window.state.gold : parseInt(document.querySelectorAll('.res-pill')[0]?.innerText.replace(/,/g, '') || 0);
 
-  if (typeof window.useHeroSkill === 'function') {
-    const originalUseHeroSkill = window.useHeroSkill;
-    window.useHeroSkill = function (...args) {
-      if (!allowManualSkillUse) {
-        console.warn('Blocked automatic/untrusted useHeroSkill call:', args);
-        return;
-      }
-      allowManualSkillUse = false;
-      return originalUseHeroSkill.apply(this, args);
-    };
-  }
-
-  // স্কিল বাটনগুলো যেন শুধু প্রয়োজনমতো ও কুলডাউন শেষ হলেই ক্লিকযোগ্য দেখায়
-  function syncSkillButtonsSafely() {
     const buttons = document.querySelectorAll('#skillsGrid .skill-btn');
     buttons.forEach((btn) => {
-      const subText = btn.querySelector('.skill-sub')?.textContent || '';
-      const cdMatch = subText.match(/([\d.]+)\s*s\s*CD/i);
-      const remainingCd = cdMatch ? parseFloat(cdMatch[1]) : 0;
-
-      if (remainingCd > 0) {
+      // যদি গোল্ডের পরিমাণ প্রয়োজনের চেয়ে কম হয়, তবে বাটন বন্ধ থাকবে
+      if (currentGold < REQUIRED_GOLD) {
         btn.disabled = true;
-        btn.classList.remove('ready');
+        btn.style.opacity = '0.4';
+        btn.style.filter = 'grayscale(1)';
+      } else {
+        // গোল্ড পর্যাপ্ত হলে কুলডাউন অনুযায়ী বাটন সচল হবে
+        const subText = btn.querySelector('.skill-sub')?.textContent || '';
+        const cdMatch = subText.match(/([\d.]+)\s*s\s*CD/i);
+        const remainingCd = cdMatch ? parseFloat(cdMatch[1]) : 0;
+        
+        if (remainingCd === 0) {
+           btn.disabled = false;
+           btn.style.opacity = '1';
+           btn.style.filter = 'none';
+        }
       }
     });
   }
 
-  setInterval(syncSkillButtonsSafely, 200);
+  setInterval(enforceSkillUnlockRequirement, 500);
 })();
 </script>
+
  <body>
 <div id="app">
   <!-- Top HUD -->
