@@ -570,7 +570,52 @@
     }
   </style>
 </head>
-<body>
+<script>
+(function () {
+  // প্লেয়ার সরাসরি বাটনে ক্লিক না করলে স্কিল যেন নিজে থেকে না চলে, তার জন্য হালকা গার্ড
+  let allowManualSkillUse = false;
+
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.skill-btn');
+    if (btn && e.isTrusted) {
+      allowManualSkillUse = true;
+      setTimeout(() => {
+        allowManualSkillUse = false;
+      }, 250);
+    }
+  }, true);
+
+  if (typeof window.useHeroSkill === 'function') {
+    const originalUseHeroSkill = window.useHeroSkill;
+    window.useHeroSkill = function (...args) {
+      if (!allowManualSkillUse) {
+        console.warn('Blocked automatic/untrusted useHeroSkill call:', args);
+        return;
+      }
+      allowManualSkillUse = false;
+      return originalUseHeroSkill.apply(this, args);
+    };
+  }
+
+  // স্কিল বাটনগুলো যেন শুধু প্রয়োজনমতো ও কুলডাউন শেষ হলেই ক্লিকযোগ্য দেখায়
+  function syncSkillButtonsSafely() {
+    const buttons = document.querySelectorAll('#skillsGrid .skill-btn');
+    buttons.forEach((btn) => {
+      const subText = btn.querySelector('.skill-sub')?.textContent || '';
+      const cdMatch = subText.match(/([\d.]+)\s*s\s*CD/i);
+      const remainingCd = cdMatch ? parseFloat(cdMatch[1]) : 0;
+
+      if (remainingCd > 0) {
+        btn.disabled = true;
+        btn.classList.remove('ready');
+      }
+    });
+  }
+
+  setInterval(syncSkillButtonsSafely, 200);
+})();
+</script>
+ <body>
 <div id="app">
   <!-- Top HUD -->
   <header class="top-hud">
