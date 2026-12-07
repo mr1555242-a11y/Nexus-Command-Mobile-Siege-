@@ -570,40 +570,62 @@
     }
   </style>
 </head>
-<<script>
+<script>
 (function () {
-  // স্কিল আনলক করার জন্য প্রয়োজনীয় গোল্ডের পরিমাণ
-  const REQUIRED_GOLD = 30000
+  const REQUIRED_GOLD = 30000;
+
+  function getCurrentGold() {
+    const pill = document.querySelectorAll('.res-pill')[0];
+    if (pill) {
+      const parsed = parseInt((pill.innerText || pill.textContent || '').replace(/[^\d]/g, ''), 10);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    if (window.state && typeof window.state.gold === 'number') {
+      return window.state.gold;
+    }
+    return 0;
+  }
 
   function enforceSkillUnlockRequirement() {
-    // গেমের স্টেট থেকে অথবা UI থেকে গোল্ডের পরিমাণ সংগ্রহ
-    const currentGold = window.state ? window.state.gold : parseInt(document.querySelectorAll('.res-pill')[0]?.innerText.replace(/,/g, '') || 0);
+    const currentGold = getCurrentGold();
+    let buttons = document.querySelectorAll('#skillsGrid .skill-btn');
+    if (!buttons.length) {
+      buttons = document.querySelectorAll('.skill-btn');
+    }
 
-    const buttons = document.querySelectorAll('#skillsGrid .skill-btn');
     buttons.forEach((btn) => {
-      // যদি গোল্ডের পরিমাণ প্রয়োজনের চেয়ে কম হয়, তবে বাটন বন্ধ থাকবে
       if (currentGold < REQUIRED_GOLD) {
         btn.disabled = true;
         btn.style.opacity = '0.4';
         btn.style.filter = 'grayscale(1)';
+        btn.style.pointerEvents = 'none';
       } else {
-        // গোল্ড পর্যাপ্ত হলে কুলডাউন অনুযায়ী বাটন সচল হবে
+        btn.style.pointerEvents = 'auto';
         const subText = btn.querySelector('.skill-sub')?.textContent || '';
         const cdMatch = subText.match(/([\d.]+)\s*s\s*CD/i);
         const remainingCd = cdMatch ? parseFloat(cdMatch[1]) : 0;
-        
+
         if (remainingCd === 0) {
-           btn.disabled = false;
-           btn.style.opacity = '1';
-           btn.style.filter = 'none';
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          btn.style.filter = 'none';
         }
       }
     });
   }
 
-  setInterval(enforceSkillUnlockRequirement, 500);
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#skillsGrid .skill-btn, .skill-btn');
+    if (btn && getCurrentGold() < REQUIRED_GOLD) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  setInterval(enforceSkillUnlockRequirement, 300);
 })();
 </script>
+
 
  <body>
 <div id="app">
