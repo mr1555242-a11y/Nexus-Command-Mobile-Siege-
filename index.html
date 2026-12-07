@@ -903,8 +903,8 @@
       if (!raw) return JSON.parse(JSON.stringify(defaultState));
 
       const parsed = JSON.parse(raw);
-      const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
-
+      const merged = parsed;
+      merged.buildings = parsed.buildings || defaultState.buildings;
       if (!Array.isArray(merged.activeSquadIds) || merged.activeSquadIds.length === 0) {
         merged.activeSquadIds = ['kael', 'lyra', 'orin'];
       }
