@@ -895,16 +895,28 @@
     ]
   };
 
-  let state = loadState();
+    let state = loadState();
 
   function loadState() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return JSON.parse(JSON.stringify(defaultState));
-      const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+
       if (!Array.isArray(merged.activeSquadIds) || merged.activeSquadIds.length === 0) {
         merged.activeSquadIds = ['kael', 'lyra', 'orin'];
       }
+
+      // প্রতিটি হিরো যেন ডিফল্ট ডেটার সাথে ঠিকভাবে ম্যাচ করে এবং undefined না আসে
+      merged.heroes = defaultState.heroes.map(defHero => {
+        const savedHero = Array.isArray(parsed.heroes)
+          ? parsed.heroes.find(h => h && h.id === defHero.id)
+          : null;
+        return Object.assign({}, defHero, savedHero || {});
+      });
+
       return merged;
     } catch (e) {
       return JSON.parse(JSON.stringify(defaultState));
@@ -912,8 +924,13 @@
   }
 
   function saveState() {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // স্টোরেজ ফুল বা ব্লক থাকলে ক্র্যাশ করবে না
+    }
   }
+
 
   // Web Audio Sound Engine
   let audioCtx = null;
