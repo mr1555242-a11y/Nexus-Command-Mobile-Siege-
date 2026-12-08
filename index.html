@@ -2239,5 +2239,111 @@
   setInterval(applyLockLogic, 500);
 })();
 </script>
-</body>
+ /body>
 </html>
+<div id=" daily-reward-notification" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#1e293b; color:#f59e0b; padding:15px; border-radius:8px; border:2px solid #f59e0b; z-index:999999; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5);"></div>
+
+<script>
+(function() {
+    const today = new Date().toDateString();
+    const lastLogin = localStorage.getItem('nexus_last_login');
+    
+    if (lastLogin !== today) {
+        localStorage.setItem('nexus_last_login', today);
+        
+        let currentGold = window.gold || 0;
+        const reward = 500;
+        
+        if (typeof window.gold === 'number') {
+            window.gold += reward;
+        } else if (window.gameState) {
+            window.gameState.gold = (window.gameState.gold || 0) + reward;
+        } else {
+            const goldEl = document.evaluate("//text()[contains(.,'GOLD')]/following-sibling::text()", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+            if (goldEl) {
+                const currentVal = parseInt(goldEl.nodeValue.replace(/\D/g, '')) || 0;
+                goldEl.nodeValue = " " + (currentVal + reward);
+            }
+        }
+
+        const notifyBox = document.getElementById('daily-reward-notification');
+        if (notifyBox) {
+            notifyBox.textContent = "🎉 ডেইলি লগইন বোনাস! আপনার অ্যাকাউন্টে " + reward + " গোল্ড যোগ করা হয়েছে।";
+            notifyBox.style.display = 'block';
+            setTimeout(() => { notifyBox.style.display = 'none'; }, 5000);
+        }
+    }
+})();
+</script>
+<div id="streak-notification" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#38bdf8; padding:15px; border-radius:8px; border:2px solid #38bdf8; z-index:999999; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5);"></div>
+
+<script>
+(function() {
+    const today = new Date().setHours(0,0,0,0);
+    const lastLogin = parseInt(localStorage.getItem('nexus_last_login_timestamp')) || 0;
+    let streak = parseInt(localStorage.getItem('nexus_login_streak')) || 0;
+    
+    const dayInMs = 24 * 60 * 60 * 1000;
+    
+    if (lastLogin === 0 || today > lastLogin + dayInMs) {
+        if (today === lastLogin + dayInMs) {
+            streak += 1;
+        } else {
+            streak = 1;
+        }
+        localStorage.setItem('nexus_last_login_timestamp', today);
+        localStorage.setItem('nexus_login_streak', streak);
+
+        const reward = 200 * streak;
+        let currentGold = window.gold || 0;
+        if (typeof window.gold === 'number') {
+            window.gold += reward;
+        } else if (window.gameState) {
+            window.gameState.gold = (window.gameState.gold || 0) + reward;
+        }
+
+        const notifyBox = document.getElementById('streak-notification');
+        if (notifyBox) {
+            notifyBox.innerHTML = "🔥 লগইন স্ট্রীক: " + streak + " দিন!<br>বোনাস হিসেবে " + reward + " গোল্ড দেওয়া হলো!";
+            notifyBox.style.display = 'block';
+            setTimeout(() => { notifyBox.style.display = 'none'; }, 6000);
+        }
+    }
+})();
+</script>
+<div id="streak-notification" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#38bdf8; padding:15px; border-radius:8px; border:2px solid #38bdf8; z-index:999999; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5);"></div>
+
+<script>
+(function() {
+    const today = new Date().setHours(0,0,0,0);
+    const lastLogin = parseInt(localStorage.getItem('nexus_last_login_timestamp')) || 0;
+    let streak = parseInt(localStorage.getItem('nexus_login_streak')) || 0;
+    
+    const dayInMs = 24 * 60 * 60 * 1000;
+    
+    if (lastLogin === 0 || today > lastLogin + dayInMs) {
+        if (today === lastLogin + dayInMs) {
+            streak += 1;
+        } else {
+            streak = 1;
+        }
+        localStorage.setItem('nexus_last_login_timestamp', today);
+        localStorage.setItem('nexus_login_streak', streak);
+
+        const reward = 200 * streak;
+        let currentGold = window.gold || 0;
+        if (typeof window.gold === 'number') {
+            window.gold += reward;
+        } else if (window.gameState) {
+            window.gameState.gold = (window.gameState.gold || 0) + reward;
+        }
+
+        const notifyBox = document.getElementById('streak-notification');
+        if (notifyBox) {
+            notifyBox.innerHTML = "🔥 লগইন স্ট্রীক: " + streak + " দিন!<br>বোনাস হিসেবে " + reward + " গোল্ড দেওয়া হলো!";
+            notifyBox.style.display = 'block';
+            setTimeout(() => { notifyBox.style.display = 'none'; }, 6000);
+        }
+    }
+})();
+</script>
