@@ -574,131 +574,6 @@
 
 <!DOCTYPE html>
 <html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Upgrade Lock Example - 25,000 Gold</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #0b1220;
-      color: #f8fafc;
-    }
-
-    /* ওপরের নোটিফিকেশন ব্যানার */
-    #top-notice {
-      position: fixed;
-      top: -80px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #fde047;
-      border: 1px solid #f59e0b;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transition: top 0.3s ease, opacity 0.3s ease;
-      opacity: 0;
-      z-index: 1000;
-      max-width: 90%;
-      text-align: center;
-    }
-
-    #top-notice.show {
-      top: 16px;
-      opacity: 1;
-    }
-
-    .hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #131c31;
-      padding: 12px 16px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      border: 1px solid #24324d;
-    }
-
-    .upgrade-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #131c31;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid #24324d;
-      margin-bottom: 12px;
-    }
-
-    .upgrade-btn {
-      background: #f59e0b;
-      color: #0f172a;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .upgrade-btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .upgrade-btn:active {
-      transform: scale(0.97);
-    }
-
-    /* লক বা অপ্রতুল গোল্ডের জন্য হালকা ম্লান লুক (কিন্তু ক্লিকযোগ্য) */
-    .upgrade-btn.locked-gold {
-      opacity: 0.62;
-      background: #b45309;
-      color: #fef3c7;
-      border: 1px dashed #fbbf24;
-    }
-
-    .upgrade-btn.locked-gold:hover {
-      opacity: 0.78;
-    }
-
-    .controls {
-      margin-top: 18px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .test-btn {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-  </style>
-</head>
-<!-- === 25,000 Gold Unlock & Top Notice System === -->
-<style>
-  #game-top-notice {
-    position: fixed;
-    top: -90px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.96);
-    color: #fde047;
-    border: 1.5px solid #f59e0b;
-    padding: 12px 18px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    font-weight: 600;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
     transition: top 0.3s ease, opacity 0.3s ease;
     opacity: 0;
     z-index: 99999;
@@ -2150,3 +2025,219 @@
 </script>
 </body>
 </html>
+<!-- === Auto-Scan 25,000 Gold Lock & Top Notice === -->
+<style id="auto-gold-lock-style">
+  #auto-gold-top-notice {
+    position: fixed;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fde047;
+    border: 1.5px solid #f59e0b;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    transition: top 0.28s ease, opacity 0.28s ease;
+    opacity: 0;
+    z-index: 2147483647;
+    max-width: 92vw;
+    width: max-content;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  #auto-gold-top-notice.visible {
+    top: 16px;
+    opacity: 1;
+  }
+
+  .auto-gold-dimmed {
+    opacity: 0.58 !important;
+    filter: grayscale(22%) !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+  }
+
+  .auto-gold-dimmed:active {
+    transform: scale(0.97) !important;
+  }
+</style>
+
+<script id="auto-gold-lock-script">
+(function () {
+  const REQUIRED_GOLD = 25000;
+  let hideTimer = null;
+
+  function ensureNoticeBox() {
+    let box = document.getElementById("auto-gold-top-notice");
+    if (!box && document.body) {
+      box = document.createElement("div");
+      box.id = "auto-gold-top-notice";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      document.body.appendChild(box);
+    }
+    return box;
+  }
+
+  function showNotice(text) {
+    const box = ensureNoticeBox();
+    if (!box) return;
+    box.textContent = text;
+    box.classList.add("visible");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      box.classList.remove("visible");
+    }, 3000);
+  }
+
+  function parseNumber(val) {
+    if (typeof val === "number" && Number.isFinite(val)) return val;
+    if (typeof val === "string") {
+      const cleaned = val.replace(/,/g, "").trim();
+      const num = Number(cleaned);
+      if (Number.isFinite(num)) return num;
+    }
+    return null;
+  }
+
+  // সম্ভাব্য ভেরিয়েবল ও স্ক্রিন থেকে বর্তমান গোল্ড খুঁজে বের করা
+  function findCurrentGold() {
+    const directCandidates = [
+      window.gold,
+      window.currentGold,
+      window.playerGold,
+      window.gameGold,
+      window.state && window.state.gold,
+      window.gameState && window.gameState.gold,
+      window.game && window.game.gold
+    ];
+
+    for (const c of directCandidates) {
+      const n = parseNumber(c);
+      if (n !== null) return n;
+    }
+
+    // স্ক্রিনে "GOLD" লেবেলের কাছাকাছি থাকা সংখ্যা খোঁজা
+    const nodes = document.querySelectorAll("div, span, p, strong, b, h1, h2, h3, h4, td, th");
+    for (const el of nodes) {
+      if (el.children.length > 0) continue;
+      const raw = (el.textContent || "").trim();
+      if (/^gold$/i.test(raw)) {
+        const container = el.parentElement;
+        if (container) {
+          const textWithoutGold = container.textContent.replace(/gold/gi, " ");
+          const match = textWithoutGold.replace(/,/g, "").match(/\b\d+\b/);
+          if (match) return parseInt(match[0], 10);
+        }
+      }
+    }
+
+    return 0;
+  }
+
+  // বাটন বা ক্লিকযোগ্য অপশন কি গোল্ড/আপগ্রেড/লক সম্পর্কিত তা যাচাই করা
+  function isUpgradeOrGoldOption(el) {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toUpperCase();
+    if (["SCRIPT", "STYLE", "HTML", "BODY", "HEAD"].includes(tag)) return false;
+    if (el.id === "auto-gold-top-notice") return false;
+
+    const text = (el.innerText || el.textContent || "").trim();
+    if (!text || text.length > 140) return false;
+
+    // খুব বড় কন্টেইনার বাদ দেওয়া (যেমন পুরো প্যানেল বা কার্ড)
+    if (el.children.length > 4) return false;
+
+    const hasGoldWord = /\bgold\b/i.test(text);
+    const hasUpgradeWord = /\b(upgrade|unlock|buy|equip|deploy)\b/i.test(text);
+    const isButtonLike =
+      tag === "BUTTON" ||
+      tag === "A" ||
+      el.getAttribute("role") === "button" ||
+      el.hasAttribute("onclick") ||
+      getComputedStyle(el).cursor === "pointer";
+
+    return isButtonLike && (hasGoldWord || hasUpgradeWord);
+  }
+
+  function attachInterceptor(el) {
+    if (el.dataset.autoGoldBound === "1") return;
+    el.dataset.autoGoldBound = "1";
+
+    el.addEventListener(
+      "click",
+      function (event) {
+        const currentGold = findCurrentGold();
+        if (currentGold < REQUIRED_GOLD) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === "function") {
+            event.stopImmediatePropagation();
+          }
+          const needed = Math.max(0, REQUIRED_GOLD - currentGold).toLocaleString();
+          showNotice(
+            `🔒 এই ফিচারটি আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)`
+          );
+        }
+      },
+      true
+    );
+  }
+
+  function scanAndApply() {
+    ensureNoticeBox();
+    const currentGold = findCurrentGold();
+    const candidates = document.querySelectorAll(
+      "button, a, div, span, li, [role='button'], [onclick]"
+    );
+
+    candidates.forEach((el) => {
+      if (!isUpgradeOrGoldOption(el)) return;
+      attachInterceptor(el);
+
+      if (currentGold < REQUIRED_GOLD) {
+        if (el.hasAttribute("disabled")) {
+          el.removeAttribute("disabled");
+        }
+        el.classList.add("auto-gold-dimmed");
+      } else {
+        el.classList.remove("auto-gold-dimmed");
+      }
+    });
+  }
+
+  // যেকোনো জায়গায় কোড বসানো হলেও DOM প্রস্তুত হলে চালু হবে
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scanAndApply);
+  } else {
+    scanAndApply();
+  }
+
+  window.addEventListener("load", scanAndApply);
+  setInterval(scanAndApply, 400);
+
+  // ডায়নামিক UI পরিবর্তনের জন্য MutationObserver
+  const startObserver = () => {
+    const target = document.body || document.documentElement;
+    if (!target || typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(() => {
+      scanAndApply();
+    });
+    observer.observe(target, { childList: true, subtree: true });
+  };
+
+  if (document.body) {
+    startObserver();
+  } else {
+    document.addEventListener("DOMContentLoaded", startObserver);
+  }
+})();
+</script>
+<!-- === End Auto-Scan System === -->
