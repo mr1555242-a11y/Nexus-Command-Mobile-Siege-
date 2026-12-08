@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,8 +17,8 @@
       --accent-green: #22c55e;
       --accent-red: #ef4444;
       --accent-purple: #a855f7;
-      --text-main: #f1f5f9;
-      --text-dim: #94a3b8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
     * {
@@ -30,3231 +31,1013 @@
     }
 
     body {
-      background: var(--bg-dark);
+      background-color: var(--bg-dark);
       color: var(--text-main);
       display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    #app {
-      width: 100%;
-      max-width: 500px;
-      min-height: 100vh;
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
-      display: flex;
       flex-direction: column;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      position: relative;
-      padding-bottom: 74px;
+      height: 100vh;
+      overflow: hidden;
     }
 
-    /* Top Header & Economy HUD */
-    .top-hud {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(11, 17, 32, 0.96);
-      backdrop-filter: blur(8px);
+    header {
+      background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-    }
-
-    .brand-row {
+      padding: 9px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      gap: 6px;
+      z-index: 10;
     }
 
-    .brand-title {
-      font-size: 13.5px;
+    .brand {
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.4px;
-      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--accent-cyan);
     }
 
-    .header-actions {
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
       display: flex;
       align-items: center;
+      gap: 4px;
+    }
+
+    .gold-pill { color: var(--accent-gold); border-color: rgba(251, 191, 36, 0.4); }
+    .hp-pill { color: var(--accent-green); border-color: rgba(34, 197, 94, 0.4); }
+    .wave-pill { color: var(--accent-blue); border-color: rgba(56, 189, 248, 0.4); }
+
+    .engagement-bar {
+      background: #0d1424;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-around;
+      border-bottom: 1px solid var(--border);
       gap: 5px;
     }
 
-    .faction-badge {
-      font-size: 10px;
-      padding: 4px 7px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--accent-cyan);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .audio-toggle-btn {
+    .eng-btn {
+      flex: 1;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
+      padding: 6px 3px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .audio-toggle-btn.muted {
-      border-color: rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.14);
-    }
-
-    .resource-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .res-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 6px;
-      text-align: center;
-    }
-
-    .res-label {
-      font-size: 9px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      letter-spacing: 0.4px;
-    }
-
-    .res-val {
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 1px;
-    }
-
-    .gold-text { color: var(--accent-gold); }
-    .energy-text { color: var(--accent-cyan); }
-    .core-text { color: var(--accent-purple); }
-    .power-text { color: var(--accent-green); }
-
-    /* Live Event & Weather Modifier Bar */
-    .live-banner {
-      margin: 10px 12px 0;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.15));
-      border: 1px solid rgba(168, 85, 247, 0.45);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      gap: 8px;
-    }
-
-    .weather-strip {
-      margin: 7px 12px 0;
-      padding: 6px 11px;
-      border-radius: 8px;
-      background: rgba(24, 34, 54, 0.9);
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-    }
-
-    .live-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      margin-right: 5px;
-      box-shadow: 0 0 8px var(--accent-green);
-    }
-
-    /* Screens */
-    .screen {
-      display: none;
-      padding: 12px;
-      flex: 1;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .section-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #e2e8f0;
-    }
-
-    .card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    /* Siege Arena Canvas & Combat HUD */
-    .arena-wrapper {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #060a12;
-      margin-bottom: 10px;
-    }
-
-    canvas#siegeCanvas {
-      width: 100%;
-      height: 280px;
-      display: block;
-      touch-action: none;
-    }
-
-    .combat-hud-overlay {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      justify-content: space-between;
-      pointer-events: none;
-      gap: 8px;
-    }
-
-    .hud-box {
-      background: rgba(9, 13, 22, 0.84);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 11px;
-      flex: 1;
-    }
-
-    .hp-bar-bg {
-      width: 100%;
-      height: 6px;
-      background: #1e293b;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-
-    .hp-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #22c55e, #4ade80);
-      transition: width 0.15s ease;
-    }
-
-    .arena-tip {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      text-align: center;
-      font-size: 10px;
-      color: #cbd5e1;
-      background: rgba(9, 13, 22, 0.8);
-      padding: 4px 8px;
-      border-radius: 6px;
-      pointer-events: none;
-    }
-
-    /* Active Hero Skills Dock */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .skill-btn {
-      position: relative;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 6px;
-      color: var(--text-main);
-      text-align: center;
-      cursor: pointer;
-      overflow: hidden;
+      justify-content: center;
+      gap: 3px;
       transition: transform 0.1s, border-color 0.2s;
     }
 
-    .skill-btn:active {
-      transform: scale(0.96);
+    .eng-btn:active { transform: scale(0.96); }
+    .eng-btn.highlight { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+    #game-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: radial-gradient(circle at center, #111c33 0%, #070b14 100%);
+      overflow: hidden;
     }
 
-    .skill-btn.ready {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.2);
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
-    .skill-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .cd-overlay {
+    .floating-controls {
       position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(239, 68, 68, 0.35);
-      height: 0%;
-      pointer-events: none;
-      transition: height 0.1s linear;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    .skill-name {
+    .action-btn {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 7px 11px;
+      border-radius: 8px;
       font-size: 11px;
       font-weight: 700;
-      position: relative;
-      z-index: 2;
-    }
-
-    .skill-sub {
-      font-size: 9px;
-      color: var(--text-dim);
-      margin-top: 2px;
-      position: relative;
-      z-index: 2;
-    }
-
-    /* Buttons */
-    .btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 700;
-      font-size: 12.5px;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
+      backdrop-filter: blur(4px);
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .action-btn.active-mod {
+      background: rgba(168, 85, 247, 0.25);
+      border-color: var(--accent-purple);
+      color: #e9d5ff;
     }
 
-    .btn-primary {
-      background: linear-gradient(90deg, #0284c7, #2563eb);
-      color: #fff;
+    .action-btn.wave-start {
+      background: var(--accent-green);
+      color: #041309;
+      border: none;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
     }
 
-    .btn-gold {
-      background: linear-gradient(90deg, #d97706, #f59e0b);
-      color: #090d16;
+    .command-deck {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      z-index: 10;
     }
 
-    .btn-green {
-      background: linear-gradient(90deg, #16a34a, #22c55e);
-      color: #052e16;
-    }
-
-    .btn-purple {
-      background: linear-gradient(90deg, #7e22ce, #a855f7);
-      color: #fff;
-    }
-
-    .btn-sm {
-      width: auto;
-      padding: 6px 9px;
-      font-size: 10.5px;
-      border-radius: 8px;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Base & Hero Items */
-    .item-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .upgrade-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .upgrade-card:active { transform: scale(0.97); }
+    .upgrade-card.disabled { opacity: 0.45; pointer-events: none; }
+
+    .upg-title { font-size: 12px; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
+    .upg-lvl { font-size: 11px; color: var(--accent-blue); margin-bottom: 4px; }
+    .upg-cost { font-size: 12px; font-weight: 800; color: var(--accent-gold); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 390px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 800; color: var(--accent-cyan); }
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .day-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .day-box.claimed { border-color: var(--accent-green); background: rgba(34, 197, 94, 0.12); }
+    .day-box.today { border-color: var(--accent-gold); box-shadow: 0 0 8px rgba(251, 191, 36, 0.3); }
+
+    .primary-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .quest-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 10px;
       margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
 
-    .item-row.deployed {
-      border-color: rgba(34, 211, 238, 0.55);
-      box-shadow: inset 0 0 12px rgba(34, 211, 238, 0.08);
-    }
+    .quest-info h4 { font-size: 13px; margin-bottom: 3px; }
+    .quest-info p { font-size: 11px; color: var(--text-muted); }
 
-    .item-info h4 {
-      font-size: 13px;
-      margin-bottom: 2px;
-    }
-
-    .item-info p {
-      font-size: 11px;
-      color: var(--text-dim);
-      line-height: 1.35;
-    }
-
-    .hero-btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 84px;
-    }
-
-    .tag {
-      display: inline-block;
-      font-size: 9px;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent-cyan);
-      margin-left: 4px;
-    }
-
-    .tag-active {
-      background: rgba(34, 197, 94, 0.2);
-      color: #4ade80;
-    }
-
-    /* Leaderboard Table */
-    .lb-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      margin-bottom: 6px;
-      font-size: 11.5px;
-    }
-
-    .lb-row.player-row {
-      border-color: var(--accent-gold);
-      background: rgba(251, 191, 36, 0.12);
-    }
-
-    .lb-rank {
-      font-weight: 800;
-      width: 28px;
-      color: var(--accent-gold);
-    }
-
-    .lb-name {
-      flex: 1;
-      font-weight: 600;
-    }
-
-    .lb-score {
-      font-weight: 700;
-      color: var(--accent-cyan);
-    }
-
-    .name-input-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .name-input {
-      flex: 1;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      outline: none;
-    }
-
-    /* Faction War Progress */
-    .war-bar {
-      display: flex;
-      height: 14px;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #1e293b;
-      margin: 8px 0;
-      border: 1px solid var(--border);
-    }
-
-    .war-aegis { background: #38bdf8; transition: width 0.3s; }
-    .war-kryos { background: #f43f5e; transition: width 0.3s; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 500px;
-      background: rgba(11, 17, 32, 0.98);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 40;
-    }
-
-    .nav-btn {
-      background: none;
+    .claim-mini {
+      background: var(--accent-gold);
+      color: #000;
       border: none;
-      color: var(--text-dim);
-      padding: 10px 4px;
+      padding: 6px 10px;
+      border-radius: 6px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 800;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
+      white-space: nowrap;
     }
 
-    .nav-btn.active {
-      color: var(--accent-cyan);
-      background: rgba(34, 211, 238, 0.08);
-    }
+    .claim-mini:disabled { background: #334155; color: #94a3b8; }
 
-    .nav-icon {
-      font-size: 16px;
-    }
-
-    /* Toast Notification */
     #toast {
       position: fixed;
-      top: 90px;
+      top: 64px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid var(--accent-cyan);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      z-index: 99;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      white-space: nowrap;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     }
+  </style>
+</head>
+<body>
 
-    #toast.show {
-      opacity: 1;
-    }
-  
-(function () {
-  const REQUIRED_GOLD = 25000;
-  let noticeTimer = null;
-
-  const noticeEl = document.getElementById("game-top-notice");
-
-  function showTopGoldNotice(msg) {
-    if (!noticeEl) return;
-    noticeEl.textContent = msg;
-    noticeEl.classList.add("show");
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => {
-      noticeEl.classList.remove("show");
-    }, 3000);
-  }
-
-  // স্ক্রিন থেকে বর্তমান গোল্ড সংখ্যা বের করা
-  function getLiveGold() {
-    // ১. যদি গ্লোবাল ভেরিয়েবলে গোল্ড থাকে
-    if (typeof window.gold === "number") return window.gold;
-    if (typeof window.currentGold === "number") return window.currentGold;
-    if (window.gameState && typeof window.gameState.gold === "number") {
-      return window.gameState.gold;
-    }
-
-    // ২. স্ক্রিনের HUD থেকে "GOLD" লেখা বক্সের সংখ্যা পড়া
-    const allElements = document.querySelectorAll("div, span, p, strong, b");
-    for (let i = 0; i < allElements.length; i++) {
-      const el = allElements[i];
-      if (el.children.length === 0 && el.textContent.trim().toUpperCase() === "GOLD") {
-        const parent = el.parentElement;
-        if (parent) {
-          const match = parent.textContent.replace(/,/g, "").match(/\d+/);
-          if (match) return parseInt(match[0], 10);
-        }
-      }
-    }
-    return 0;
-  }
-
-  // গেমের বাটনগুলো চেক করে লক/আনলক স্টাইল আপডেট করা
-  function syncGoldLockButtons() {
-    const currentGold = getLiveGold();
-    const buttons = document.querySelectorAll("button");
-
-    buttons.forEach((btn) => {
-      const text = btn.textContent || "";
-      // যেসব বাটনে Gold লেখা আছে বা আপগ্রেড বাটন
-      if (/gold/i.test(text) && !btn.dataset.goldHooked) {
-        btn.dataset.goldHooked = "true";
-
-        // ক্লিক ইভেন্ট যুক্ত করা (Capture phase-এ যাতে disabled বা পুরনো ব্লক থাকলেও কাজ করে)
-        btn.addEventListener(
-          "click",
-          function (e) {
-            const liveGold = getLiveGold();
-            if (liveGold < REQUIRED_GOLD) {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              const needed = (REQUIRED_GOLD - liveGold).toLocaleString();
-              showTopGoldNotice(
-                `🔒 এই ফিচারটি আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)`
-              );
-            }
-          },
-          true
-        );
-      }
-
-      if (/gold/i.test(text)) {
-        if (currentGold < REQUIRED_GOLD) {
-          btn.removeAttribute("disabled");
-          btn.classList.add("gold-locked-dim");
-        } else {
-          btn.classList.remove("gold-locked-dim");
-        }
-      }
-    });
-  }
-
-  // প্রতি আধা সেকেন্ডে ও পেজ লোড হলে বাটনগুলো আপডেট রাখা
-  window.addEventListener("DOMContentLoaded", syncGoldLockButtons);
-  setInterval(syncGoldLockButtons, 500);
-})();
-</script> <body>
-<div id="app">
-  <!-- Top HUD -->
-  <header class="top-hud">
-    <div class="brand-row">
-      <div class="brand-title">NEXUS COMMAND: MOBILE SIEGE</div>
-      <div class="header-actions">
-        <button class="audio-toggle-btn" id="audioToggleBtn" onclick="toggleMute()">🔊 Sound On</button>
-        <div class="faction-badge" id="factionLabel">AEGIS VANGUARD</div>
-      </div>
-    </div>
-    <div class="resource-bar">
-      <div class="res-pill">
-        <div class="res-label">Gold</div>
-        <div class="res-val gold-text" id="goldVal">600</div>
-      </div>
-      <div class="res-pill">
-        <div class="res-label">Energy</div>
-        <div class="res-val energy-text" id="energyVal">100/100</div>
-      </div>
-      <div class="res-pill">
-        <div class="res-label">Hero Cores</div>
-        <div class="res-val core-text" id="coreVal">15</div>
-      </div>
-      <div class="res-pill">
-        <div class="res-label">Score</div>
-        <div class="res-val power-text" id="scoreVal">0</div>
-      </div>
+  <header>
+    <div class="brand">NEXUS SIEGE</div>
+    <div class="stats-bar">
+      <div class="stat-pill wave-pill">🌊 W<span id="hud-wave">1</span></div>
+      <div class="stat-pill hp-pill">🛡️ <span id="hud-hp">100</span></div>
+      <div class="stat-pill gold-pill">🪙 <span id="hud-gold">150</span></div>
     </div>
   </header>
 
-  <!-- Live Operations Event Banner -->
-  <div class="live-banner">
-    <div><span class="live-dot"></span><strong>LIVE OPS:</strong> Solar Flare Siege (+25% Gold)</div>
-    <div style="color: var(--accent-gold); font-weight: 700;" id="waveBadge">Wave 1</div>
+  <div class="engagement-bar">
+    <button class="eng-btn highlight" onclick="openModal('daily-modal')">📅 Daily</button>
+    <button class="eng-btn" onclick="openModal('spin-modal')">🎡 Spin</button>
+    <button class="eng-btn" onclick="openModal('quest-modal')">📜 Quests</button>
+    <button class="eng-btn" onclick="openModal('hero-modal')">🦸 Hero</button>
+    <button class="eng-btn" onclick="openModal('settings-modal')">⚙️</button>
   </div>
 
-  <!-- Dynamic Weather / Battle Modifier Strip -->
-  <div class="weather-strip">
-    <div><strong id="weatherName">☀️ Clear Orbit</strong></div>
-    <div style="color: var(--accent-cyan); font-size: 10.5px;" id="weatherEffect">Standard Combat Conditions</div>
+  <div id="toast"></div>
+
+  <div id="game-container">
+    <canvas id="battleCanvas"></canvas>
+    <div class="floating-controls">
+      <button id="wave-btn" class="action-btn wave-start" onclick="startNextWave()">▶ Start Wave 1</button>
+      <button class="action-btn" onclick="triggerHeroAbility()">⚡ Orbital Strike</button>
+      <button id="speed-btn" class="action-btn" onclick="toggleSpeed()">⏩ Speed: 1x</button>
+      <button id="autowave-btn" class="action-btn" onclick="toggleAutoWave()">🔁 Auto-Wave: OFF</button>
+    </div>
   </div>
 
-  <div id="toast">Notification</div>
+  <div class="command-deck">
+    <div class="upgrade-card" id="upg-turret" onclick="buyUpgrade('turret')">
+      <div class="upg-title">🔫 Pulse Turret</div>
+      <div class="upg-lvl">Lv <span id="lvl-turret">1</span></div>
+      <div class="upg-cost">🪙 <span id="cost-turret">50</span></div>
+    </div>
+    <div class="upgrade-card" id="upg-damage" onclick="buyUpgrade('damage')">
+      <div class="upg-title">💥 Plasma Core</div>
+      <div class="upg-lvl">Lv <span id="lvl-damage">1</span></div>
+      <div class="upg-cost">🪙 <span id="cost-damage">75</span></div>
+    </div>
+    <div class="upgrade-card" id="upg-shield" onclick="buyUpgrade('shield')">
+      <div class="upg-title">🛡️ Nexus Repair</div>
+      <div class="upg-lvl">HP +30</div>
+      <div class="upg-cost">🪙 <span id="cost-shield">60</span></div>
+    </div>
+  </div>
 
-  <!-- SCREEN 1: REAL-TIME SIEGE COMBAT -->
-  <section id="screen-siege" class="screen active">
-    <div class="arena-wrapper">
-      <div class="combat-hud-overlay">
-        <div class="hud-box">
-          <div style="display:flex; justify-content:space-between;">
-            <span>Nexus Core</span>
-            <span id="baseHpText">1000/1000</span>
-          </div>
-          <div class="hp-bar-bg">
-            <div class="hp-bar-fill" id="baseHpFill" style="width: 100%;"></div>
-          </div>
+  <!-- Daily Login Modal -->
+  <div class="modal-backdrop" id="daily-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">📅 7-Day Login Streak</span>
+        <button class="close-btn" onclick="closeModal('daily-modal')">&times;</button>
+      </div>
+      <div class="reward-grid" id="daily-grid"></div>
+      <button class="primary-btn" id="claim-daily-btn" onclick="claimDailyReward()">Claim Today's Gold</button>
+    </div>
+  </div>
+
+  <!-- Lucky Spin Modal -->
+  <div class="modal-backdrop" id="spin-modal">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-header">
+        <span class="modal-title">🎡 Nexus Lucky Wheel</span>
+        <button class="close-btn" onclick="closeModal('spin-modal')">&times;</button>
+      </div>
+      <div style="font-size:48px; margin:16px 0;" id="spin-icon">🎰</div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Spin to win up to +500 Bonus Gold!</p>
+      <button class="primary-btn" id="spin-btn" onclick="spinWheel()">Spin Now (Free)</button>
+    </div>
+  </div>
+
+  <!-- Quests Modal -->
+  <div class="modal-backdrop" id="quest-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">📜 Quests & Achievements</span>
+        <button class="close-btn" onclick="closeModal('quest-modal')">&times;</button>
+      </div>
+      <div id="quest-list"></div>
+    </div>
+  </div>
+
+  <!-- Hero Roster Modal -->
+  <div class="modal-backdrop" id="hero-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">🦸 Commander Roster</span>
+        <button class="close-btn" onclick="closeModal('hero-modal')">&times;</button>
+      </div>
+      <div class="quest-item">
+        <div class="quest-info">
+          <h4>Commander Nova</h4>
+          <p>Orbital Strike: Heavy AoE laser damage to all enemies.</p>
         </div>
-        <div class="hud-box">
-          <div style="display:flex; justify-content:space-between;">
-            <span>Hostiles</span>
-            <span id="enemyCountText">0</span>
-          </div>
-          <div style="font-size:10px; color:var(--accent-cyan); margin-top:3px;" id="battleStateText">
-            Standby — Ready to Deploy
-          </div>
+        <button class="claim-mini" id="select-nova-btn" onclick="selectHero('nova')">EQUIPPED</button>
+      </div>
+      <div class="quest-item">
+        <div class="quest-info">
+          <h4>Vanguard Titan</h4>
+          <p>+25% Max Shield & +10% Gold Drop per enemy.</p>
         </div>
+        <button class="claim-mini" id="unlock-titan-btn" onclick="unlockTitan()">300 Gold</button>
       </div>
-
-      <canvas id="siegeCanvas" width="460" height="280"></canvas>
-
-      <div class="arena-tip">
-        Tap arena to move Squad • Tap enemy to focus fire • Swap Heroes in Heroes tab
+      <div class="quest-item">
+        <div class="quest-info">
+          <h4>Chrono Striker</h4>
+          <p>+25% Faster Turret Fire Rate & +15% Gold Bonus.</p>
+        </div>
+        <button class="claim-mini" id="unlock-chrono-btn" onclick="unlockChrono()">500 Gold</button>
       </div>
     </div>
+  </div>
 
-    <!-- Active Hero Roster Skills -->
-    <div class="section-title">
-      <span>Active Squad Skills & Cooldowns</span>
-      <span style="font-size:11px; color:var(--text-dim);">3/3 Deployed</span>
-    </div>
-    <div class="skills-grid" id="skillsGrid"></div>
-
-    <!-- Battle Controls -->
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-      <button class="btn btn-primary" id="startSiegeBtn" onclick="startSiege()">
-        Start Wave 1 (-15 Energy)
-      </button>
-      <button class="btn btn-gold" onclick="quickScoutReward()">
-        Quick Recon (+10 Energy)
-      </button>
-    </div>
-  </section>
-
-  <!-- SCREEN 2: BASE BUILDING & DEFENSE UPGRADES -->
-  <section id="screen-base" class="screen">
-    <div class="section-title">
-      <span>Tactical Base & Defense Grid</span>
-      <span style="font-size:11px; color:var(--accent-green);" id="defPowerBadge">Defense PWR: 340</span>
-    </div>
-    <div id="baseList"></div>
-  </section>
-
-  <!-- SCREEN 3: RPG HERO ROSTER SWAP & PROGRESSION -->
-  <section id="screen-heroes" class="screen">
-    <div class="section-title">
-      <span>Hero Roster Swap & Progression</span>
-      <span style="font-size:11px; color:var(--accent-cyan);" id="squadCountBadge">Active Squad: 3/3</span>
-    </div>
-    <p style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">
-      Select up to <strong>3 Heroes</strong> for your active Siege Squad, or promote heroes with Gold & Cores.
-    </p>
-    <div id="heroList"></div>
-  </section>
-
-  <!-- SCREEN 4: RANKED LEADERBOARD, DAILY CHALLENGES & FACTION WARS -->
-  <section id="screen-ops" class="screen">
-    <div class="section-title">
-      <span>Ranked Siege Leaderboard</span>
-      <span style="font-size:11px; color:var(--accent-gold);" id="playerRankBadge">Rank #6</span>
-    </div>
-    <div class="card">
-      <div class="name-input-row">
-        <input type="text" id="commanderNameInput" class="name-input" maxlength="16" placeholder="Commander Name" />
-        <button class="btn btn-primary btn-sm" onclick="updateCommanderName()">Save Name</button>
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">⚙️ Game Controls & Data</span>
+        <button class="close-btn" onclick="closeModal('settings-modal')">&times;</button>
       </div>
-      <div id="leaderboardList"></div>
-    </div>
-
-    <div class="section-title" style="margin-top:12px;">
-      <span>Daily Challenges (Short-Session Loops)</span>
-      <span style="font-size:11px; color:var(--accent-gold);">Resets Daily</span>
-    </div>
-    <div id="challengeList"></div>
-
-    <div class="section-title" style="margin-top:12px;">
-      <span>Alliance & Faction War</span>
-      <span style="font-size:11px; color:var(--accent-cyan);">Season 1</span>
-    </div>
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
-        <span style="color:#38bdf8;">Aegis Vanguard (<span id="aegisPct">54</span>%)</span>
-        <span style="color:#f43f5e;">Kryos Syndicate (<span id="kryosPct">46</span>%)</span>
-      </div>
-      <div class="war-bar">
-        <div class="war-aegis" id="aegisBar" style="width:54%;"></div>
-        <div class="war-kryos" id="kryosBar" style="width:46%;"></div>
-      </div>
-      <p style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">
-        Contribute Gold or Siege Victories to push the frontline and earn Alliance Core crates.
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        Total Defeated: <strong id="stat-kills">0</strong> | Auto-Saved to Browser Storage.
       </p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn btn-primary btn-sm" onclick="switchFaction()">Switch Faction</button>
-        <button class="btn btn-green btn-sm" onclick="contributeWar()">War Supply (-100 Gold)</button>
-      </div>
+      <button class="secondary-btn" id="sound-toggle-btn" onclick="toggleSound()">🔊 Sound Effects: ON</button>
+      <button class="secondary-btn" style="border-color:var(--accent-red); color:#fca5a5;" onclick="resetProgress()">🗑️ Reset All Progress</button>
     </div>
+  </div>
 
-    <div class="card" style="text-align:center;">
-      <p style="font-size:11px; color:var(--text-dim); margin-bottom:8px;">
-        Progress auto-saves locally on your device.
-      </p>
-      <button class="btn btn-sm" style="background:#334155; color:#f8fafc;" onclick="resetSave()">
-        Reset Save Data
-      </button>
-    </div>
-  </section>
+  <script>
+    let soundEnabled = true;
+    let audioCtx = null;
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('siege', this)">
-      <span class="nav-icon">⚔️</span>
-      <span>Siege</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('base', this)">
-      <span class="nav-icon">🏰</span>
-      <span>Base</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('heroes', this)">
-      <span class="nav-icon">🛡️</span>
-      <span>Heroes</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('ops', this)">
-      <span class="nav-icon">🏆</span>
-      <span>Rank & Ops</span>
-    </button>
-  </nav>
-</div>
-
-<script>
-  const SAVE_KEY = 'nexus_command_mobile_siege_v2';
-
-  // Dynamic Weather & Battle Modifiers Pool
-  const WEATHER_MODIFIERS = [
-    {
-      id: 'clear',
-      name: '☀️ Clear Orbit',
-      effect: 'Balanced turret & enemy speed',
-      turretRateMult: 1.0,
-      enemySpeedMult: 1.0,
-      goldMult: 1.0,
-      tint: 'rgba(56, 189, 248, 0.0)'
-    },
-    {
-      id: 'solar_storm',
-      name: '⚡ Solar Ion Storm',
-      effect: 'Turrets +30% Fire Rate • Enemies +15% Speed',
-      turretRateMult: 0.72,
-      enemySpeedMult: 1.15,
-      goldMult: 1.15,
-      tint: 'rgba(251, 191, 36, 0.08)'
-    },
-    {
-      id: 'cryo_fog',
-      name: '❄️ Cryo Nebula Fog',
-      effect: 'Enemies -22% Speed • +10% Bonus Score',
-      turretRateMult: 1.05,
-      enemySpeedMult: 0.78,
-      goldMult: 1.05,
-      tint: 'rgba(34, 211, 238, 0.09)'
-    },
-    {
-      id: 'crimson_eclipse',
-      name: '🌑 Crimson Eclipse',
-      effect: 'Hostiles Rush (+25% Speed) • +35% Gold Bounty',
-      turretRateMult: 0.9,
-      enemySpeedMult: 1.25,
-      goldMult: 1.35,
-      tint: 'rgba(244, 63, 94, 0.09)'
-    }
-  ];
-
-  // Rival Commanders for Ranked Leaderboard
-  const RIVAL_COMMANDERS = [
-    { name: 'Marshal Vex', wave: 14, score: 6850 },
-    { name: 'NovaPrime_99', wave: 11, score: 4920 },
-    { name: 'IronClad_BD', wave: 8, score: 3180 },
-    { name: 'SpectreZero', wave: 5, score: 1750 },
-    { name: 'KestrelOps', wave: 3, score: 780 }
-  ];
-
-  const defaultState = {
-    muted: false,
-    playerName: 'Cmdr. Arafat',
-    score: 0,
-    gold: 650,
-    energy: 100,
-    maxEnergy: 100,
-    cores: 18,
-    wave: 1,
-    weatherIndex: 0,
-    faction: 'AEGIS VANGUARD',
-    aegisScore: 540,
-    kryosScore: 460,
-    reconCooldownUntil: 0,
-    activeSquadIds: ['kael', 'lyra', 'orin'],
-    buildings: [
-      { id: 'core', name: 'Nexus Command Core', desc: 'Main citadel integrity & shield capacity.', level: 1, baseCost: 200, statPerLvl: 250 },
-      { id: 'turret', name: 'Pulse Rail Turret', desc: 'Automated long-range defense cannon.', level: 1, baseCost: 150, statPerLvl: 18 },
-      { id: 'reactor', name: 'Aether Energy Reactor', desc: 'Increases max Energy capacity (+10/lvl).', level: 1, baseCost: 180, statPerLvl: 10 },
-      { id: 'vault', name: 'Tactical Gold Foundry', desc: 'Boosts Siege victory Gold bonus (+15%/lvl).', level: 1, baseCost: 160, statPerLvl: 15 }
-    ],
-    heroes: [
-      {
-        id: 'kael',
-        name: 'Cmdr. Kael',
-        role: 'Vanguard Tank',
-        level: 1,
-        power: 120,
-        skillName: 'Nova Shockwave',
-        skillDesc: 'Blasts all enemies & stuns for 2s.',
-        cooldown: 7,
-        color: '#38bdf8'
-      },
-      {
-        id: 'lyra',
-        name: 'Valkyrie Lyra',
-        role: 'Precision Ranger',
-        level: 1,
-        power: 135,
-        skillName: 'Orbital Volley',
-        skillDesc: 'Heavy plasma barrage on top 3 targets.',
-        cooldown: 6,
-        color: '#a855f7'
-      },
-      {
-        id: 'orin',
-        name: 'Tech-Sage Orin',
-        role: 'Combat Support',
-        level: 1,
-        power: 110,
-        skillName: 'Nanite Repair',
-        skillDesc: 'Repairs Nexus Core HP & overcharges turrets.',
-        cooldown: 9,
-        color: '#22c55e'
-      },
-      {
-        id: 'rex',
-        name: 'Pyro-Knight Rex',
-        role: 'Siege Demolition',
-        level: 1,
-        power: 145,
-        skillName: 'Inferno Barrage',
-        skillDesc: 'Burns all enemies with massive thermal damage.',
-        cooldown: 8,
-        color: '#f97316'
-      },
-      {
-        id: 'nyx',
-        name: 'Chrono-Agent Nyx',
-        role: 'Tactical Disruptor',
-        level: 1,
-        power: 130,
-        skillName: 'Time Stasis',
-        skillDesc: 'Freezes enemies for 3.2s & deals pulse damage.',
-        cooldown: 8,
-        color: '#22d3ee'
-      }
-    ],
-    challenges: [
-      { id: 'win_siege', title: 'Win 2 Siege Waves', progress: 0, target: 2, rewardGold: 300, rewardCores: 5, claimed: false },
-      { id: 'use_skills', title: 'Activate 4 Hero Skills', progress: 0, target: 4, rewardGold: 200, rewardCores: 4, claimed: false },
-      { id: 'upgrade_any', title: 'Upgrade Base or Hero 2 Times', progress: 0, target: 2, rewardGold: 250, rewardCores: 6, claimed: false }
-    ]
-  };
-
-    let state = loadState();
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(defaultState));
-
-      const parsed = JSON.parse(raw);
-      const merged = parsed;
-      merged.buildings = parsed.buildings || defaultState.buildings;
-      if (!Array.isArray(merged.activeSquadIds) || merged.activeSquadIds.length === 0) {
-        merged.activeSquadIds = ['kael', 'lyra', 'orin'];
-      }
-
-      // প্রতিটি হিরো যেন ডিফল্ট ডেটার সাথে ঠিকভাবে ম্যাচ করে এবং undefined না আসে
-      merged.heroes = defaultState.heroes.map(defHero => {
-        const savedHero = Array.isArray(parsed.heroes)
-          ? parsed.heroes.find(h => h && h.id === defHero.id)
-          : null;
-        return Object.assign({}, defHero, savedHero || {});
-      });
-
-      return merged;
-    } catch (e) {
-      return JSON.parse(JSON.stringify(defaultState));
-    }
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch (e) {
-      // স্টোরেজ ফুল বা ব্লক থাকলে ক্র্যাশ করবে না
-    }
-  }
-
-
-  // Web Audio Sound Engine
-  let audioCtx = null;
-
-  function getAudioContext() {
-    if (!audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        audioCtx = new AudioContextClass();
-      }
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    return audioCtx;
-  }
-
-  function playTone(freq = 520, duration = 0.07, type = 'sine', volume = 0.12, slideToFreq = null) {
-    if (state.muted) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (slideToFreq) {
-      osc.frequency.exponentialRampToValueAtTime(slideToFreq, now + duration);
+    function playTone(freq, duration, type = 'sine', volume = 0.06) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
     }
 
-    gain.gain.setValueAtTime(volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + duration);
-  }
-
-  const SFX = {
-    click: () => playTone(620, 0.055, 'triangle', 0.10, 780),
-    upgrade: () => {
-      playTone(440, 0.08, 'sine', 0.12, 587);
-      setTimeout(() => playTone(659, 0.12, 'sine', 0.12, 880), 75);
-    },
-    skill: () => playTone(320, 0.16, 'sawtooth', 0.09, 860),
-    error: () => playTone(220, 0.12, 'square', 0.08, 150),
-    victory: () => {
-      playTone(523, 0.10, 'triangle', 0.12);
-      setTimeout(() => playTone(659, 0.10, 'triangle', 0.12), 100);
-      setTimeout(() => playTone(784, 0.18, 'triangle', 0.14), 200);
-    },
-    defeat: () => {
-      playTone(300, 0.14, 'sawtooth', 0.09, 180);
-      setTimeout(() => playTone(190, 0.20, 'sawtooth', 0.09, 110), 130);
-    }
-  };
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn && !btn.disabled && btn.id !== 'audioToggleBtn') {
-      SFX.click();
-    }
-  });
-
-  function toggleMute() {
-    state.muted = !state.muted;
-    updateAudioButton();
-    saveState();
-    if (!state.muted) {
-      SFX.click();
-      showToast('Sound Unmuted');
-    } else {
-      showToast('Sound Muted');
-    }
-  }
-
-  function updateAudioButton() {
-    const btn = document.getElementById('audioToggleBtn');
-    if (!btn) return;
-    if (state.muted) {
-      btn.textContent = '🔇 Muted';
-      btn.classList.add('muted');
-    } else {
-      btn.textContent = '🔊 Sound On';
-      btn.classList.remove('muted');
-    }
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
-  }
-
-  // Helpers & Computed Stats
-  function getCurrentWeather() {
-    return WEATHER_MODIFIERS[state.weatherIndex % WEATHER_MODIFIERS.length];
-  }
-
-  function getActiveSquadHeroes() {
-    return state.heroes.filter(h => state.activeSquadIds.includes(h.id));
-  }
-
-  function getMaxBaseHp() {
-    const core = state.buildings.find(b => b.id === 'core');
-    return 1000 + (core.level - 1) * core.statPerLvl;
-  }
-
-  function getTurretDamage() {
-    const t = state.buildings.find(b => b.id === 'turret');
-    return 22 + (t.level - 1) * t.statPerLvl;
-  }
-
-  function getMaxEnergy() {
-    const r = state.buildings.find(b => b.id === 'reactor');
-    return 100 + (r.level - 1) * r.statPerLvl;
-  }
-
-  function getGoldMultiplier() {
-    const v = state.buildings.find(b => b.id === 'vault');
-    const weather = getCurrentWeather();
-    return (1.25 + (v.level - 1) * 0.15) * weather.goldMult;
-  }
-
-  function getTotalDefensePower() {
-    const bPower = state.buildings.reduce((sum, b) => sum + b.level * 55, 0);
-    const hPower = getActiveSquadHeroes().reduce((sum, h) => sum + h.power, 0);
-    return bPower + hPower;
-  }
-
-  // Combat Engine State
-  const canvas = document.getElementById('siegeCanvas');
-  const ctx = canvas.getContext('2d');
-
-  let combat = {
-    active: false,
-    baseHp: getMaxBaseHp(),
-    maxBaseHp: getMaxBaseHp(),
-    enemies: [],
-    projectiles: [],
-    particles: [],
-    weatherDrops: Array.from({ length: 24 }, () => ({
-      x: Math.random() * 460,
-      y: Math.random() * 280,
-      speed: 80 + Math.random() * 90
-    })),
-    heroPos: { x: 125, y: 140 },
-    heroTarget: { x: 125, y: 140 },
-    focusEnemyId: null,
-    turretTimer: 0,
-    heroAtkTimer: 0,
-    spawnQueue: 0,
-    spawnTimer: 0,
-    skillCooldowns: { kael: 0, lyra: 0, orin: 0, rex: 0, nyx: 0 },
-    overchargeTimer: 0
-  };
-
-  canvas.addEventListener('pointerdown', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleY;
-
-    let tappedEnemy = null;
-    for (const en of combat.enemies) {
-      if (Math.hypot(en.x - x, en.y - y) <= en.radius + 14) {
-        tappedEnemy = en;
-        break;
-      }
-    }
-
-    if (tappedEnemy) {
-      combat.focusEnemyId = tappedEnemy.id;
-      spawnParticles(tappedEnemy.x, tappedEnemy.y, '#ef4444', 8);
-      SFX.click();
-      showToast('Target Locked!');
-    } else {
-      combat.heroTarget.x = Math.max(85, Math.min(390, x));
-      combat.heroTarget.y = Math.max(35, Math.min(245, y));
-      spawnParticles(combat.heroTarget.x, combat.heroTarget.y, '#38bdf8', 6);
-      SFX.click();
-    }
-  });
-
-  function startSiege() {
-    if (combat.active) {
-      SFX.error();
-      showToast('Siege already in progress!');
-      return;
-    }
-    if (state.activeSquadIds.length === 0) {
-      SFX.error();
-      showToast('Deploy at least 1 Hero in Heroes tab!');
-      return;
-    }
-    const energyCost = 15;
-    if (state.energy < energyCost) {
-      SFX.error();
-      showToast('Not enough Energy! Use Quick Recon or wait.');
-      return;
-    }
-
-    state.energy -= energyCost;
-    combat.active = true;
-    combat.maxBaseHp = getMaxBaseHp();
-    combat.baseHp = combat.maxBaseHp;
-    combat.enemies = [];
-    combat.projectiles = [];
-    combat.focusEnemyId = null;
-    combat.spawnQueue = 4 + Math.min(10, state.wave * 2);
-    combat.spawnTimer = 0.2;
-
-    updateAllUI();
-    saveState();
-    showToast(`Wave ${state.wave} (${getCurrentWeather().name}) Started!`);
-  }
-
-  function quickScoutReward() {
-    const now = Date.now();
-    if (now < state.reconCooldownUntil) {
-      const sec = Math.ceil((state.reconCooldownUntil - now) / 1000);
-      SFX.error();
-      showToast(`Recon recharging (${sec}s)`);
-      return;
-    }
-    state.energy = Math.min(getMaxEnergy(), state.energy + 10);
-    state.gold += 40;
-    state.reconCooldownUntil = now + 15000;
-    SFX.upgrade();
-    updateAllUI();
-    saveState();
-    showToast('Recon Complete: +10 Energy & +40 Gold!');
-  }
-
-  function spawnEnemy() {
-    const weather = getCurrentWeather();
-    const isBoss = combat.spawnQueue === 1 && state.wave % 3 === 0;
-    const hpScale = 1 + (state.wave - 1) * 0.24;
-    const maxHp = Math.round((isBoss ? 480 : 125) * hpScale);
-    const baseSpeed = isBoss ? 18 : 28 + Math.random() * 12;
-
-    combat.enemies.push({
-      id: Math.random().toString(36).slice(2),
-      x: canvas.width - 18,
-      y: 45 + Math.random() * 190,
-      hp: maxHp,
-      maxHp: maxHp,
-      speed: baseSpeed * weather.enemySpeedMult,
-      damage: isBoss ? 36 : 14 + state.wave * 2,
-      radius: isBoss ? 18 : 12,
-      isBoss,
-      stunTimer: 0,
-      atkTimer: 0
-    });
-  }
-
-  function useHeroSkill(heroId) {
-    if (!combat.active) {
-      SFX.error();
-      showToast('Deploy into a Siege battle first!');
-      return;
-    }
-    if (combat.skillCooldowns[heroId] > 0) return;
-
-    const hero = state.heroes.find(h => h.id === heroId);
-    combat.skillCooldowns[heroId] = hero.cooldown;
-    advanceChallenge('use_skills', 1);
-    SFX.skill();
-
-    if (heroId === 'kael') {
-      const dmg = hero.power * 1.45;
-      combat.enemies.forEach(en => {
-        damageEnemy(en, dmg);
-        en.stunTimer = 2.0;
-        spawnParticles(en.x, en.y, '#38bdf8', 10);
-      });
-      showToast('Cmdr. Kael: Nova Shockwave!');
-    } else if (heroId === 'lyra') {
-      const dmg = hero.power * 2.4;
-      combat.enemies.slice(0, 3).forEach(en => {
-        damageEnemy(en, dmg);
-        spawnParticles(en.x, en.y, '#a855f7', 14);
-      });
-      showToast('Valkyrie Lyra: Orbital Volley!');
-    } else if (heroId === 'orin') {
-      const heal = Math.round(combat.maxBaseHp * 0.22 + hero.power);
-      combat.baseHp = Math.min(combat.maxBaseHp, combat.baseHp + heal);
-      combat.overchargeTimer = 5.0;
-      spawnParticles(55, 140, '#22c55e', 18);
-      showToast(`Tech-Sage Orin: +${heal} Core Repaired!`);
-    } else if (heroId === 'rex') {
-      const dmg = hero.power * 1.95;
-      combat.enemies.forEach(en => {
-        damageEnemy(en, dmg);
-        spawnParticles(en.x, en.y, '#f97316', 14);
-      });
-      showToast('Pyro-Knight Rex: Inferno Barrage!');
-    } else if (heroId === 'nyx') {
-      const dmg = hero.power * 1.25;
-      combat.enemies.forEach(en => {
-        damageEnemy(en, dmg);
-        en.stunTimer = 3.2;
-        spawnParticles(en.x, en.y, '#22d3ee', 12);
-      });
-      showToast('Chrono-Agent Nyx: Time Stasis!');
-    }
-
-    renderSkills();
-    saveState();
-  }
-
-  function damageEnemy(enemy, amount) {
-    enemy.hp -= amount;
-    if (enemy.hp <= 0) {
-      state.score += enemy.isBoss ? 150 : 25;
-      spawnParticles(enemy.x, enemy.y, '#fbbf24', 12);
-    }
-  }
-
-  function spawnParticles(x, y, color, count) {
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 30 + Math.random() * 75;
-      combat.particles.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 0.45,
-        color
-      });
-    }
-  }
-
-  // Hero Roster Swap / Squad Selection
-  function toggleHeroDeploy(heroId) {
-    if (combat.active) {
-      SFX.error();
-      showToast('Cannot swap squad during active Siege!');
-      return;
-    }
-    const idx = state.activeSquadIds.indexOf(heroId);
-    if (idx !== -1) {
-      if (state.activeSquadIds.length <= 1) {
-        SFX.error();
-        showToast('At least 1 Hero must remain deployed!');
-        return;
-      }
-      state.activeSquadIds.splice(idx, 1);
-      showToast('Hero moved to Reserve Roster');
-    } else {
-      if (state.activeSquadIds.length >= 3) {
-        SFX.error();
-        showToast('Squad Full (Max 3). Undeploy one hero first!');
-        return;
-      }
-      state.activeSquadIds.push(heroId);
-      showToast('Hero Deployed to Active Squad!');
-    }
-    updateAllUI();
-    saveState();
-  }
-
-  // Upgrade & Progression Functions
-  function getBuildingCost(b) {
-    return Math.round(b.baseCost * Math.pow(1.38, b.level - 1));
-  }
-
-  function upgradeBuilding(id) {
-    const b = state.buildings.find(item => item.id === id);
-    const cost = getBuildingCost(b);
-    if (state.gold < cost) {
-      SFX.error();
-      showToast('Not enough Gold!');
-      return;
-    }
-    state.gold -= cost;
-    b.level += 1;
-    state.score += 60;
-    advanceChallenge('upgrade_any', 1);
-    SFX.upgrade();
-    updateAllUI();
-    saveState();
-    showToast(`${b.name} upgraded to Lv.${b.level}!`);
-  }
-
-  function getHeroUpgradeCost(h) {
-    return {
-      gold: Math.round(140 * Math.pow(1.35, h.level - 1)),
-      cores: 3 + h.level * 2
+    const DEFAULT_STATE = {
+      gold: 150,
+      hp: 100,
+      maxHp: 100,
+      wave: 1,
+      kills: 0,
+      turretLvl: 1,
+      damageLvl: 1,
+      dailyDay: 1,
+      dailyClaimed: false,
+      spunToday: false,
+      activeHero: 'nova',
+      titanUnlocked: false,
+      chronoUnlocked: false,
+      questKillsClaimed: false,
+      questWaveClaimed: false,
+      questUpgradeClaimed: false,
+      autoWave: false,
+      gameSpeed: 1
     };
-  }
 
-  function upgradeHero(id) {
-    const h = state.heroes.find(item => item.id === id);
-    const cost = getHeroUpgradeCost(h);
-    if (state.gold < cost.gold || state.cores < cost.cores) {
-      SFX.error();
-      showToast('Need more Gold or Hero Cores!');
-      return;
-    }
-    state.gold -= cost.gold;
-    state.cores -= cost.cores;
-    h.level += 1;
-    h.power = Math.round(h.power * 1.24);
-    state.score += 85;
-    advanceChallenge('upgrade_any', 1);
-    SFX.upgrade();
-    updateAllUI();
-    saveState();
-    showToast(`${h.name} promoted to Lv.${h.level}!`);
-  }
+    const STORAGE_KEY = 'nexus_siege_save_final_v1';
+    let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
 
-  // Ranked Leaderboard Name Update
-  function updateCommanderName() {
-    const input = document.getElementById('commanderNameInput');
-    const clean = (input.value || '').trim();
-    if (!clean) {
-      SFX.error();
-      showToast('Enter a valid Commander Name!');
-      return;
-    }
-    state.playerName = clean;
-    updateAllUI();
-    saveState();
-    showToast(`Commander Name set to ${clean}`);
-  }
-
-  // Daily Challenges & Faction War
-  function advanceChallenge(id, amt) {
-    const ch = state.challenges.find(c => c.id === id);
-    if (!ch || ch.claimed) return;
-    ch.progress = Math.min(ch.target, ch.progress + amt);
-  }
-
-  function claimChallenge(id) {
-    const ch = state.challenges.find(c => c.id === id);
-    if (!ch || ch.claimed || ch.progress < ch.target) return;
-    ch.claimed = true;
-    state.gold += ch.rewardGold;
-    state.cores += ch.rewardCores;
-    state.score += 120;
-    SFX.victory();
-    updateAllUI();
-    saveState();
-    showToast(`Claimed +${ch.rewardGold} Gold & +${ch.rewardCores} Cores!`);
-  }
-
-  function switchFaction() {
-    state.faction = state.faction === 'AEGIS VANGUARD' ? 'KRYOS SYNDICATE' : 'AEGIS VANGUARD';
-    updateAllUI();
-    saveState();
-    showToast(`Joined ${state.faction}`);
-  }
-
-  function contributeWar() {
-    if (state.gold < 100) {
-      SFX.error();
-      showToast('Need 100 Gold for War Supply!');
-      return;
-    }
-    state.gold -= 100;
-    state.cores += 3;
-    state.score += 50;
-    if (state.faction === 'AEGIS VANGUARD') state.aegisScore += 18;
-    else state.kryosScore += 18;
-    SFX.upgrade();
-    updateAllUI();
-    saveState();
-    showToast('War Supply Delivered! +3 Hero Cores');
-  }
-
-  function resetSave() {
-    const keepMuted = state.muted;
-    localStorage.removeItem(SAVE_KEY);
-    state = JSON.parse(JSON.stringify(defaultState));
-    state.muted = keepMuted;
-    combat.active = false;
-    combat.enemies = [];
-    updateAllUI();
-    saveState();
-    showToast('Progress Reset');
-  }
-
-  // Navigation Tabs
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(`screen-${tab}`).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  // UI Renderers
-  function updateAllUI() {
-    updateAudioButton();
-    const weather = getCurrentWeather();
-    document.getElementById('weatherName').textContent = weather.name;
-    document.getElementById('weatherEffect').textContent = weather.effect;
-
-    document.getElementById('goldVal').textContent = state.gold;
-    document.getElementById('energyVal').textContent = `${state.energy}/${getMaxEnergy()}`;
-    document.getElementById('coreVal').textContent = state.cores;
-    document.getElementById('scoreVal').textContent = state.score;
-    document.getElementById('factionLabel').textContent = state.faction;
-    document.getElementById('waveBadge').textContent = `Wave ${state.wave}`;
-    document.getElementById('defPowerBadge').textContent = `Defense PWR: ${getTotalDefensePower()}`;
-    document.getElementById('squadCountBadge').textContent = `Active Squad: ${state.activeSquadIds.length}/3`;
-
-    const nameInput = document.getElementById('commanderNameInput');
-    if (nameInput && document.activeElement !== nameInput) {
-      nameInput.value = state.playerName;
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateHUD();
     }
 
-    const maxHp = getMaxBaseHp();
-    const curHp = combat.active ? Math.max(0, Math.round(combat.baseHp)) : maxHp;
-    document.getElementById('baseHpText').textContent = `${curHp}/${maxHp}`;
-    document.getElementById('baseHpFill').style.width = `${(curHp / maxHp) * 100}%`;
-    document.getElementById('enemyCountText').textContent = combat.enemies.length + combat.spawnQueue;
-    document.getElementById('battleStateText').textContent = combat.active
-      ? 'COMBAT ACTIVE — Defend the Core!'
-      : 'Standby — Ready to Deploy';
+    function addGold(amount, reason) {
+      state.gold += amount;
+      playTone(760, 0.14, 'triangle', 0.08);
+      saveState();
+      if (reason) showToast(`+${amount} Gold (${reason})!`);
+    }
 
-    const startBtn = document.getElementById('startSiegeBtn');
-    startBtn.disabled = combat.active;
-    startBtn.textContent = combat.active ? 'Siege in Progress...' : `Start Wave ${state.wave} (-15 Energy)`;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
 
-    renderSkills();
-    renderBase();
-    renderHeroes();
-    renderLeaderboard();
-    renderChallenges();
-    renderWar();
-  }
+    function updateHUD() {
+      document.getElementById('hud-gold').textContent = state.gold;
+      document.getElementById('hud-hp').textContent = Math.max(0, Math.floor(state.hp));
+      document.getElementById('hud-wave').textContent = state.wave;
+      document.getElementById('stat-kills').textContent = state.kills;
 
-  function renderSkills() {
-    const grid = document.getElementById('skillsGrid');
-    const squad = getActiveSquadHeroes();
-    grid.innerHTML = squad.map(h => {
-      const cd = combat.skillCooldowns[h.id] || 0;
-      const pct = h.cooldown > 0 ? Math.min(100, (cd / h.cooldown) * 100) : 0;
-      const ready = combat.active && cd <= 0;
-      return `
-        <button class="skill-btn ${ready ? 'ready' : ''}" ${!ready ? 'disabled' : ''} onclick="useHeroSkill('${h.id}')">
-          <div class="cd-overlay" style="height:${pct}%;"></div>
-          <div class="skill-name" style="color:${h.color};">${h.skillName}</div>
-          <div class="skill-sub">${cd > 0 ? cd.toFixed(1) + 's CD' : h.name}</div>
-        </button>
-      `;
-    }).join('');
-  }
+      const turretCost = state.turretLvl * 50;
+      const damageCost = state.damageLvl * 75;
+      const shieldCost = 60;
 
-  function renderBase() {
-    const list = document.getElementById('baseList');
-    list.innerHTML = state.buildings.map(b => {
-      const cost = getBuildingCost(b);
-      return `
-        <div class="item-row">
-          <div class="item-info">
-            <h4>${b.name} <span class="tag">Lv.${b.level}</span></h4>
-            <p>${b.desc}</p>
-          </div>
-          <button class="btn btn-gold btn-sm" ${state.gold < cost ? 'disabled' : ''} onclick="upgradeBuilding('${b.id}')">
-            Upgrade<br>${cost} Gold
-          </button>
-        </div>
-      `;
-    }).join('');
-  }
+      document.getElementById('lvl-turret').textContent = state.turretLvl;
+      document.getElementById('cost-turret').textContent = turretCost;
+      document.getElementById('lvl-damage').textContent = state.damageLvl;
+      document.getElementById('cost-damage').textContent = damageCost;
+      document.getElementById('cost-shield').textContent = shieldCost;
 
-  function renderHeroes() {
-    const list = document.getElementById('heroList');
-    list.innerHTML = state.heroes.map(h => {
-      const cost = getHeroUpgradeCost(h);
-      const canAfford = state.gold >= cost.gold && state.cores >= cost.cores;
-      const isDeployed = state.activeSquadIds.includes(h.id);
-      return `
-        <div class="item-row ${isDeployed ? 'deployed' : ''}">
-          <div class="item-info">
-            <h4 style="color:${h.color};">
-              ${h.name}
-              <span class="tag">Lv.${h.level}</span>
-              ${isDeployed ? '<span class="tag tag-active">DEPLOYED</span>' : ''}
-            </h4>
-            <p><strong>${h.role}</strong> • Power: ${h.power}</p>
-            <p style="margin-top:2px;">${h.skillName}: ${h.skillDesc}</p>
-          </div>
-          <div class="hero-btn-group">
-            <button class="btn ${isDeployed ? 'btn-purple' : 'btn-green'} btn-sm" onclick="toggleHeroDeploy('${h.id}')">
-              ${isDeployed ? 'Remove' : 'Deploy'}
-            </button>
-            <button class="btn btn-primary btn-sm" ${!canAfford ? 'disabled' : ''} onclick="upgradeHero('${h.id}')">
-              Lv Up (${cost.gold}G/${cost.cores}C)
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
+      document.getElementById('upg-turret').classList.toggle('disabled', state.gold < turretCost);
+      document.getElementById('upg-damage').classList.toggle('disabled', state.gold < damageCost);
+      document.getElementById('upg-shield').classList.toggle('disabled', state.gold < shieldCost || state.hp >= state.maxHp);
 
-  function renderLeaderboard() {
-    const list = document.getElementById('leaderboardList');
-    const entries = RIVAL_COMMANDERS.map(r => ({
-      name: r.name,
-      wave: r.wave,
-      score: r.score,
-      isPlayer: false
-    }));
+      const waveBtn = document.getElementById('wave-btn');
+      if (!waveActive) {
+        waveBtn.style.display = 'block';
+        waveBtn.textContent = `▶ Start Wave ${state.wave}`;
+      } else {
+        waveBtn.style.display = 'none';
+      }
 
-    entries.push({
-      name: `${state.playerName} (You)`,
-      wave: state.wave,
-      score: state.score,
-      isPlayer: true
-    });
+      const speedBtn = document.getElementById('speed-btn');
+      speedBtn.textContent = `⏩ Speed: ${state.gameSpeed}x`;
+      speedBtn.classList.toggle('active-mod', state.gameSpeed > 1);
 
-    entries.sort((a, b) => b.score - a.score);
+      const autoBtn = document.getElementById('autowave-btn');
+      autoBtn.textContent = `🔁 Auto-Wave: ${state.autoWave ? 'ON' : 'OFF'}`;
+      autoBtn.classList.toggle('active-mod', state.autoWave);
 
-    const playerRank = entries.findIndex(e => e.isPlayer) + 1;
-    document.getElementById('playerRankBadge').textContent = `Rank #${playerRank}`;
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      soundBtn.textContent = `🔊 Sound Effects: ${soundEnabled ? 'ON' : 'OFF'}`;
 
-    list.innerHTML = entries.map((entry, index) => `
-      <div class="lb-row ${entry.isPlayer ? 'player-row' : ''}">
-        <div class="lb-rank">#${index + 1}</div>
-        <div class="lb-name">${entry.name} <span style="color:var(--text-dim); font-size:10px;">(W${entry.wave})</span></div>
-        <div class="lb-score">${entry.score.toLocaleString()} PTS</div>
-      </div>
-    `).join('');
-  }
+      updateHeroButtons();
+    }
 
-  function renderChallenges() {
-    const list = document.getElementById('challengeList');
-    list.innerHTML = state.challenges.map(c => {
-      const done = c.progress >= c.target;
-      return `
-        <div class="item-row">
-          <div class="item-info">
-            <h4>${c.title} <span class="tag">${c.progress}/${c.target}</span></h4>
-            <p>Reward: +${c.rewardGold} Gold, +${c.rewardCores} Hero Cores</p>
-          </div>
-          <button class="btn btn-green btn-sm" ${(!done || c.claimed) ? 'disabled' : ''} onclick="claimChallenge('${c.id}')">
-            ${c.claimed ? 'Claimed' : (done ? 'Claim' : 'In Progress')}
-          </button>
-        </div>
-      `;
-    }).join('');
-  }
+    function updateHeroButtons() {
+      const novaBtn = document.getElementById('select-nova-btn');
+      novaBtn.textContent = state.activeHero === 'nova' ? 'EQUIPPED' : 'EQUIP';
+      novaBtn.disabled = state.activeHero === 'nova';
 
-  function renderWar() {
-    const total = state.aegisScore + state.kryosScore;
-    const aegisPct = Math.round((state.aegisScore / total) * 100);
-    const kryosPct = 100 - aegisPct;
-    document.getElementById('aegisPct').textContent = aegisPct;
-    document.getElementById('kryosPct').textContent = kryosPct;
-    document.getElementById('aegisBar').style.width = `${aegisPct}%`;
-    document.getElementById('kryosBar').style.width = `${kryosPct}%`;
-  }
+      const titanBtn = document.getElementById('unlock-titan-btn');
+      if (state.titanUnlocked) {
+        titanBtn.textContent = state.activeHero === 'titan' ? 'EQUIPPED' : 'EQUIP';
+        titanBtn.disabled = state.activeHero === 'titan';
+      } else {
+        titanBtn.textContent = '300 Gold';
+        titanBtn.disabled = state.gold < 300;
+      }
 
-  // Main Game Loop
-  let lastTime = performance.now();
-  let energyRegenAccum = 0;
+      const chronoBtn = document.getElementById('unlock-chrono-btn');
+      if (state.chronoUnlocked) {
+        chronoBtn.textContent = state.activeHero === 'chrono' ? 'EQUIPPED' : 'EQUIP';
+        chronoBtn.disabled = state.activeHero === 'chrono';
+      } else {
+        chronoBtn.textContent = '500 Gold';
+        chronoBtn.disabled = state.gold < 500;
+      }
+    }
 
-  function gameLoop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
+    function toggleSpeed() {
+      state.gameSpeed = state.gameSpeed === 1 ? 2 : 1;
+      playTone(520, 0.08);
+      saveState();
+      showToast(`Game Speed set to ${state.gameSpeed}x`);
+    }
 
-    if (state.energy < getMaxEnergy()) {
-      energyRegenAccum += dt;
-      if (energyRegenAccum >= 4) {
-        energyRegenAccum = 0;
-        state.energy = Math.min(getMaxEnergy(), state.energy + 1);
-        document.getElementById('energyVal').textContent = `${state.energy}/${getMaxEnergy()}`;
+    function toggleAutoWave() {
+      state.autoWave = !state.autoWave;
+      playTone(580, 0.08);
+      saveState();
+      showToast(`Auto-Wave ${state.autoWave ? 'Enabled' : 'Disabled'}`);
+      if (state.autoWave && !waveActive) startNextWave();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      updateHUD();
+      showToast(`Sound ${soundEnabled ? 'ON' : 'OFF'}`);
+    }
+
+    function resetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = Object.assign({}, DEFAULT_STATE);
+      enemies = [];
+      projectiles = [];
+      particles = [];
+      waveActive = false;
+      saveState();
+      closeModal('settings-modal');
+      showToast('Progress Reset!');
+    }
+
+    function buyUpgrade(type) {
+      if (type === 'turret') {
+        const cost = state.turretLvl * 50;
+        if (state.gold >= cost) {
+          state.gold -= cost;
+          state.turretLvl++;
+          playTone(640, 0.12);
+          showToast('Pulse Turret Fire Rate Upgraded!');
+        }
+      } else if (type === 'damage') {
+        const cost = state.damageLvl * 75;
+        if (state.gold >= cost) {
+          state.gold -= cost;
+          state.damageLvl++;
+          playTone(680, 0.12);
+          showToast('Plasma Core Damage Upgraded!');
+        }
+      } else if (type === 'shield') {
+        const cost = 60;
+        if (state.gold >= cost && state.hp < state.maxHp) {
+          state.gold -= cost;
+          state.hp = Math.min(state.maxHp, state.hp + 30);
+          playTone(540, 0.12);
+          showToast('Nexus Core Repaired (+30 HP)!');
+        }
+      }
+      saveState();
+    }
+
+    function selectHero(hero) {
+      state.activeHero = hero;
+      saveState();
+      showToast(`Equipped ${hero.toUpperCase()}!`);
+    }
+
+    function unlockTitan() {
+      if (state.titanUnlocked) return selectHero('titan');
+      if (state.gold >= 300) {
+        state.gold -= 300;
+        state.titanUnlocked = true;
+        state.activeHero = 'titan';
+        state.maxHp += 25;
+        state.hp += 25;
         saveState();
+        showToast('Vanguard Titan Unlocked & Equipped!');
       }
     }
 
-    updateCombat(dt);
-    drawArena();
-    requestAnimationFrame(gameLoop);
-  }
-
-  function updateCombat(dt) {
-    const weather = getCurrentWeather();
-
-    // Ambient weather particles
-    combat.weatherDrops.forEach(d => {
-      d.x -= d.speed * dt;
-      d.y += d.speed * 0.35 * dt;
-      if (d.x < 0) d.x = canvas.width;
-      if (d.y > canvas.height) d.y = 0;
-    });
-
-    const dx = combat.heroTarget.x - combat.heroPos.x;
-    const dy = combat.heroTarget.y - combat.heroPos.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 2) {
-      combat.heroPos.x += (dx / dist) * Math.min(dist, 150 * dt);
-      combat.heroPos.y += (dy / dist) * Math.min(dist, 150 * dt);
-    }
-
-    combat.particles.forEach(p => {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.life -= dt;
-    });
-    combat.particles = combat.particles.filter(p => p.life > 0);
-
-    if (!combat.active) return;
-
-    let cdChanged = false;
-    for (const k of Object.keys(combat.skillCooldowns)) {
-      if (combat.skillCooldowns[k] > 0) {
-        combat.skillCooldowns[k] = Math.max(0, combat.skillCooldowns[k] - dt);
-        cdChanged = true;
-      }
-    }
-    if (cdChanged) renderSkills();
-
-    if (combat.overchargeTimer > 0) combat.overchargeTimer -= dt;
-
-    if (combat.spawnQueue > 0) {
-      combat.spawnTimer -= dt;
-      if (combat.spawnTimer <= 0) {
-        spawnEnemy();
-        combat.spawnQueue--;
-        combat.spawnTimer = 1.15;
+    function unlockChrono() {
+      if (state.chronoUnlocked) return selectHero('chrono');
+      if (state.gold >= 500) {
+        state.gold -= 500;
+        state.chronoUnlocked = true;
+        state.activeHero = 'chrono';
+        saveState();
+        showToast('Chrono Striker Unlocked & Equipped!');
       }
     }
 
-    const getTargetEnemy = () => {
-      if (combat.focusEnemyId) {
-        const focused = combat.enemies.find(e => e.id === combat.focusEnemyId);
-        if (focused) return focused;
-        combat.focusEnemyId = null;
-      }
-      return combat.enemies.reduce((best, cur) => (!best || cur.x < best.x ? cur : best), null);
-    };
+    function openModal(id) {
+      if (id === 'daily-modal') renderDailyModal();
+      if (id === 'quest-modal') renderQuests();
+      if (id === 'hero-modal') updateHeroButtons();
+      if (id === 'settings-modal') updateHUD();
+      document.getElementById(id).classList.add('active');
+    }
 
-    const baseRate = combat.overchargeTimer > 0 ? 0.38 : 0.75;
-    const turretRate = baseRate * weather.turretRateMult;
-    combat.turretTimer += dt;
-    if (combat.turretTimer >= turretRate && combat.enemies.length > 0) {
-      combat.turretTimer = 0;
-      const target = getTargetEnemy();
-      if (target) {
-        combat.projectiles.push({
-          x: 64, y: 140,
-          target,
-          speed: 340,
-          damage: getTurretDamage(),
-          color: '#22d3ee'
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    const DAILY_REWARDS = [100, 150, 200, 250, 350, 500, 750];
+    function renderDailyModal() {
+      const grid = document.getElementById('daily-grid');
+      grid.innerHTML = '';
+      DAILY_REWARDS.forEach((amt, idx) => {
+        const day = idx + 1;
+        const div = document.createElement('div');
+        div.className = 'day-box' + (day < state.dailyDay ? ' claimed' : (day === state.dailyDay ? ' today' : ''));
+        div.innerHTML = `<strong>Day ${day}</strong><br>🪙 ${amt}`;
+        grid.appendChild(div);
+      });
+      const btn = document.getElementById('claim-daily-btn');
+      btn.disabled = state.dailyClaimed;
+      btn.textContent = state.dailyClaimed ? 'Claimed Today' : `Claim +${DAILY_REWARDS[state.dailyDay - 1]} Gold`;
+    }
+
+    function claimDailyReward() {
+      if (state.dailyClaimed) return;
+      const reward = DAILY_REWARDS[state.dailyDay - 1] || 100;
+      state.dailyClaimed = true;
+      state.dailyDay = (state.dailyDay % 7) + 1;
+      addGold(reward, 'Daily Streak');
+      renderDailyModal();
+    }
+
+    function spinWheel() {
+      const btn = document.getElementById('spin-btn');
+      const icon = document.getElementById('spin-icon');
+      if (state.spunToday) {
+        showToast('Already spun today!');
+        return;
+      }
+      btn.disabled = true;
+      icon.textContent = '⏳';
+      playTone(420, 0.25);
+      setTimeout(() => {
+        const prizes = [100, 150, 250, 500];
+        const won = prizes[Math.floor(Math.random() * prizes.length)];
+        state.spunToday = true;
+        icon.textContent = '🎉';
+        addGold(won, 'Lucky Spin');
+        btn.textContent = `Won +${won} Gold!`;
+      }, 650);
+    }
+
+    function renderQuests() {
+      const list = document.getElementById('quest-list');
+      const totalUpgrades = (state.turretLvl - 1) + (state.damageLvl - 1);
+      const killReady = state.kills >= 10 && !state.questKillsClaimed;
+      const waveReady = state.wave >= 3 && !state.questWaveClaimed;
+      const upgReady = totalUpgrades >= 3 && !state.questUpgradeClaimed;
+
+      list.innerHTML = `
+        <div class="quest-item">
+          <div class="quest-info">
+            <h4>Defeat 10 Enemies (${Math.min(state.kills, 10)}/10)</h4>
+            <p>Reward: +150 Gold</p>
+          </div>
+          <button class="claim-mini" ${killReady ? '' : 'disabled'} onclick="claimQuest('kills')">
+            ${state.questKillsClaimed ? 'Done' : 'Claim'}
+          </button>
+        </div>
+        <div class="quest-item">
+          <div class="quest-info">
+            <h4>Reach Wave 3 (Wave ${state.wave}/3)</h4>
+            <p>Reward: +250 Gold</p>
+          </div>
+          <button class="claim-mini" ${waveReady ? '' : 'disabled'} onclick="claimQuest('wave')">
+            ${state.questWaveClaimed ? 'Done' : 'Claim'}
+          </button>
+        </div>
+        <div class="quest-item">
+          <div class="quest-info">
+            <h4>Perform 3 Upgrades (${Math.min(totalUpgrades, 3)}/3)</h4>
+            <p>Reward: +200 Gold</p>
+          </div>
+          <button class="claim-mini" ${upgReady ? '' : 'disabled'} onclick="claimQuest('upgrade')">
+            ${state.questUpgradeClaimed ? 'Done' : 'Claim'}
+          </button>
+        </div>
+      `;
+    }
+
+    function claimQuest(type) {
+      const totalUpgrades = (state.turretLvl - 1) + (state.damageLvl - 1);
+      if (type === 'kills' && state.kills >= 10 && !state.questKillsClaimed) {
+        state.questKillsClaimed = true;
+        addGold(150, 'Quest Complete');
+      } else if (type === 'wave' && state.wave >= 3 && !state.questWaveClaimed) {
+        state.questWaveClaimed = true;
+        addGold(250, 'Achievement');
+      } else if (type === 'upgrade' && totalUpgrades >= 3 && !state.questUpgradeClaimed) {
+        state.questUpgradeClaimed = true;
+        addGold(200, 'Engineer Quest');
+      }
+      renderQuests();
+    }
+
+    const canvas = document.getElementById('battleCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let enemies = [];
+    let projectiles = [];
+    let particles = [];
+    let waveActive = false;
+    let enemiesToSpawn = 0;
+    let spawnTimer = 0;
+    let fireTimer = 0;
+    let orbitalCooldown = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function startNextWave() {
+      if (waveActive) return;
+      waveActive = true;
+      enemiesToSpawn = 5 + state.wave * 3;
+      spawnTimer = 0;
+      playTone(460, 0.15);
+      updateHUD();
+      showToast(`Wave ${state.wave} Incoming!`);
+    }
+
+    function triggerHeroAbility() {
+      if (orbitalCooldown > 0) {
+        showToast(`Orbital Strike recharging (${Math.ceil(orbitalCooldown / 60)}s)`);
+        return;
+      }
+      if (enemies.length === 0) {
+        showToast('No enemies on battlefield!');
+        return;
+      }
+      orbitalCooldown = 540;
+      playTone(220, 0.35, 'sawtooth', 0.08);
+      enemies.forEach(e => {
+        e.hp -= 65 + state.damageLvl * 22;
+        createExplosion(e.x, e.y, '#38bdf8');
+      });
+      showToast('⚡ ORBITAL STRIKE DEPLOYED!');
+    }
+
+    function createExplosion(x, y, color) {
+      for (let i = 0; i < 8; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 5,
+          vy: (Math.random() - 0.5) * 5,
+          life: 24,
+          color
         });
       }
     }
 
-    combat.heroAtkTimer += dt;
-    if (combat.heroAtkTimer >= 0.65 && combat.enemies.length > 0) {
-      combat.heroAtkTimer = 0;
-      const target = getTargetEnemy();
-      if (target) {
-        const squadDmg = getActiveSquadHeroes().reduce((s, h) => s + h.power, 0) * 0.14;
-        combat.projectiles.push({
-          x: combat.heroPos.x, y: combat.heroPos.y,
-          target,
-          speed: 310,
-          damage: squadDmg,
-          color: '#a855f7'
-        });
-      }
-    }
-
-    combat.projectiles.forEach(pr => {
-      if (!pr.target || pr.target.hp <= 0) {
-        pr.dead = true;
-        return;
-      }
-      const pdx = pr.target.x - pr.x;
-      const pdy = pr.target.y - pr.y;
-      const pdist = Math.hypot(pdx, pdy);
-      if (pdist < 10) {
-        damageEnemy(pr.target, pr.damage);
-        spawnParticles(pr.x, pr.y, pr.color, 4);
-        pr.dead = true;
-      } else {
-        pr.x += (pdx / pdist) * pr.speed * dt;
-        pr.y += (pdy / pdist) * pr.speed * dt;
-      }
-    });
-    combat.projectiles = combat.projectiles.filter(pr => !pr.dead);
-
-    const barrierX = 76;
-    combat.enemies.forEach(en => {
-      if (en.stunTimer > 0) {
-        en.stunTimer -= dt;
-        return;
-      }
-      if (en.x > barrierX) {
-        en.x -= en.speed * dt;
-      } else {
-        en.atkTimer += dt;
-        if (en.atkTimer >= 1.1) {
-          en.atkTimer = 0;
-          combat.baseHp -= en.damage;
-          spawnParticles(barrierX, en.y, '#ef4444', 6);
-        }
-      }
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      shootAt(e.clientX - rect.left, e.clientY - rect.top);
     });
 
-    combat.enemies = combat.enemies.filter(en => en.hp > 0);
-
-    const maxHp = combat.maxBaseHp;
-    const curHp = Math.max(0, Math.round(combat.baseHp));
-    document.getElementById('baseHpText').textContent = `${curHp}/${maxHp}`;
-    document.getElementById('baseHpFill').style.width = `${(curHp / maxHp) * 100}%`;
-    document.getElementById('enemyCountText').textContent = combat.enemies.length + combat.spawnQueue;
-    document.getElementById('scoreVal').textContent = state.score;
-
-    if (combat.baseHp <= 0) {
-      combat.active = false;
-      combat.enemies = [];
-      combat.projectiles = [];
-      SFX.defeat();
-      updateAllUI();
-      saveState();
-      showToast('Nexus Core Breached! Upgrade Base & Retry.');
-      return;
-    }
-
-    if (combat.spawnQueue === 0 && combat.enemies.length === 0) {
-      combat.active = false;
-      const baseGold = 140 + state.wave * 35;
-      const totalGold = Math.round(baseGold * getGoldMultiplier());
-      const coreGain = state.wave % 2 === 0 ? 3 : 2;
-      const waveScore = weather.id === 'cryo_fog' ? Math.round((220 + state.wave * 45) * 1.1) : (220 + state.wave * 45);
-
-      state.gold += totalGold;
-      state.cores += coreGain;
-      state.score += waveScore;
-      state.wave += 1;
-
-      // Rotate Dynamic Weather Modifier every 2 waves
-      if (state.wave % 2 === 1) {
-        state.weatherIndex = (state.weatherIndex + 1) % WEATHER_MODIFIERS.length;
-      }
-
-      if (state.faction === 'AEGIS VANGUARD') state.aegisScore += 12;
-      else state.kryosScore += 12;
-
-      advanceChallenge('win_siege', 1);
-      SFX.victory();
-      updateAllUI();
-      saveState();
-      showToast(`Victory! +${totalGold}G, +${coreGain} Cores, +${waveScore} PTS`);
-    }
-  }
-
-  function drawArena() {
-    const weather = getCurrentWeather();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Dynamic Weather Tint Overlay
-    if (weather.id !== 'clear') {
-      ctx.fillStyle = weather.tint;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-      combat.weatherDrops.forEach(d => {
-        ctx.fillRect(d.x, d.y, weather.id === 'solar_storm' ? 8 : 3, 1.5);
+    function shootAt(tx, ty) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height - 45;
+      const angle = Math.atan2(ty - cy, tx - cx);
+      playTone(880, 0.05, 'square', 0.025);
+      projectiles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * 9.5,
+        vy: Math.sin(angle) * 9.5,
+        dmg: 18 + state.damageLvl * 12
       });
     }
 
-    // Grid
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < canvas.width; x += 30) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    function stepSimulation() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height - 45;
+
+      if (waveActive && enemiesToSpawn > 0) {
+        spawnTimer++;
+        if (spawnTimer >= Math.max(24, 65 - state.wave * 3)) {
+          spawnTimer = 0;
+          enemiesToSpawn--;
+          const isBoss = enemiesToSpawn === 0 && state.wave % 3 === 0;
+          enemies.push({
+            x: 30 + Math.random() * (canvas.width - 60),
+            y: -20,
+            radius: isBoss ? 22 : 14,
+            hp: (isBoss ? 180 : 35) + state.wave * 18,
+            maxHp: (isBoss ? 180 : 35) + state.wave * 18,
+            speed: isBoss ? 0.65 : 1.0 + Math.min(1.5, state.wave * 0.08),
+            reward: isBoss ? 80 : 15,
+            color: isBoss ? '#f43f5e' : '#f97316'
+          });
+        }
+      }
+
+      if (enemies.length > 0) {
+        fireTimer++;
+        const chronoMult = state.activeHero === 'chrono' ? 0.75 : 1;
+        const fireRate = Math.max(8, Math.floor((42 - state.turretLvl * 4) * chronoMult));
+        if (fireTimer >= fireRate) {
+          fireTimer = 0;
+          let closest = enemies[0];
+          let minDist = Infinity;
+          enemies.forEach(en => {
+            const d = Math.hypot(en.x - cx, en.y - cy);
+            if (d < minDist) { minDist = d; closest = en; }
+          });
+          if (closest) shootAt(closest.x, closest.y);
+        }
+      }
+
+      if (orbitalCooldown > 0) orbitalCooldown--;
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
+          projectiles.splice(i, 1);
+          continue;
+        }
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const en = enemies[j];
+          if (Math.hypot(p.x - en.x, p.y - en.y) < en.radius + 5) {
+            en.hp -= p.dmg;
+            createExplosion(p.x, p.y, '#22d3ee');
+            projectiles.splice(i, 1);
+            break;
+          }
+        }
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        if (en.hp <= 0) {
+          createExplosion(en.x, en.y, en.color);
+          state.kills++;
+          let mult = 1;
+          if (state.titanUnlocked) mult += 0.1;
+          if (state.chronoUnlocked) mult += 0.15;
+          state.gold += Math.ceil(en.reward * mult);
+          saveState();
+          enemies.splice(i, 1);
+          continue;
+        }
+
+        const angle = Math.atan2(cy - en.y, cx - en.x);
+        en.x += Math.cos(angle) * en.speed;
+        en.y += Math.sin(angle) * en.speed;
+
+        if (Math.hypot(en.x - cx, en.y - cy) < en.radius + 24) {
+          state.hp -= 15;
+          playTone(160, 0.2, 'sawtooth', 0.08);
+          createExplosion(en.x, en.y, '#ef4444');
+          enemies.splice(i, 1);
+          if (state.hp <= 0) {
+            state.hp = state.maxHp;
+            enemies = [];
+            waveActive = false;
+            showToast('Nexus Breached! Core Restored.');
+          }
+          saveState();
+        }
+      }
+
+      if (waveActive && enemiesToSpawn === 0 && enemies.length === 0) {
+        waveActive = false;
+        const clearBonus = 40 + state.wave * 10;
+        state.wave++;
+        addGold(clearBonus, 'Wave Cleared');
+        if (state.autoWave) {
+          setTimeout(() => { if (!waveActive) startNextWave(); }, 600);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
     }
-    for (let y = 0; y < canvas.height; y += 30) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-    }
 
-    // Defense Shield Wall
-    ctx.strokeStyle = combat.overchargeTimer > 0 ? '#22c55e' : '#38bdf8';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(72, 20);
-    ctx.lineTo(72, canvas.height - 20);
-    ctx.stroke();
+    function drawFrame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Base Citadel
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.fillRect(14, 90, 46, 100);
-    ctx.strokeRect(14, 90, 46, 100);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
 
-    // Turret
-    ctx.fillStyle = '#22d3ee';
-    ctx.beginPath();
-    ctx.arc(58, 140, 10, 0, Math.PI * 2);
-    ctx.fill();
+      const cx = canvas.width / 2;
+      const cy = canvas.height - 45;
 
-    // Hero Squad
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-    ctx.beginPath();
-    ctx.arc(combat.heroPos.x, combat.heroPos.y, 22, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(combat.heroPos.x, combat.heroPos.y, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 9px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('SQUAD', combat.heroPos.x, combat.heroPos.y - 16);
-
-    // Enemies
-    combat.enemies.forEach(en => {
-      ctx.fillStyle = en.stunTimer > 0 ? '#60a5fa' : (en.isBoss ? '#f43f5e' : '#ef4444');
       ctx.beginPath();
-      ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = state.activeHero === 'chrono' ? '#a855f7' : (state.activeHero === 'titan' ? '#f59e0b' : '#0ea5e9');
       ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#bae6fd';
+      ctx.stroke();
 
-      if (combat.focusEnemyId === en.id) {
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2;
+      projectiles.forEach(p => {
         ctx.beginPath();
-        ctx.arc(en.x, en.y, en.radius + 5, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#22d3ee';
+        ctx.fill();
+      });
 
-      const w = en.radius * 2.2;
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(en.x - w / 2, en.y - en.radius - 9, w, 4);
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(en.x - w / 2, en.y - en.radius - 9, w * Math.max(0, en.hp / en.maxHp), 4);
-    });
+      enemies.forEach(en => {
+        ctx.beginPath();
+        ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2);
+        ctx.fillStyle = en.color;
+        ctx.fill();
 
-    // Projectiles
-    combat.projectiles.forEach(pr => {
-      ctx.fillStyle = pr.color;
-      ctx.beginPath();
-      ctx.arc(pr.x, pr.y, 4, 0, Math.PI * 2);
-      ctx.fill();
-    });
+        const bw = en.radius * 2;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(en.x - en.radius, en.y - en.radius - 8, bw, 4);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(en.x - en.radius, en.y - en.radius - 8, bw * Math.max(0, en.hp / en.maxHp), 4);
+      });
 
-    // Particles
-    combat.particles.forEach(p => {
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = Math.max(0, p.life * 2);
-      ctx.fillRect(p.x, p.y, 3, 3);
-      ctx.globalAlpha = 1;
-    });
-  }
-
-  // Initialize Game
-  updateAllUI();
-  requestAnimationFrame(gameLoop);
-</script>
-<!-- NEXUS ENGAGEMENT HUD & ULTIMATE SYSTEM -->
-<div id="nexus-hud-root"></div>
-<script>
-(function() {
-    if (window.NexusEngagementHUD) return;
-
-    const HUD = {
-        storageKey: 'nexus_engagement_hud_v2',
-        state: {
-            xp: 0,
-            level: 1,
-            streak: 1,
-            lastDailyClaim: null,
-            lastSpinClaim: null,
-            spinsAvailable: 1,
-            activeBuff: null, // { type: 'gold', expires: timestamp }
-            quests: [
-                { id: 'q_waves', title: 'Complete 3 Siege Waves', progress: 0, target: 3, rewardGold: 500, rewardXp: 200, claimed: false },
-                { id: 'q_upgrade', title: 'Upgrade Any Base Structure', progress: 0, target: 1, rewardGold: 400, rewardXp: 150, claimed: false },
-                { id: 'q_skills', title: 'Activate 5 Squad Skills', progress: 0, target: 5, rewardGold: 600, rewardXp: 250, claimed: false }
-            ],
-            achievements: [
-                { id: 'a_first_login', title: 'Commander Online', desc: 'Log into Nexus Command', rewardGold: 250, rewardXp: 100, unlocked: true, claimed: false },
-                { id: 'a_streak_3', title: 'Dedicated Tactician', desc: 'Reach a 3-day login streak', rewardGold: 1000, rewardXp: 300, unlocked: false, claimed: false },
-                { id: 'a_lvl_5', title: 'Veteran Strategist', desc: 'Reach Commander Level 5', rewardGold: 2000, rewardXp: 600, unlocked: false, claimed: false },
-                { id: 'a_high_roller', title: 'Fortune Favors', desc: 'Win a jackpot on the Lucky Wheel', rewardGold: 1500, rewardXp: 400, unlocked: false, claimed: false }
-            ]
-        },
-
-        init: function() {
-            this.loadState();
-            this.checkStreak();
-            this.checkBuffExpiry();
-            this.injectStyles();
-            this.renderHUD();
-            this.hookExistingSystems();
-            this.startTicker();
-        },
-
-        loadState: function() {
-            try {
-                const saved = localStorage.getItem(this.storageKey);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    this.state = Object.assign(this.state, parsed);
-                }
-            } catch (e) {}
-        },
-
-        saveState: function() {
-            try {
-                localStorage.setItem(this.storageKey, JSON.stringify(this.state));
-            } catch (e) {}
-            this.updateHUDDisplay();
-        },
-
-        checkStreak: function() {
-            const today = new Date().toDateString();
-            const yesterday = new Date(Date.now() - 86400000).toDateString();
-            if (this.state.lastDailyClaim && this.state.lastDailyClaim !== today && this.state.lastDailyClaim !== yesterday) {
-                this.state.streak = 1;
-            }
-            if (this.state.streak >= 3) {
-                this.unlockAchievement('a_streak_3');
-            }
-        },
-
-        checkBuffExpiry: function() {
-            if (this.state.activeBuff && Date.now() > this.state.activeBuff.expires) {
-                this.state.activeBuff = null;
-                this.toast("⚡ Tactical Buff Expired!");
-                this.saveState();
-            }
-        },
-
-        startTicker: function() {
-            setInterval(() => {
-                this.checkBuffExpiry();
-                if (document.getElementById('nx-modal-overlay').style.display === 'flex') {
-                    this.refreshActiveModal();
-                }
-            }, 10000);
-        },
-
-        addRewards: function(gold, xp) {
-            let finalGold = gold;
-            if (this.state.activeBuff && this.state.activeBuff.type === 'gold') {
-                finalGold = Math.round(finalGold * 1.5);
-                this.toast(`🔥 Buff Active! +50% Gold Bonus Applied!`);
-            }
-
-            if (finalGold > 0) {
-                if (window.NexusMaster && typeof window.NexusMaster.addGold === 'function') {
-                    window.NexusMaster.addGold(finalGold);
-                } else {
-                    if (typeof window.gold === 'number') window.gold += finalGold;
-                    if (window.gameState && typeof window.gameState.gold === 'number') window.gameState.gold += finalGold;
-                }
-            }
-            if (xp > 0) {
-                this.state.xp += xp;
-                while (this.state.xp >= this.state.level * 500) {
-                    this.state.xp -= this.state.level * 500;
-                    this.state.level += 1;
-                    this.toast(`⚡ LEVEL UP! Commander Level ${this.state.level}`);
-                    if (this.state.level >= 5) {
-                        this.unlockAchievement('a_lvl_5');
-                    }
-                }
-            }
-            this.saveState();
-        },
-
-        unlockAchievement: function(id) {
-            const ach = this.state.achievements.find(a => a.id === id);
-            if (ach && !ach.unlocked) {
-                ach.unlocked = true;
-                this.toast(`🏆 Achievement Unlocked: ${ach.title}!`);
-                this.saveState();
-            }
-        },
-
-        recordProgress: function(questId, amount = 1) {
-            const q = this.state.quests.find(item => item.id === questId);
-            if (q && !q.claimed) {
-                q.progress = Math.min(q.target, q.progress + amount);
-                if (q.progress >= q.target) {
-                    this.toast(`🔔 Quest Ready: ${q.title}`);
-                }
-                this.saveState();
-                this.refreshActiveModal();
-            }
-        },
-
-        hookExistingSystems: function() {
-            if (window.NexusMaster && typeof window.NexusMaster.recordAction === 'function') {
-                const origRecord = window.NexusMaster.recordAction.bind(window.NexusMaster);
-                window.NexusMaster.recordAction = (actionId, amount = 1) => {
-                    origRecord(actionId, amount);
-                    if (actionId === 'win_matches') this.recordProgress('q_waves', amount);
-                    if (actionId === 'upgrade_struct') this.recordProgress('q_upgrade', amount);
-                };
-            }
-        },
-
-        refreshActiveModal: function() {
-            const overlay = document.getElementById('nx-modal-overlay');
-            if (overlay && overlay.style.display === 'flex') {
-                this.openModal(this.activeTab);
-            }
-        },
-
-        injectStyles: function() {
-            if (document.getElementById('nx-hud-styles')) return;
-            const style = document.createElement('style');
-            style.id = 'nx-hud-styles';
-            style.textContent = `
-                #nx-floating-bar {
-                    position: fixed; bottom: 65px; left: 50%; transform: translateX(-50%);
-                    z-index: 99990; display: flex; align-items: center; gap: 4px;
-                    background: rgba(10, 15, 30, 0.95); border: 2px solid #0ea5e9;
-                    border-radius: 999px; padding: 4px 8px;
-                    box-shadow: 0 0 25px rgba(14, 165, 233, 0.4);
-                    font-family: system-ui, -apple-system, sans-serif;
-                    max-width: 98vw; overflow-x: auto;
-                }
-                .nx-lvl-pill {
-                    background: linear-gradient(135deg, #0284c7, #2563eb);
-                    color: #fff; font-size: 11px; font-weight: 800;
-                    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
-                    display: flex; flex-direction: column; align-items: center; min-width: 50px;
-                    border: 1px solid #7dd3fc; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-                }
-                .nx-xp-track {
-                    width: 100%; height: 4px; background: rgba(0,0,0,0.6);
-                    border-radius: 2px; margin-top: 3px; overflow: hidden; border: 1px inset rgba(255,255,255,0.1);
-                }
-                .nx-xp-fill {
-                    height: 100%; background: linear-gradient(90deg, #fef08a, #f59e0b); width: 0%; transition: width 0.4s ease;
-                }
-                .nx-hud-btn {
-                    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
-                    border-radius: 999px; padding: 5px 8px; font-size: 11px; font-weight: 700;
-                    cursor: pointer; white-space: nowrap; position: relative;
-                    display: flex; align-items: center; gap: 4px; text-transform: uppercase;
-                    letter-spacing: 0.5px;
-                }
-                .nx-hud-btn:hover { background: #334155; border-color: #38bdf8; }
-                .nx-hud-btn:active { transform: scale(0.95); }
-                .nx-badge {
-                    width: 7px; height: 7px; background: #ef4444; border-radius: 50%;
-                    display: none; box-shadow: 0 0 8px #ef4444; position: absolute; top: 4px; right: 6px;
-                }
-                #nx-modal-overlay {
-                    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9);
-                    z-index: 99995; display: none; align-items: center; justify-content: center;
-                    padding: 12px; font-family: system-ui, -apple-system, sans-serif;
-                }
-                .nx-modal-card {
-                    background: #0f172a; border: 2px solid #0ea5e9; border-radius: 16px;
-                    width: 100%; max-width: 420px; max-height: 85vh; display: flex;
-                    flex-direction: column; color: #f1f5f9; overflow: hidden;
-                    box-shadow: 0 0 40px rgba(14, 165, 233, 0.3);
-                }
-                .nx-modal-header {
-                    display: flex; justify-content: space-between; align-items: center;
-                    padding: 12px 16px; background: linear-gradient(90deg, #1e293b, #0f172a);
-                    border-bottom: 2px solid #334155;
-                }
-                .nx-modal-tabs {
-                    display: flex; background: #020617; border-bottom: 1px solid #334155;
-                }
-                .nx-tab-btn {
-                    flex: 1; padding: 12px 6px; background: transparent; border: none;
-                    color: #94a3b8; font-size: 11px; font-weight: 800; cursor: pointer;
-                    border-bottom: 3px solid transparent; text-transform: uppercase;
-                }
-                .nx-tab-btn.active {
-                    color: #38bdf8; border-bottom-color: #0ea5e9; background: rgba(14, 165, 233, 0.1);
-                }
-                .nx-modal-body {
-                    padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-                }
-                .nx-item-row {
-                    background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-                    padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-                }
-                .nx-claim-btn {
-                    background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
-                    border: none; border-radius: 6px; padding: 8px 14px; font-size: 11px;
-                    font-weight: 900; cursor: pointer; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
-                }
-                .nx-claim-btn:hover { filter: brightness(1.1); }
-                .nx-claim-btn:active { transform: scale(0.95); }
-                .nx-claim-btn:disabled {
-                    background: #334155; color: #64748b; cursor: not-allowed; box-shadow: none;
-                }
-                .nx-close-btn {
-                    background: #334155; border: 1px solid #475569; color: #cbd5e1;
-                    width: 30px; height: 30px; border-radius: 50%; font-size: 18px;
-                    font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;
-                }
-                .nx-close-btn:hover { background: #ef4444; border-color: #f87171; color: white; }
-                #nx-hud-toast {
-                    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-                    background: #0f172a; border: 2px solid #fbbf24; color: #fef08a;
-                    padding: 10px 20px; border-radius: 12px; font-size: 13px; font-weight: 800;
-                    z-index: 99999; display: none; box-shadow: 0 10px 25px rgba(251, 191, 36, 0.4);
-                    text-align: center; max-width: 90vw; animation: nx-bounce 0.5s ease;
-                }
-                @keyframes nx-bounce {
-                    0% { transform: translate(-50%, -20px); opacity: 0; }
-                    100% { transform: translate(-50%, 0); opacity: 1; }
-                }
-                .nx-wheel-container {
-                    display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 10px;
-                }
-                .nx-wheel {
-                    width: 180px; height: 180px; border-radius: 50%; border: 6px solid #38bdf8;
-                    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
-                    background: conic-gradient(#f59e0b 0deg 90deg, #ec4899 90deg 180deg, #8b5cf6 180deg 270deg, #10b981 270deg 360deg);
-                    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1);
-                }
-                .nx-wheel-pointer {
-                    width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
-                    border-bottom: 20px solid #f8fafc; position: absolute; top: -5px; z-index: 2;
-                    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-                }
-                .nx-wheel-sector {
-                    position: absolute; width: 50%; height: 50%; transform-style: preserve-3d;
-                    transform-origin: bottom right; display: flex; align-items: center; justify-content: flex-start;
-                }
-            `;
-            document.head.appendChild(style);
-        },
-
-        renderHUD: function() {
-            const root = document.getElementById('nexus-hud-root');
-            root.innerHTML = `
-                <div id="nx-hud-toast"></div>
-                <div id="nx-floating-bar">
-                    <div class="nx-lvl-pill" id="nx-lvl-trigger" title="View Quests">
-                        <span id="nx-lvl-text" style="font-size:10px;">LVL 1</span>
-                        <div class="nx-xp-track"><div class="nx-xp-fill" id="nx-xp-bar"></div></div>
-                    </div>
-                    <button class="nx-hud-btn" data-tab="daily">
-                        📅 Daily <span class="nx-badge" id="nx-badge-daily"></span>
-                    </button>
-                    <button class="nx-hud-btn" data-tab="spin">
-                        🎡 Spin <span class="nx-badge" id="nx-badge-spin"></span>
-                    </button>
-                    <button class="nx-hud-btn" data-tab="quests">
-                        ⚔️ Quests <span class="nx-badge" id="nx-badge-quests"></span>
-                    </button>
-                    <button class="nx-hud-btn" data-tab="achievements">
-                        🏆 Achiev. <span class="nx-badge" id="nx-badge-ach"></span>
-                    </button>
-                </div>
-                <div id="nx-modal-overlay">
-                    <div class="nx-modal-card">
-                        <div class="nx-modal-header">
-                            <span style="font-weight:900; font-size:15px; color:#38bdf8; letter-spacing:1px;">COMMANDER HQ</span>
-                            <button class="nx-close-btn" id="nx-modal-close">&times;</button>
-                        </div>
-                        <div class="nx-modal-tabs">
-                            <button class="nx-tab-btn" data-tab="daily">Daily Login</button>
-                            <button class="nx-tab-btn" data-tab="spin">Fortune Wheel</button>
-                            <button class="nx-tab-btn" data-tab="quests">Quest Log</button>
-                            <button class="nx-tab-btn" data-tab="achievements">Hall of Fame</button>
-                        </div>
-                        <div class="nx-modal-body" id="nx-modal-content"></div>
-                    </div>
-                </div>
-            `;
-
-            document.querySelectorAll('#nx-floating-bar .nx-hud-btn, .nx-tab-btn').forEach(btn => {
-                btn.addEventListener('click', () => this.openModal(btn.getAttribute('data-tab')));
-            });
-            document.getElementById('nx-lvl-trigger').addEventListener('click', () => this.openModal('quests'));
-            document.getElementById('nx-modal-close').addEventListener('click', () => this.closeModal());
-            document.getElementById('nx-modal-overlay').addEventListener('click', (e) => {
-                if (e.target.id === 'nx-modal-overlay') this.closeModal();
-            });
-
-            this.updateHUDDisplay();
-        },
-
-        updateHUDDisplay: function() {
-            const xpNeeded = this.state.level * 500;
-            const pct = Math.min(100, Math.round((this.state.xp / xpNeeded) * 100));
-            document.getElementById('nx-lvl-text').textContent = `LVL ${this.state.level}`;
-            document.getElementById('nx-xp-bar').style.width = `${pct}%`;
-
-            const today = new Date().toDateString();
-            const canDaily = this.state.lastDailyClaim !== today;
-            const canSpin = this.state.spinsAvailable > 0;
-            const hasQuest = this.state.quests.some(q => q.progress >= q.target && !q.claimed);
-            const hasAch = this.state.achievements.some(a => a.unlocked && !a.claimed);
-
-            document.getElementById('nx-badge-daily').style.display = canDaily ? 'inline-block' : 'none';
-            document.getElementById('nx-badge-spin').style.display = canSpin ? 'inline-block' : 'none';
-            document.getElementById('nx-badge-quests').style.display = hasQuest ? 'inline-block' : 'none';
-            document.getElementById('nx-badge-ach').style.display = hasAch ? 'inline-block' : 'none';
-        },
-
-        openModal: function(tab) {
-            this.activeTab = tab;
-            const overlay = document.getElementById('nx-modal-overlay');
-            const content = document.getElementById('nx-modal-content');
-            overlay.style.display = 'flex';
-
-            document.querySelectorAll('.nx-tab-btn').forEach(b => {
-                b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-            });
-
-            if (tab === 'daily') {
-                const today = new Date().toDateString();
-                const claimed = this.state.lastDailyClaim === today;
-                const bonusGold = 600 + (this.state.streak * 150);
-                content.innerHTML = `
-                    <div style="background:rgba(56, 189, 248, 0.1); border:1px dashed #38bdf8; padding:10px; border-radius:8px; text-align:center; font-size:12px; font-weight:700; color:#38bdf8;">
-                        🔥 Current Login Streak: Day ${this.state.streak}
-                    </div>
-                    <div class="nx-item-row">
-                        <div>
-                            <div style="font-weight:900; font-size:14px;">Daily Supply Drop</div>
-                            <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Reward: +${bonusGold} Gold, +200 XP</div>
-                        </div>
-                        <button class="nx-claim-btn" id="nx-claim-daily" ${claimed ? 'disabled' : ''}>
-                            ${claimed ? 'Claimed' : 'Claim Drop'}
-                        </button>
-                    </div>
-                    <div style="font-size:11px; color:#64748b; text-align:center; margin-top:10px;">
-                        Maintain your streak daily to maximize supply drops and trigger tactical buffs!
-                    </div>
-                `;
-                const btn = document.getElementById('nx-claim-daily');
-                if (btn && !claimed) {
-                    btn.onclick = () => {
-                        this.state.lastDailyClaim = today;
-                        this.state.streak += 1;
-                        this.state.spinsAvailable = Math.min(3, this.state.spinsAvailable + 1);
-                        this.addRewards(bonusGold, 200);
-                        this.toast(`🎉 Claimed +${bonusGold} Gold & Free Spin!`);
-                        this.openModal('daily');
-                    };
-                }
-            } else if (tab === 'spin') {
-                const canSpin = this.state.spinsAvailable > 0;
-                content.innerHTML = `
-                    <div style="text-align:center; font-size:13px; font-weight:800; color:#fbbf24;">
-                        🎡 Available Spins: <span id="nx-spin-count">${this.state.spinsAvailable}</span>
-                    </div>
-                    <div class="nx-wheel-container">
-                        <div class="nx-wheel-pointer"></div>
-                        <div class="nx-wheel" id="nx-wheel-elem">
-                            <div style="position:absolute; width:100%; height:100%; display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; font-size:10px; font-weight:900; text-align:center; color:white; padding:10px; box-sizing:border-box;">
-                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(-45deg);">JACKPOT<br>+2500G</div>
-                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(45deg);">XP BOOST<br>+500XP</div>
-                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(45deg);">GOLD RUSH<br>+1000G</div>
-                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(-45deg);">TACTICAL<br>BUFF</div>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="nx-claim-btn" style="width:100%; padding:12px; font-size:13px;" id="nx-spin-btn" ${!canSpin ? 'disabled' : ''}>
-                        ${canSpin ? 'SPIN THE WHEEL!' : 'No Spins Left (Claim Daily)'}
-                    </button>
-                    <div style="font-size:11px; color:#64748b; text-align:center;">
-                        Win massive gold, extra XP, or a 15-minute 50% Gold Boost!
-                    </div>
-                `;
-
-                const spinBtn = document.getElementById('nx-spin-btn');
-                if (spinBtn && canSpin) {
-                    spinBtn.onclick = () => {
-                        spinBtn.disabled = true;
-                        this.state.spinsAvailable -= 1;
-                        document.getElementById('nx-spin-count').textContent = this.state.spinsAvailable;
-
-                        const wheel = document.getElementById('nx-wheel-elem');
-                        const randomDegree = 1440 + Math.floor(Math.random() * 360); // 4 full spins + random
-                        wheel.style.transform = `rotate(${randomDegree}deg)`;
-
-                        setTimeout(() => {
-                            const normalizedDegree = randomDegree % 360;
-                            let rewardName = "";
-                            if (normalizedDegree < 90) {
-                                rewardName = "Jackpot (+2500 Gold)";
-                                this.addRewards(2500, 100);
-                                this.unlockAchievement('a_high_roller');
-                            } else if (normalizedDegree < 180) {
-                                rewardName = "XP Boost (+500 XP)";
-                                this.addRewards(0, 500);
-                            } else if (normalizedDegree < 270) {
-                                rewardName = "Gold Rush (+1000 Gold)";
-                                this.addRewards(1000, 50);
-                            } else {
-                                rewardName = "Tactical Buff (50% Gold)";
-                                this.state.activeBuff = { type: 'gold', expires: Date.now() + 15 * 60 * 1000 };
-                                this.saveState();
-                            }
-
-                            this.toast(`✨ WON: ${rewardName}!`);
-                            this.updateHUDDisplay();
-                            this.openModal('spin');
-                        }, 4000);
-                    };
-                }
-            } else if (tab === 'quests') {
-                content.innerHTML = this.state.quests.map(q => {
-                    const ready = q.progress >= q.target && !q.claimed;
-                    const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-                    return `
-                        <div class="nx-item-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <div>
-                                    <div style="font-weight:900; font-size:13px;">${q.title}</div>
-                                    <div style="font-size:11px; color:#38bdf8; margin-top:2px;">+${q.rewardGold} Gold, +${q.rewardXp} XP</div>
-                                </div>
-                                <button class="nx-claim-btn" data-qid="${q.id}" ${ready ? '' : 'disabled'}>
-                                    ${q.claimed ? '✔ Done' : (ready ? 'Claim Reward' : `${q.progress}/${q.target}`)}
-                                </button>
-                            </div>
-                            <div style="width:100%; height:8px; background:#0f172a; border-radius:4px; overflow:hidden; border:1px solid #334155;">
-                                <div style="height:100%; background:linear-gradient(90deg, #38bdf8, #0284c7); width:${pct}%; transition:width 0.3s ease;"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                content.querySelectorAll('[data-qid]').forEach(btn => {
-                    btn.onclick = () => {
-                        const q = this.state.quests.find(item => item.id === btn.getAttribute('data-qid'));
-                        if (q && q.progress >= q.target && !q.claimed) {
-                            q.claimed = true;
-                            this.addRewards(q.rewardGold, q.rewardXp);
-                            this.toast(`⚔️ Quest Completed: +${q.rewardGold} Gold!`);
-                            this.openModal('quests');
-                        }
-                    };
-                });
-            } else if (tab === 'achievements') {
-                content.innerHTML = this.state.achievements.map(a => {
-                    const ready = a.unlocked && !a.claimed;
-                    return `
-                        <div class="nx-item-row" style="background:${a.unlocked ? '#1e293b' : '#0f172a'}; border-color:${a.unlocked ? '#38bdf8' : '#334155'};">
-                            <div>
-                                <div style="font-weight:900; font-size:13px; color:${a.unlocked ? '#38bdf8' : '#64748b'};">${a.title}</div>
-                                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${a.desc}</div>
-                                <div style="font-size:11px; color:#fbbf24; margin-top:2px;">+${a.rewardGold} Gold, +${a.rewardXp} XP</div>
-                            </div>
-                            <button class="nx-claim-btn" data-aid="${a.id}" ${ready ? '' : 'disabled'}>
-                                ${a.claimed ? '✔ Claimed' : (ready ? 'Claim Reward' : 'Locked')}
-                            </button>
-                        </div>
-                    `;
-                }).join('');
-
-                content.querySelectorAll('[data-aid]').forEach(btn => {
-                    btn.onclick = () => {
-                        const a = this.state.achievements.find(item => item.id === btn.getAttribute('data-aid'));
-                        if (a && a.unlocked && !a.claimed) {
-                            a.claimed = true;
-                            this.addRewards(a.rewardGold, a.rewardXp);
-                            this.toast(`🏆 Achievement Claimed: +${a.rewardGold} Gold!`);
-                            this.openModal('achievements');
-                        }
-                    };
-                });
-            }
-        },
-
-        closeModal: function() {
-            document.getElementById('nx-modal-overlay').style.display = 'none';
-        },
-
-        toast: function(msg) {
-            const el = document.getElementById('nx-hud-toast');
-            if (!el) return;
-            el.textContent = msg;
-            el.style.display = 'block';
-            clearTimeout(this._toastTimer);
-            this._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
-        }
-    };
-
-    if (document.body) {
-        HUD.init();
-    } else {
-        window.addEventListener('DOMContentLoaded', () => HUD.init());
+      particles.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life / 24);
+        ctx.fillRect(pt.x, pt.y, 3, 3);
+        ctx.globalAlpha = 1;
+      });
     }
 
-    window.NexusEngagementHUD = HUD;
-})();
-</script>
-</script>  (function () {
-  if (window.__nexusGoldSyncInstalled) return;
-  window.__nexusGoldSyncInstalled = true;
-
-  const GOLD_KEYS = ["gold", "Gold", "playerGold", "coins", "money", "nexusGold"];
-
-  function findGoldOwner() {
-    for (const key of GOLD_KEYS) {
-      if (typeof window[key] === "number") return { obj: window, key };
-      if (window.gameState && typeof window.gameState[key] === "number") {
-        return { obj: window.gameState, key };
-      }
-      if (window.state && typeof window.state[key] === "number") {
-        return { obj: window.state, key };
-      }
-    }
-    return null;
-  }
-
-  function refreshGoldUI(amount) {
-    // সম্ভাব্য UI আপডেট ফাংশন থাকলে কল করা
-    ["updateHUD", "updateUI", "renderHUD", "updateGoldDisplay", "saveGame"].forEach((fn) => {
-      if (typeof window[fn] === "function") {
-        try { window[fn](); } catch (_) {}
-      }
-    });
-
-    // উপরের GOLD কার্ডের মান আপডেট করা
-    document.querySelectorAll("*").forEach((el) => {
-      if (
-        el.children.length === 0 &&
-        el.textContent &&
-        /^\s*\d+\s*$/.test(el.textContent)
-      ) {
-        const box = el.closest("div, section, article");
-        if (box && /\bGOLD\b/i.test(box.textContent)) {
-          el.textContent = String(amount);
-        }
-      }
-    });
-  }
-
-  // স্ক্রিনে বা নোটিফিকেশনে "+1000 Gold" / "+750 Gold" / "+250 Gold" এলে তা ধরে যোগ করা
-  const observer = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      for (const node of m.addedNodes) {
-        const text = node.textContent || "";
-        const match = text.match(/\+\s*(\d+)\s*Gold/i);
-        if (match) {
-          const gained = parseInt(match[1], 10);
-          if (!Number.isNaN(gained) && gained > 0) {
-            const owner = findGoldOwner();
-            if (owner) {
-              owner.obj[owner.key] = (owner.obj[owner.key] || 0) + gained;
-              refreshGoldUI(owner.obj[owner.key]);
-            } else {
-              const current = parseInt(localStorage.getItem("nexus_synced_gold") || "107", 10);
-              const next = current + gained;
-              localStorage.setItem("nexus_synced_gold", String(next));
-              refreshGoldUI(next);
-            }
-          }
-        }
-      }
-    }
-  });
-
-  window.addEventListener("DOMContentLoaded", () => {
-    observer.observe(document.body, { childList: true, subtree: true });
-    const owner = findGoldOwner();
-    if (owner) {
-      refreshGoldUI(owner.obj[owner.key]);
-    } else if (localStorage.getItem("nexus_synced_gold")) {
-      refreshGoldUI(parseInt(localStorage.getItem("nexus_synced_gold"), 10));
-    }
-  });
-})();</script> 
- </body>
-            
-  
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<style>
-  #skill-top-notice {
-    position: fixed;
-    top: -100px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0f172a;
-    color: #fde047;
-    border: 1.5px solid #f59e0b;
-    padding: 12px 18px;
-    border-radius: 10px;
-    font-family: system-ui, sans-serif;
-    font-size: 13.5px;
-    font-weight: 600;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-    transition: top 0.3s ease, opacity 0;
-    opacity: 0;
-    z-index: 2147483647;
-    max-width: 92vw;
-    width: max-content;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  #skill-top-notice.visible {
-    top: 16px;
-    opacity: 1;
-  }
-
-  .skill-locked-solid {
-    position: relative !important;
-    cursor: pointer !important;
-    pointer-events: auto !important;
-  }
-
-  .solid-lock-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(15, 23, 42, 0.85);
-    border-radius: inherit;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    pointer-events: none;
-  }
-
-  .solid-lock-overlay svg {
-    width: 40%;
-    height: 40%;
-    fill: #fde047;
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.8));
-  }
-</style>
-</head>
-<body>
-
-<div id="skill-top-notice" role="status"></div>
-
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<style>
-  #skill-top-notice {
-    position: fixed;
-    top: -100px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0f172a;
-    color: #fde047;
-    padding: 12px 18px;
-    border-radius: 10px;
-    font-family: system-ui, sans-serif;
-    font-size: 13.5px;
-    font-weight: 600;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
-    transition: top 0.3s ease, opacity 0.3s ease;
-    opacity: 0;
-    z-index: 2147483647;
-    max-width: 92vw;
-    width: max-content;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  #skill-top-notice.visible {
-    top: 16px;
-    opacity: 1;
-  }
-
-  .skill-locked-wrapper {
-    position: relative !important;
-    overflow: hidden !important;
-  }
-
-  .solid-lock-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(15, 23, 42, 0.85);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    pointer-events: auto;
-  }
-
-  .solid-lock-overlay svg {
-    width: 50%;
-    height: 50%;
-    fill: #fde047;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
-  }
-</style>
-</head>
-<body>
-
-<div id="skill-top-notice" role="alert"></div>
-
-<script>
-(function () {
-  const REQUIRED_GOLD = 25000;
-  const TARGET_SKILLS = ["Nova Shockwave", "Inferno Barrage", "Time Stasis"];
-  let noticeTimer = null;
-
-  function showNotice(text) {
-    let box = document.getElementById("skill-top-notice");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "skill-top-notice";
-      box.setAttribute("role", "alert");
-      document.body.appendChild(box);
-    }
-    box.textContent = text;
-    box.classList.add("visible");
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => {
-      box.classList.remove("visible");
-    }, 3000);
-  }
-
-  function findCurrentGold() {
-    if (typeof window.gold === "number") return window.gold;
-    if (typeof window.currentGold === "number") return window.currentGold;
-    if (window.gameState && typeof window.gameState.gold === "number") return window.gameState.gold;
-
-    const nodes = document.querySelectorAll("*");
-    for (const el of nodes) {
-      if (el.children.length === 0 && el.textContent) {
-        const raw = el.textContent.trim();
-        if (/^Gold\s*:\s*\d+$/i.test(raw) || /^\d{1,3}(,\d{3})*$/.test(raw)) {
-          const val = parseInt(raw.replace(/,/g, "").replace(/\D/g, ""), 10);
-          if (!isNaN(val)) return val;
-        }
-      }
-    }
-    return 0;
-  }
-
-  function applyLockLogic() {
-    const currentGold = findCurrentGold();
-    const allElements = document.querySelectorAll("*");
-
-    allElements.forEach((el) => {
-      if (el.children.length > 0) return;
-      const text = el.textContent ? el.textContent.trim() : "";
-      const isTarget = TARGET_SKILLS.some(skill => text.includes(skill));
-      if (!isTarget) return;
-
-      const isButton = ["BUTTON", "DIV"].includes(el.tagName) || el.onclick || el.getAttribute("role") === "button";
-      if (!isButton) return;
-
-      const container = el.closest("button") || el.closest(".skill-btn") || el.closest("div") || el;
-
-      if (currentGold < REQUIRED_GOLD) {
-        container.classList.add("skill-locked-wrapper");
-        if (!container.querySelector(".solid-lock-overlay")) {
-          const overlay = document.createElement("div");
-          overlay.className = "solid-lock-overlay";
-          overlay.innerHTML = `
-            <svg viewBox="0 0 24 24">
-              <path d="M18 11h-1V7c0-2.76-2.24-5-5-5S7 4.24 7 7v4H6c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7c0-1.1-.9-2-2-2zm-6 9c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3.1-9H8.9V7c0-1.71 1.39-3 3-3 1.61 0 3 1.29 3 3v4z"/>
-            </svg>
-          `;
-          overlay.onclick = function(e) {
-            e.stopImmediatePropagation();
-            e.stopPropagation();
-            e.preventDefault();
-            showNotice(`🔒 এই স্কিলটি আনলক করতে ${REQUIRED_GOLD.toLocaleString()} গোল্ড প্রয়োজন!`);
-          };
-          container.appendChild(overlay);
-        }
-      } else {
-        container.classList.remove("skill-locked-wrapper");
-        const existingOverlay = container.querySelector(".solid-lock-overlay");
-        if (existingOverlay) {
-          existingOverlay.remove();
-        }
-      }
-    });
-  }
-
-  setInterval(applyLockLogic, 500);
-})();
-</script>
-<div id="nexus-master-container"></div>
-<script>
-(function() {
-    const NexusMaster = {
-        config: {
-            storageKey: "nexus_master_data",
-            checklistGoals: [
-                { id: 'win_matches', desc: 'Win 2 Siege Waves', target: 2, reward: 500 },
-                { id: 'upgrade_struct', desc: 'Upgrade any Structure', target: 1, reward: 300 }
-            ],
-            achievements: [
-                { id: 'first_blood', desc: 'Complete first action', reward: 1000, unlocked: false },
-                { id: 'wealthy_command', desc: 'Accumulate 5000 total gold', reward: 2000, unlocked: false }
-            ]
-        },
-
-        init: function() {
-            this.injectStyles();
-            this.data = this.loadData();
-            this.checkDailyReset();
-            this.processLoginBonus();
-            this.processStreak();
-            console.log('NexusMaster Initialized Successfully.');
-        },
-
-        injectStyles: function() {
-            if (document.getElementById('nexus-master-styles')) return;
-            const style = document.createElement('style');
-            style.id = 'nexus-master-styles';
-            style.innerHTML = `
-                #nm-toast-container {
-                    position: fixed; top: 20px; right: 20px; z-index: 99999;
-                    display: flex; flex-direction: column; gap: 10px; pointer-events: none;
-                }
-                .nm-toast {
-                    background: linear-gradient(135deg, #111827, #1f2937);
-                    border: 2px solid #38bdf8; color: #f1f5f9; padding: 15px 25px;
-                    border-radius: 8px; font-family: sans-serif; font-weight: bold;
-                    box-shadow: 0 10px 25px rgba(0,0,0,0.5); pointer-events: auto;
-                    animation: nmSlideIn 0.5s ease-out forwards;
-                }
-                @keyframes nmSlideIn {
-                    from { transform: translateX(100%); opacity: 0; }
-                    to { transform: translateX(0); opacity: 1; }
-                }
-            `;
-            document.head.appendChild(style);
-
-            const container = document.createElement('div');
-            container.id = 'nm-toast-container';
-            document.body.appendChild(container);
-        },
-
-        showNotification: function(text) {
-            const container = document.getElementById('nm-toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = 'nm-toast';
-            toast.textContent = text;
-            container.appendChild(toast);
-            setTimeout(() => { toast.remove(); }, 4000);
-        },
-
-        loadData: function() {
-            const defaultData = {
-                lastLogin: new Date().toDateString(),
-                streak: 1,
-                lastStreakDate: new Date().toDateString(),
-                claimedDaily: false,
-                checklist: {},
-                achievements: {},
-                totalGoldEarned: 0
-            };
-            try {
-                const saved = localStorage.getItem(this.config.storageKey);
-                return saved ? Object.assign(defaultData, JSON.parse(saved)) : defaultData;
-            } catch (e) {
-                return defaultData;
-            }
-        },
-
-        saveData: function() {
-            localStorage.setItem(this.config.storageKey, JSON.stringify(this.data));
-            this.updateGameGoldDisplay();
-        },
-
-        updateGameGoldDisplay: function() {
-            const goldEl = document.evaluate("//text()[contains(., 'GOLD')]/following-sibling::span | //*[contains(text(), 'GOLD')]/following-sibling::* | //div[@id='gold-display']", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-            if (goldEl && window.gameState) {
-                goldEl.textContent = window.gameState.gold;
-            }
-        },
-
-        addGold: function(amount) {
-            if (typeof window.gold === 'number') window.gold += amount;
-            if (window.gameState && typeof window.gameState.gold === 'number') window.gameState.gold += amount;
-            this.data.totalGoldEarned += amount;
-            this.saveData();
-        },
-
-        checkDailyReset: function() {
-            const today = new Date().toDateString();
-            if (this.data.lastLogin !== today) {
-                this.data.claimedDaily = false;
-                this.config.checklistGoals.forEach(g => { this.data.checklist[g.id] = 0; });
-                this.data.lastLogin = today;
-                this.saveData();
-            }
-        },
-
-        processLoginBonus: function() {
-            if (!this.data.claimedDaily) {
-                const reward = 500;
-                this.addGold(reward);
-                this.data.claimedDaily = true;
-                this.saveData();
-                this.showNotification(`Daily Bonus Claimed! +${reward} Gold.`);
-            }
-        },
-
-        processStreak: function() {
-            const today = new Date();
-            const lastStreak = new Date(this.data.lastStreakDate);
-            const diffTime = Math.abs(today - lastStreak);
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-            if (diffDays === 1) {
-                this.data.streak += 1;
-                this.data.lastStreakDate = today.toDateString();
-                this.saveData();
-                this.showNotification(`Login Streak: Day ${this.data.streak}!`);
-            } else if (diffDays > 1) {
-                this.data.streak = 1;
-                this.data.lastStreakDate = today.toDateString();
-                this.saveData();
-            }
-        },
-
-        recordAction: function(actionId, amount = 1) {
-            if (this.data.checklist[actionId] !== undefined) {
-                this.data.checklist[actionId] += amount;
-                this.saveData();
-                this.checkGoals();
-            }
-            if (actionId === 'win_matches') {
-                this.checkAchievements('first_blood');
-            }
-        },
-
-        checkGoals: function() {
-            this.config.checklistGoals.forEach(g => {
-                if (this.data.checklist[g.id] >= g.target && !this.data.checklist[`${g.id}_claimed`]) {
-                    this.data.checklist[`${g.id}_claimed`] = true;
-                    this.addGold(g.reward);
-                    this.showNotification(`Goal Complete: ${g.desc}! +${g.reward} Gold.`);
-                }
-            });
-        },
-
-        checkAchievements: function(achId) {
-            if (this.data.achievements[achId]) return;
-            const ach = this.config.achievements.find(a => a.id === achId);
-            if (ach) {
-                this.data.achievements[achId] = true;
-                this.addGold(ach.reward);
-                this.showNotification(`Achievement Unlocked: ${ach.desc}! +${g.reward} Gold.`);
-            }
-        }
-    };
-
-    if (document.body) {
-        NexusMaster.init();
-    } else {
-        window.addEventListener('DOMContentLoaded', () => NexusMaster.init());
+    function gameLoop() {
+      const steps = state.gameSpeed || 1;
+      for (let s = 0; s < steps; s++) stepSimulation();
+      drawFrame();
+      requestAnimationFrame(gameLoop);
     }
 
-    window.NexusMaster = NexusMaster;
-})();
-</script>
-(function () {
-  if (window.__nexusGoldSyncInstalled) return;
-  window.__nexusGoldSyncInstalled = true;
-
-  const GOLD_KEYS = ["gold", "Gold", "playerGold", "coins", "money", "nexusGold"];
-
-  function findGoldOwner() {
-    for (const key of GOLD_KEYS) {
-      if (typeof window[key] === "number") return { obj: window, key };
-      if (window.gameState && typeof window.gameState[key] === "number") {
-        return { obj: window.gameState, key };
-      }
-      if (window.state && typeof window.state[key] === "number") {
-        return { obj: window.state, key };
-      }
-    }
-    return null;
-  }
-
-  function refreshGoldUI(amount) {
-    // সম্ভাব্য UI আপডেট ফাংশন থাকলে কল করা
-    ["updateHUD", "updateUI", "renderHUD", "updateGoldDisplay", "saveGame"].forEach((fn) => {
-      if (typeof window[fn] === "function") {
-        try { window[fn](); } catch (_) {}
-      }
-    });
-
-    // উপরের GOLD কার্ডের মান আপডেট করা
-    document.querySelectorAll("*").forEach((el) => {
-      if (
-        el.children.length === 0 &&
-        el.textContent &&
-        /^\s*\d+\s*$/.test(el.textContent)
-      ) {
-        const box = el.closest("div, section, article");
-        if (box && /\bGOLD\b/i.test(box.textContent)) {
-          el.textContent = String(amount);
-        }
-      }
-    });
-  }
-
-  // স্ক্রিনে বা নোটিফিকেশনে "+1000 Gold" / "+750 Gold" / "+250 Gold" এলে তা ধরে যোগ করা
-  const observer = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      for (const node of m.addedNodes) {
-        const text = node.textContent || "";
-        const match = text.match(/\+\s*(\d+)\s*Gold/i);
-        if (match) {
-          const gained = parseInt(match[1], 10);
-          if (!Number.isNaN(gained) && gained > 0) {
-            const owner = findGoldOwner();
-            if (owner) {
-              owner.obj[owner.key] = (owner.obj[owner.key] || 0) + gained;
-              refreshGoldUI(owner.obj[owner.key]);
-            } else {
-              const current = parseInt(localStorage.getItem("nexus_synced_gold") || "107", 10);
-              const next = current + gained;
-              localStorage.setItem("nexus_synced_gold", String(next));
-              refreshGoldUI(next);
-            }
-          }
-        }
-      }
-    }
-  });
-
-  window.addEventListener("DOMContentLoaded", () => {
-    observer.observe(document.body, { childList: true, subtree: true });
-    const owner = findGoldOwner();
-    if (owner) {
-      refreshGoldUI(owner.obj[owner.key]);
-    } else if (localStorage.getItem("nexus_synced_gold")) {
-      refreshGoldUI(parseInt(localStorage.getItem("nexus_synced_gold"), 10));
-    }
-  });
-})();
- </body> 
+    updateHUD();
+    gameLoop();
+  </script>
+</body>
 </html>
-<div id=" daily-reward-notification" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#1e293b; color:#f59e0b; padding:15px; border-radius:8px; border:2px solid #f59e0b; z-index:999999; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5);"></div>
 
-<script>
-(function() {
-    const today = new Date().toDateString();
-    const lastLogin = localStorage.getItem('nexus_last_login');
-    
-    if (lastLogin !== today) {
-        localStorage.setItem('nexus_last_login', today);
-        
-        let currentGold = window.gold || 0;
-        const reward = 500;
-        
-        if (typeof window.gold === 'number') {
-            window.gold += reward;
-        } else if (window.gameState) {
-            window.gameState.gold = (window.gameState.gold || 0) + reward;
-        } else {
-            const goldEl = document.evaluate("//text()[contains(.,'GOLD')]/following-sibling::text()", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-            if (goldEl) {
-                const currentVal = parseInt(goldEl.nodeValue.replace(/\D/g, '')) || 0;
-                goldEl.nodeValue = " " + (currentVal + reward);
-            }
-        }
-
-        const notifyBox = document.getElementById('daily-reward-notification');
-        if (notifyBox) {
-            notifyBox.textContent = "🎉 ডেইলি লগইন বোনাস! আপনার অ্যাকাউন্টে " + reward + " গোল্ড যোগ করা হয়েছে।";
-            notifyBox.style.display = 'block';
-            setTimeout(() => { notifyBox.style.display = 'none'; }, 5000);
-        
-    <div id="nexus-systems-container"></div>
-<style>
-  #nexus-toast {
-    position: fixed; top: 20px; right: 20px; background: #38bdf8; color: #090d16;
-    padding: 15px 25px; border-radius: 8px; font-weight: bold; z-index: 9999;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5); display: none; animation: slideIn 0.5s ease-out;
-  }
-  @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-</style>
-<div id="nexus-toast"></div>
-
-<script>
-(function() {
-  const NexusMaster = {
-    init: function() {
-      this.checkDailyReset();
-      this.processLoginBonus();
-      this.processStreak();
-      this.initGoals();
-      this.checkAchievements();
-      console.log('Nexus Command Systems Fully Initialized.');
-    },
-
-    goalsData: [
-      { id: 'win_battles', desc: 'Win 2 Siege Battles', target: 2, reward: 300, key: 'todayWins' },
-      { id: 'upgrade_struct', desc: 'Perform 1 Structure Upgrade', target: 1, reward: 500, key: 'todayUpgrades' }
-    ],
-
-    achievementsData: [
-      { id: 'first_blood', desc: 'Commander Initiated', reward: 1000, condition: () => true },
-      { id: 'wealthy_command', desc: 'Accumulate 5,000 Total Gold', reward: 2500, condition: (stats) => stats.totalGoldEarned >= 5000 }
-    ],
-
-    checkDailyReset: function() {
-      const lastDate = localStorage.getItem('nexus_system_date');
-      const today = new Date().toDateString();
-      if (lastDate !== today) {
-        let goals = JSON.parse(localStorage.getItem('nexus_daily_goals') || '{}');
-        this.goalsData.forEach(g => goals[g.key] = 0);
-        localStorage.setItem('nexus_daily_goals', JSON.stringify(goals));
-        localStorage.setItem('nexus_completed_goals', '[]');
-        localStorage.setItem('nexus_system_date', today);
-      }
-    },
-
-    processLoginBonus: function() {
-      const lastLoginDate = localStorage.getItem('nexus_last_login_date');
-      const today = new Date().toDateString();
-      if (lastLoginDate !== today) {
-        const reward = 500;
-        this.addGold(reward);
-        this.triggerNotification(`Daily Login Bonus! Received +${reward} Gold.`);
-        localStorage.setItem('nexus_last_login_date', today);
-      }
-    },
-
-    processStreak: function() {
-      const lastLogin = parseInt(localStorage.getItem('nexus_last_login_ms') || '0');
-      let streak = parseInt(localStorage.getItem('nexus_login_streak') || '0');
-      const now = Date.now();
-      const oneDayMs = 24 * 60 * 60 * 1000;
-      const twoDaysMs = 2 * oneDayMs;
-
-      if (lastLogin === 0) {
-        streak = 1;
-      } else if (now - lastLogin <= twoDaysMs && now - lastLogin > oneDayMs) {
-        streak += 1;
-      } else if (now - lastLogin > twoDaysMs) {
-        streak = 1;
-      }
-
-      localStorage.setItem('nexus_login_streak', streak);
-      localStorage.setItem('nexus_last_login_ms', now);
-
-      const streakReward = streak * 200;
-      this.addGold(streakReward);
-      this.triggerNotification(`🔥 Login Streak: ${streak} Days! Bonus +${streakReward} Gold awarded!`);
-    },
-
-    initGoals: function() {
-      let data = JSON.parse(localStorage.getItem('nexus_daily_goals') || '{}');
-      this.goalsData.forEach(g => {
-        if (data[g.key] === undefined) data[g.key] = 0;
-      });
-      localStorage.setItem('nexus_daily_goals', JSON.stringify(data));
-    },
-
-    recordAction: function(key, amount = 1) {
-      let data = JSON.parse(localStorage.getItem('nexus_daily_goals') || '{}');
-      data[key] = (data[key] || 0) + amount;
-      localStorage.setItem('nexus_daily_goals', JSON.stringify(data));
-      this.checkGoalCompletion();
-    },
-
-    checkGoalCompletion: function() {
-      let data = JSON.parse(localStorage.getItem('nexus_daily_goals'));
-      let completed = JSON.parse(localStorage.getItem('nexus_completed_goals') || '[]');
-
-      this.goalsData.forEach(g => {
-        if (!completed.includes(g.id) && data[g.key] >= g.target) {
-          completed.push(g.id);
-          this.triggerNotification(`Daily Goal Complete: ${g.desc} (+${g.reward} Gold)`);
-          this.addGold(g.reward);
-        }
-      });
-      localStorage.setItem('nexus_completed_goals', JSON.stringify(completed));
-    },
-
-    checkAchievements: function() {
-      let unlocked = JSON.parse(localStorage.getItem('nexus_achievements') || '[]');
-      let stats = JSON.parse(localStorage.getItem('nexus_stats') || '{"totalGoldEarned": 0}');
-
-      this.achievementsData.forEach(ach => {
-        if (!unlocked.includes(ach.id) && ach.condition(stats)) {
-          unlocked.push(ach.id);
-          this.triggerNotification(`Achievement Unlocked: ${ach.desc} (+${ach.reward} Gold)`);
-          this.addGold(ach.reward);
-        }
-      });
-      localStorage.setItem('nexus_achievements', JSON.stringify(unlocked));
-    },
-
-    addGold: function(amount) {
-      if (typeof window.gold === 'number') {
-        window.gold += amount;
-      } else if (window.gameState && typeof window.gameState.gold === 'number') {
-        window.gameState.gold += amount;
-      } else {
-        window.gold = (window.gold || 0) + amount;
-      }
       
-      let stats = JSON.parse(localStorage.getItem('nexus_stats') || '{"totalGoldEarned": 0}');
-      stats.totalGoldEarned = (stats.totalGoldEarned || 0) + amount;
-      localStorage.setItem('nexus_stats', JSON.stringify(stats));
-      
-      const goldEl = document.getElementById('gold-display') || document.querySelector('.gold- counters');
-      if (goldEl && goldEl.nodeValue) {
-        goldEl.nodeValue = window.gold || window.gameState.gold;
-      }
-    },
-
-    triggerNotification: function(text) {
-      const box = document.getElementById('nexus-toast');
-      if (box) {
-        box.textContent = text;
-        box.style.display = 'block';
-        setTimeout(() => { box.style.display = 'none'; }, 4000);
-      }
-    }
-  };
-
-  if (document.body) {
-    NexusMaster.init();
-  } else {
-    window.addEventListener('DOMContentLoaded', () => NexusMaster.init());
-  }
-
-  window.NexusMaster = NexusMaster;
-})();
-</script>
-
-  
