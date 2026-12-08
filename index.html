@@ -2239,7 +2239,186 @@
   setInterval(applyLockLogic, 500);
 })();
 </script>
- /body>
+<div id="nexus-master-container"></div>
+<script>
+(function() {
+    const NexusMaster = {
+        config: {
+            storageKey: "nexus_master_data",
+            checklistGoals: [
+                { id: 'win_matches', desc: 'Win 2 Siege Waves', target: 2, reward: 500 },
+                { id: 'upgrade_struct', desc: 'Upgrade any Structure', target: 1, reward: 300 }
+            ],
+            achievements: [
+                { id: 'first_blood', desc: 'Complete first action', reward: 1000, unlocked: false },
+                { id: 'wealthy_command', desc: 'Accumulate 5000 total gold', reward: 2000, unlocked: false }
+            ]
+        },
+
+        init: function() {
+            this.injectStyles();
+            this.data = this.loadData();
+            this.checkDailyReset();
+            this.processLoginBonus();
+            this.processStreak();
+            console.log('NexusMaster Initialized Successfully.');
+        },
+
+        injectStyles: function() {
+            if (document.getElementById('nexus-master-styles')) return;
+            const style = document.createElement('style');
+            style.id = 'nexus-master-styles';
+            style.innerHTML = `
+                #nm-toast-container {
+                    position: fixed; top: 20px; right: 20px; z-index: 99999;
+                    display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+                }
+                .nm-toast {
+                    background: linear-gradient(135deg, #111827, #1f2937);
+                    border: 2px solid #38bdf8; color: #f1f5f9; padding: 15px 25px;
+                    border-radius: 8px; font-family: sans-serif; font-weight: bold;
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.5); pointer-events: auto;
+                    animation: nmSlideIn 0.5s ease-out forwards;
+                }
+                @keyframes nmSlideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            const container = document.createElement('div');
+            container.id = 'nm-toast-container';
+            document.body.appendChild(container);
+        },
+
+        showNotification: function(text) {
+            const container = document.getElementById('nm-toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'nm-toast';
+            toast.textContent = text;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 4000);
+        },
+
+        loadData: function() {
+            const defaultData = {
+                lastLogin: new Date().toDateString(),
+                streak: 1,
+                lastStreakDate: new Date().toDateString(),
+                claimedDaily: false,
+                checklist: {},
+                achievements: {},
+                totalGoldEarned: 0
+            };
+            try {
+                const saved = localStorage.getItem(this.config.storageKey);
+                return saved ? Object.assign(defaultData, JSON.parse(saved)) : defaultData;
+            } catch (e) {
+                return defaultData;
+            }
+        },
+
+        saveData: function() {
+            localStorage.setItem(this.config.storageKey, JSON.stringify(this.data));
+            this.updateGameGoldDisplay();
+        },
+
+        updateGameGoldDisplay: function() {
+            const goldEl = document.evaluate("//text()[contains(., 'GOLD')]/following-sibling::span | //*[contains(text(), 'GOLD')]/following-sibling::* | //div[@id='gold-display']", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+            if (goldEl && window.gameState) {
+                goldEl.textContent = window.gameState.gold;
+            }
+        },
+
+        addGold: function(amount) {
+            if (typeof window.gold === 'number') window.gold += amount;
+            if (window.gameState && typeof window.gameState.gold === 'number') window.gameState.gold += amount;
+            this.data.totalGoldEarned += amount;
+            this.saveData();
+        },
+
+        checkDailyReset: function() {
+            const today = new Date().toDateString();
+            if (this.data.lastLogin !== today) {
+                this.data.claimedDaily = false;
+                this.config.checklistGoals.forEach(g => { this.data.checklist[g.id] = 0; });
+                this.data.lastLogin = today;
+                this.saveData();
+            }
+        },
+
+        processLoginBonus: function() {
+            if (!this.data.claimedDaily) {
+                const reward = 500;
+                this.addGold(reward);
+                this.data.claimedDaily = true;
+                this.saveData();
+                this.showNotification(`Daily Bonus Claimed! +${reward} Gold.`);
+            }
+        },
+
+        processStreak: function() {
+            const today = new Date();
+            const lastStreak = new Date(this.data.lastStreakDate);
+            const diffTime = Math.abs(today - lastStreak);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 1) {
+                this.data.streak += 1;
+                this.data.lastStreakDate = today.toDateString();
+                this.saveData();
+                this.showNotification(`Login Streak: Day ${this.data.streak}!`);
+            } else if (diffDays > 1) {
+                this.data.streak = 1;
+                this.data.lastStreakDate = today.toDateString();
+                this.saveData();
+            }
+        },
+
+        recordAction: function(actionId, amount = 1) {
+            if (this.data.checklist[actionId] !== undefined) {
+                this.data.checklist[actionId] += amount;
+                this.saveData();
+                this.checkGoals();
+            }
+            if (actionId === 'win_matches') {
+                this.checkAchievements('first_blood');
+            }
+        },
+
+        checkGoals: function() {
+            this.config.checklistGoals.forEach(g => {
+                if (this.data.checklist[g.id] >= g.target && !this.data.checklist[`${g.id}_claimed`]) {
+                    this.data.checklist[`${g.id}_claimed`] = true;
+                    this.addGold(g.reward);
+                    this.showNotification(`Goal Complete: ${g.desc}! +${g.reward} Gold.`);
+                }
+            });
+        },
+
+        checkAchievements: function(achId) {
+            if (this.data.achievements[achId]) return;
+            const ach = this.config.achievements.find(a => a.id === achId);
+            if (ach) {
+                this.data.achievements[achId] = true;
+                this.addGold(ach.reward);
+                this.showNotification(`Achievement Unlocked: ${ach.desc}! +${g.reward} Gold.`);
+            }
+        }
+    };
+
+    if (document.body) {
+        NexusMaster.init();
+    } else {
+        window.addEventListener('DOMContentLoaded', () => NexusMaster.init());
+    }
+
+    window.NexusMaster = NexusMaster;
+})();
+</script>
+ </body> 
 </html>
 <div id=" daily-reward-notification" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#1e293b; color:#f59e0b; padding:15px; border-radius:8px; border:2px solid #f59e0b; z-index:999999; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5);"></div>
 
