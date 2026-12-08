@@ -571,60 +571,208 @@
   </style>
 </head>
 <script>
-(function () {
-  const REQUIRED_GOLD = 250000
 
-  function getCurrentGold() {
-    const pill = document.querySelectorAll('.res-pill')[0];
-    if (pill) {
-      const parsed = parseInt((pill.innerText || pill.textContent || '').replace(/[^\d]/g, ''), 10);
-      if (!Number.isNaN(parsed)) return parsed;
-    }
-    if (window.state && typeof window.state.gold === 'number') {
-      return window.state.gold;
-    }
-    return 0;
-  }
-
-  function enforceSkillUnlockRequirement() {
-    const currentGold = getCurrentGold();
-    let buttons = document.querySelectorAll('#skillsGrid .skill-btn');
-    if (!buttons.length) {
-      buttons = document.querySelectorAll('.skill-btn');
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upgrade Lock Example - 25,000 Gold</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #0b1220;
+      color: #f8fafc;
     }
 
-    buttons.forEach((btn) => {
-      if (currentGold < REQUIRED_GOLD) {
-        btn.disabled = true;
-        btn.style.opacity = '0.4';
-        btn.style.filter = 'grayscale(1)';
-        btn.style.pointerEvents = 'none';
+    /* ওপরের নোটিফিকেশন ব্যানার */
+    #top-notice {
+      position: fixed;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fde047;
+      border: 1px solid #f59e0b;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: top 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+      z-index: 1000;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    #top-notice.show {
+      top: 16px;
+      opacity: 1;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #131c31;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border: 1px solid #24324d;
+    }
+
+    .upgrade-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #131c31;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid #24324d;
+      margin-bottom: 12px;
+    }
+
+    .upgrade-btn {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .upgrade-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .upgrade-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* লক বা অপ্রতুল গোল্ডের জন্য হালকা ম্লান লুক (কিন্তু ক্লিকযোগ্য) */
+    .upgrade-btn.locked-gold {
+      opacity: 0.62;
+      background: #b45309;
+      color: #fef3c7;
+      border: 1px dashed #fbbf24;
+    }
+
+    .upgrade-btn.locked-gold:hover {
+      opacity: 0.78;
+    }
+
+    .controls {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .test-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ওপরের মেসেজ ব্যানার -->
+  <div id="top-notice" role="status" aria-live="polite"></div>
+
+  <div class="hud">
+    <div><strong>GOLD:</strong> <span id="gold-display">8282</span></div>
+    <div><strong>Target:</strong> 25,000</div>
+  </div>
+
+  <div class="upgrade-card">
+    <div>
+      <div><strong>Nexus Command Core</strong></div>
+      <small style="color: #94a3b8;">Unlock at 25,000 Gold</small>
+    </div>
+    <button
+      id="core-upgrade-btn"
+      class="upgrade-btn"
+      data-cost="25000"
+      data-feature="Nexus Command Core"
+    >
+      🔒 25,000 Gold
+    </button>
+  </div>
+
+  <!-- টেস্টিংয়ের জন্য গোল্ড বাড়ানোর বাটন -->
+  <div class="controls">
+    <button class="test-btn" onclick="addGold(5000)">+5,000 Gold (Test)</button>
+    <button class="test-btn" onclick="addGold(17000)">+17,000 Gold (Test)</button>
+  </div>
+
+  <script>
+    const UNLOCK_GOLD = 25000;
+    let currentGold = 8282;
+    let noticeTimeout = null;
+
+    const goldDisplay = document.getElementById("gold-display");
+    const upgradeBtn = document.getElementById("core-upgrade-btn");
+    const topNotice = document.getElementById("top-notice");
+
+    function showTopNotice(message) {
+      topNotice.textContent = message;
+      topNotice.classList.add("show");
+
+      clearTimeout(noticeTimeout);
+      noticeTimeout = setTimeout(() => {
+        topNotice.classList.remove("show");
+      }, 2800);
+    }
+
+    function updateUpgradeUI() {
+      goldDisplay.textContent = currentGold.toLocaleString();
+
+      if (currentGold < UNLOCK_GOLD) {
+        upgradeBtn.classList.add("locked-gold");
+        upgradeBtn.textContent = "🔒 25,000 Gold";
       } else {
-        btn.style.pointerEvents = 'auto';
-        const subText = btn.querySelector('.skill-sub')?.textContent || '';
-        const cdMatch = subText.match(/([\d.]+)\s*s\s*CD/i);
-        const remainingCd = cdMatch ? parseFloat(cdMatch[1]) : 0;
-
-        if (remainingCd === 0) {
-          btn.disabled = false;
-          btn.style.opacity = '1';
-          btn.style.filter = 'none';
-        }
+        upgradeBtn.classList.remove("locked-gold");
+        upgradeBtn.textContent = "Upgrade (25,000 Gold)";
       }
-    });
-  }
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#skillsGrid .skill-btn, .skill-btn');
-    if (btn && getCurrentGold() < REQUIRED_GOLD) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
     }
-  }, true);
 
-  setInterval(enforceSkillUnlockRequirement, 300);
-})();
-</script>
+    upgradeBtn.addEventListener("click", () => {
+      const cost = Number(upgradeBtn.dataset.cost || UNLOCK_GOLD);
+      const featureName = upgradeBtn.dataset.feature || "এই ফিচারটি";
+
+      if (currentGold < cost) {
+        const needed = (cost - currentGold).toLocaleString();
+        showTopNotice(
+          `${featureName} আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)।`
+        );
+        return;
+      }
+
+      currentGold -= cost;
+      updateUpgradeUI();
+      showTopNotice(`${featureName} সফলভাবে আপগ্রেড হয়েছে!`);
+    });
+
+    function addGold(amount) {
+      currentGold += amount;
+      updateUpgradeUI();
+    }
+
+    // শুরুতে UI আপডেট
+    updateUpgradeUI();
+  </script>
+</body>
+</html>
 
 
  <body>
