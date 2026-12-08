@@ -2025,9 +2025,9 @@
 </script>
 </body>
             
-     <!-- Auto-Scan 25,000 Gold Skill Lock System -->
+        <!-- Auto-Scan 25,000 Gold Lock & SVG Lock Icon System -->
 <style id="skill-lock-styles">
-  #skill-top-notice {
+#skill-top-notice {
     position: fixed;
     top: -100px;
     left: 50%;
@@ -2048,108 +2048,120 @@
     width: max-content;
     text-align: center;
     pointer-events: none;
-  }
+}
 
-  #skill-top-notice.visible {
+#skill-top-notice.visible {
     top: 16px;
     opacity: 1;
-  }
+}
 
-  .skill-locked-wrapper {
+.skill-locked-wrapper {
     position: relative !important;
     opacity: 0.65 !important;
     filter: saturate(30%) !important;
     cursor: pointer !important;
-  }
+}
 
-  .skill-lock-icon {
+.skill-lock-svg-icon {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 24px;
+    width: 32px;
+    height: 32px;
     z-index: 10;
     pointer-events: none;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-  }
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+}
 </style>
-
-<div id="skill-top-notice" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
-  const REQUIRED_GOLD = 25000;
-  const TARGET_SKILLS = ["Nova Shockwave", "Inferno Barrage", "Time Stasis"];
-  let noticeTimer = null;
+    const REQUIRED_GOLD = 25000;
+    const TARGET_SKILLS = ["Nova Shockwave", "Inferno Barrage", "Time Stasis"];
+    let noticeTimer = null;
 
-  function showNotice(text) {
-    const box = document.getElementById("skill-top-notice");
-    if (!box) return;
-    box.textContent = text;
-    box.classList.add("visible");
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => {
-      box.classList.remove("visible");
-    }, 3000);
-  }
-
-  function findCurrentGold() {
-    if (typeof window.gold === "number") return window.gold;
-    if (typeof window.currentGold === "number") return window.currentGold;
-    if (window.gameState && typeof window.gameState.gold === "number") return window.gameState.gold;
-
-    const nodes = document.querySelectorAll("div, span, p, strong, b, h1, h2, h3, h4");
-    for (const el of nodes) {
-      if (el.children.length > 0) continue;
-      if (/^gold$/i.test((el.textContent || "").trim())) {
-        const container = el.parentElement;
-        if (container) {
-          const textWithoutGold = container.textContent.replace(/gold/gi, " ");
-          const match = textWithoutGold.replace(/,/g, "").match(/\b\d+\b/);
-          if (match) return parseInt(match[0], 10);
+    function showNotice(text) {
+        let box = document.getElementById("skill-top-notice");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "skill-top-notice";
+            box.setAttribute("role", "status");
+            document.body.appendChild(box);
         }
-      }
+        box.textContent = text;
+        box.classList.add("visible");
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => {
+            box.classList.remove("visible");
+        }, 3000);
     }
-    return 0;
-  }
 
-  function applyLockLogic() {
-    const currentGold = findCurrentGold();
-    const allElements = document.querySelectorAll("*");
+    function findCurrentGold() {
+        if (typeof window.gold === "number") return window.gold;
+        if (typeof window.currentGold === "number") return window.currentGold;
+        if (window.gameState && typeof window.gameState.gold === "number") return window.gameState.gold;
 
-    allElements.forEach((el) => {
-      const text = el.textContent || "";
-      const isTarget = TARGET_SKILLS.some(skill => text.includes(skill));
-      if (!isTarget) return;
-
-      const isButton = el.tagName === "BUTTON" || el.getAttribute("role") === "button" || el.onclick || window.getComputedStyle(el).cursor === "pointer";
-      if (!isButton || el.children.length > 3) return;
-
-      if (currentGold < REQUIRED_GOLD) {
-        if (!el.classList.contains("skill-locked-wrapper")) {
-          el.classList.add("skill-locked-wrapper");
-          
-          const lockBadge = document.createElement("div");
-          lockBadge.className = "skill-lock-icon";
-          lockBadge.innerHTML = "🔒";
-          lockBadge.dataset.isLockBadge = "true";
-          el.appendChild(lockBadge);
-
-          el.addEventListener("click", function(e) {
-            e.stopImmediatePropagation();
-            const needed = (REQUIRED_GOLD - findCurrentGold()).toLocaleString();
-            showNotice(`🔒 এই স্কিলটি আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)`);
-          }, true);
+        const nodes = document.querySelectorAll("div, span, p, strong, b, h1, h2, h3, h4");
+        for (const el of nodes) {
+            if (el.children.length > 0) continue;
+            const raw = (el.textContent || "").trim();
+            if (/^gold$/i.test(raw)) {
+                const container = el.parentElement;
+                if (container) {
+                    const textWithoutGold = container.textContent.replace(/gold/gi, "");
+                    const match = textWithoutGold.replace(/,/g, "").match(/\b\d+\b/);
+                    if (match) return parseInt(match[0], 10);
+                }
+            }
         }
-      } else {
-        el.classList.remove("skill-locked-wrapper");
-        const existingBadge = el.querySelector("[data-isLockBadge='true']");
-        if (existingBadge) existingBadge.remove();
-      }
-    });
-  }
+        return 0;
+    }
 
-  setInterval(applyLockLogic, 500);
+    function applyLockLogic() {
+        const currentGold = findCurrentGold();
+        const allElements = document.querySelectorAll("*");
+
+        allElements.forEach((el) => {
+            const text = el.textContent || "";
+            const isTarget = TARGET_SKILLS.some(skill => text.includes(skill));
+            if (!isTarget) return;
+
+            const isButton = ["BUTTON", "A"].includes(el.tagName) || el.getAttribute("role") === "button" || el.onclick !== null;
+            if (!isButton) return;
+
+            if (currentGold < REQUIRED_GOLD) {
+                el.classList.add("skill-locked-wrapper");
+                if (!el.hasAttribute("data-wrapped-listener")) {
+                    el.setAttribute("data-wrapped-listener", "true");
+                    el.addEventListener("click", function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (typeof event.stopImmediatePropagation === "function") {
+                            event.stopImmediatePropagation();
+                        }
+                        showNotice("🔒 এই ফিচারটি আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন!");
+                    }, true);
+                }
+
+                if (!el.querySelector(".skill-lock-svg-icon")) {
+                    const svgHTML = `
+                        <svg class="skill-lock-svg-icon" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="13" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            <circle cx="12" cy="17" r="1"></circle>
+                        </svg>
+                    `;
+                    el.insertAdjacentHTML("beforeend", svgHTML);
+                }
+            } else {
+                el.classList.remove("skill-locked-wrapper");
+                const existingIcon = el.querySelector(".skill-lock-svg-icon");
+                if (existingIcon) existingIcon.remove();
+            }
+        });
+    }
+
+    setInterval(applyLockLogic, 500);
 })();
 </script>
-       
