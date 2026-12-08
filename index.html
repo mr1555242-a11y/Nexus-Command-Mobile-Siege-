@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,1037 +6,1106 @@
   <title>Nexus Command: Mobile Siege</title>
   <style>
     :root {
-      --bg-dark: #090d16;
-      --bg-panel: #111827;
-      --bg-card: #182236;
-      --border: #2a3a57;
-      --accent-blue: #38bdf8;
-      --accent-cyan: #22d3ee;
-      --accent-gold: #fbbf24;
-      --accent-green: #22c55e;
-      --accent-red: #ef4444;
-      --accent-purple: #a855f7;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg: #0b1020;
+      --panel: #131c33;
+      --panel-2: #1a2645;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --energy: #38bdf8;
+      --hp: #22c55e;
+      --danger: #ef4444;
+      --accent: #818cf8;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
+      margin: 0;
+      background: radial-gradient(circle at top, #172342, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
+      overflow-x: hidden;
     }
 
-    header {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 9px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10;
-    }
-
-    .brand {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: var(--accent-cyan);
-    }
-
-    .stats-bar {
-      display: flex;
+    /* Top HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      align-items: center;
-    }
-
-    .stat-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .gold-pill { color: var(--accent-gold); border-color: rgba(251, 191, 36, 0.4); }
-    .hp-pill { color: var(--accent-green); border-color: rgba(34, 197, 94, 0.4); }
-    .wave-pill { color: var(--accent-blue); border-color: rgba(56, 189, 248, 0.4); }
-
-    .engagement-bar {
-      background: #0d1424;
-      padding: 6px 10px;
-      display: flex;
-      justify-content: space-around;
+      padding: 10px;
+      background: rgba(11, 16, 32, 0.9);
       border-bottom: 1px solid var(--border);
-      gap: 5px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .eng-btn {
-      flex: 1;
-      background: var(--bg-card);
+    .stat {
+      background: var(--panel);
       border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 6px 3px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 10px;
+      padding: 7px 9px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      transition: transform 0.1s, border-color 0.2s;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    .eng-btn:active { transform: scale(0.96); }
-    .eng-btn.highlight { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
 
-    #game-container {
-      position: relative;
-      flex: 1;
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .gold-val { color: var(--gold); }
+    .energy-val { color: var(--energy); }
+    .wave-val { color: var(--accent); }
+    .war-val { color: #f472b6; }
+
+    .container {
+      max-width: 960px;
       width: 100%;
-      background: radial-gradient(circle at center, #111c33 0%, #070b14 100%);
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    /* Battlefield Canvas */
+    .arena-wrap {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     canvas {
       display: block;
       width: 100%;
-      height: 100%;
+      height: 290px;
+      touch-action: manipulation;
     }
 
-    .floating-controls {
+    .arena-overlay-top {
       position: absolute;
-      top: 10px;
+      top: 8px;
+      left: 10px;
       right: 10px;
       display: flex;
-      flex-direction: column;
-      gap: 7px;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .action-btn {
-      background: rgba(17, 24, 39, 0.9);
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-      padding: 7px 11px;
-      border-radius: 8px;
+    .pill {
+      background: rgba(11, 16, 32, 0.82);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
+      font-weight: 600;
     }
 
-    .action-btn.active-mod {
-      background: rgba(168, 85, 247, 0.25);
-      border-color: var(--accent-purple);
-      color: #e9d5ff;
-    }
-
-    .action-btn.wave-start {
-      background: var(--accent-green);
-      color: #041309;
-      border: none;
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
-    }
-
-    .command-deck {
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border);
-      padding: 10px 12px 14px;
+    /* Active Hero & Cooldown Bar */
+    .skills-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      z-index: 10;
     }
 
-    .upgrade-card {
-      background: var(--bg-card);
+    .skill-btn {
+      position: relative;
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
+      border-radius: 12px;
+      padding: 10px 8px;
+      color: var(--text);
       cursor: pointer;
-      transition: 0.15s;
+      overflow: hidden;
+      text-align: left;
+      transition: transform 0.08s ease, border-color 0.2s ease;
     }
 
-    .upgrade-card:active { transform: scale(0.97); }
-    .upgrade-card.disabled { opacity: 0.45; pointer-events: none; }
+    .skill-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
 
-    .upg-title { font-size: 12px; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
-    .upg-lvl { font-size: 11px; color: var(--accent-blue); margin-bottom: 4px; }
-    .upg-cost { font-size: 12px; font-weight: 800; color: var(--accent-gold); }
+    .skill-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
 
-    .modal-backdrop {
-      position: fixed;
+    .skill-btn.ready {
+      border-color: var(--energy);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .cd-fill {
+      position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
+      width: 0%;
+      background: rgba(15, 23, 42, 0.72);
+      pointer-events: none;
+      transition: width 0.08s linear;
     }
 
-    .modal-backdrop.active { display: flex; }
+    .skill-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
 
-    .modal-box {
-      background: var(--bg-panel);
+    .skill-name {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .skill-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      width: 100%;
-      max-width: 390px;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 18px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
+      padding: 12px;
     }
 
-    .modal-header {
+    .tab-panel.active {
+      display: block;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
     }
 
-    .modal-title { font-size: 16px; font-weight: 800; color: var(--accent-cyan); }
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 22px;
-      cursor: pointer;
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(129, 140, 248, 0.2);
+      color: #c7d2fe;
     }
 
-    .reward-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .day-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 4px;
-      text-align: center;
+    .card-desc {
       font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
     }
 
-    .day-box.claimed { border-color: var(--accent-green); background: rgba(34, 197, 94, 0.12); }
-    .day-box.today { border-color: var(--accent-gold); box-shadow: 0 0 8px rgba(251, 191, 36, 0.3); }
-
-    .primary-btn {
+    .action-btn {
       width: 100%;
-      padding: 11px;
-      border-radius: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
       border: none;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #090d16;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .secondary-btn {
-      width: 100%;
-      padding: 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
-      margin-top: 8px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      color: #061024;
     }
 
-    .quest-item {
-      background: var(--bg-card);
+    .action-btn.secondary {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 8px;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mission-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
     }
 
-    .quest-info h4 { font-size: 13px; margin-bottom: 3px; }
-    .quest-info p { font-size: 11px; color: var(--text-muted); }
-
-    .claim-mini {
-      background: var(--accent-gold);
-      color: #000;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
+    .mission-item:last-child {
+      margin-bottom: 0;
     }
 
-    .claim-mini:disabled { background: #334155; color: #94a3b8; }
-
-    #toast {
+    .toast {
       position: fixed;
-      top: 64px;
+      bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid var(--accent-gold);
-      color: var(--accent-gold);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 100;
-      display: none;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--energy);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
-
-  <header>
-    <div class="brand">NEXUS SIEGE</div>
-    <div class="stats-bar">
-      <div class="stat-pill wave-pill">🌊 W<span id="hud-wave">1</span></div>
-      <div class="stat-pill hp-pill">🛡️ <span id="hud-hp">100</span></div>
-      <div class="stat-pill gold-pill">🪙 <span id="hud-gold">150</span></div>
+  <header class="hud">
+    <div class="stat">
+      <span class="stat-label">Gold</span>
+      <span id="hudGold" class="stat-val gold-val">150</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Energy</span>
+      <span id="hudEnergy" class="stat-val energy-val">100/100</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Siege Wave</span>
+      <span id="hudWave" class="stat-val wave-val">Wave 1</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Faction War</span>
+      <span id="hudWar" class="stat-val war-val">Aegis +0</span>
     </div>
   </header>
 
-  <div class="engagement-bar">
-    <button class="eng-btn highlight" onclick="openModal('daily-modal')">📅 Daily</button>
-    <button class="eng-btn" onclick="openModal('spin-modal')">🎡 Spin</button>
-    <button class="eng-btn" onclick="openModal('quest-modal')">📜 Quests</button>
-    <button class="eng-btn" onclick="openModal('hero-modal')">🦸 Hero</button>
-    <button class="eng-btn" onclick="openModal('settings-modal')">⚙️</button>
-  </div>
-
-  <div id="toast"></div>
-
-  <div id="game-container">
-    <canvas id="battleCanvas"></canvas>
-    <div class="floating-controls">
-      <button id="wave-btn" class="action-btn wave-start" onclick="startNextWave()">▶ Start Wave 1</button>
-      <button class="action-btn" onclick="triggerHeroAbility()">⚡ Orbital Strike</button>
-      <button id="speed-btn" class="action-btn" onclick="toggleSpeed()">⏩ Speed: 1x</button>
-      <button id="autowave-btn" class="action-btn" onclick="toggleAutoWave()">🔁 Auto-Wave: OFF</button>
-    </div>
-  </div>
-
-  <div class="command-deck">
-    <div class="upgrade-card" id="upg-turret" onclick="buyUpgrade('turret')">
-      <div class="upg-title">🔫 Pulse Turret</div>
-      <div class="upg-lvl">Lv <span id="lvl-turret">1</span></div>
-      <div class="upg-cost">🪙 <span id="cost-turret">50</span></div>
-    </div>
-    <div class="upgrade-card" id="upg-damage" onclick="buyUpgrade('damage')">
-      <div class="upg-title">💥 Plasma Core</div>
-      <div class="upg-lvl">Lv <span id="lvl-damage">1</span></div>
-      <div class="upg-cost">🪙 <span id="cost-damage">75</span></div>
-    </div>
-    <div class="upgrade-card" id="upg-shield" onclick="buyUpgrade('shield')">
-      <div class="upg-title">🛡️ Nexus Repair</div>
-      <div class="upg-lvl">HP +30</div>
-      <div class="upg-cost">🪙 <span id="cost-shield">60</span></div>
-    </div>
-  </div>
-
-  <!-- Daily Login Modal -->
-  <div class="modal-backdrop" id="daily-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">📅 7-Day Login Streak</span>
-        <button class="close-btn" onclick="closeModal('daily-modal')">&times;</button>
+  <main class="container">
+    <section class="arena-wrap">
+      <div class="arena-overlay-top">
+        <span id="coreHpPill" class="pill">Nexus Core HP: 500/500</span>
+        <span id="heroActivePill" class="pill">Active Hero: Vanguard</span>
+        <span id="waveStatusPill" class="pill">Enemies Left: 0</span>
       </div>
-      <div class="reward-grid" id="daily-grid"></div>
-      <button class="primary-btn" id="claim-daily-btn" onclick="claimDailyReward()">Claim Today's Gold</button>
-    </div>
-  </div>
+      <canvas id="gameCanvas" width="920" height="290"></canvas>
+    </section>
 
-  <!-- Lucky Spin Modal -->
-  <div class="modal-backdrop" id="spin-modal">
-    <div class="modal-box" style="text-align:center;">
-      <div class="modal-header">
-        <span class="modal-title">🎡 Nexus Lucky Wheel</span>
-        <button class="close-btn" onclick="closeModal('spin-modal')">&times;</button>
-      </div>
-      <div style="font-size:48px; margin:16px 0;" id="spin-icon">🎰</div>
-      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Spin to win up to +500 Bonus Gold!</p>
-      <button class="primary-btn" id="spin-btn" onclick="spinWheel()">Spin Now (Free)</button>
-    </div>
-  </div>
-
-  <!-- Quests Modal -->
-  <div class="modal-backdrop" id="quest-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">📜 Quests & Achievements</span>
-        <button class="close-btn" onclick="closeModal('quest-modal')">&times;</button>
-      </div>
-      <div id="quest-list"></div>
-    </div>
-  </div>
-
-  <!-- Hero Roster Modal -->
-  <div class="modal-backdrop" id="hero-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">🦸 Commander Roster</span>
-        <button class="close-btn" onclick="closeModal('hero-modal')">&times;</button>
-      </div>
-      <div class="quest-item">
-        <div class="quest-info">
-          <h4>Commander Nova</h4>
-          <p>Orbital Strike: Heavy AoE laser damage to all enemies.</p>
+    <!-- Active Hero Skills & Cooldowns -->
+    <section class="skills-bar">
+      <button id="skill1Btn" class="skill-btn ready" onclick="useSkill(0)">
+        <div id="cdFill0" class="cd-fill"></div>
+        <div class="skill-content">
+          <span id="skillName0" class="skill-name">Skill 1</span>
+          <span id="skillMeta0" class="skill-meta">Ready</span>
         </div>
-        <button class="claim-mini" id="select-nova-btn" onclick="selectHero('nova')">EQUIPPED</button>
-      </div>
-      <div class="quest-item">
-        <div class="quest-info">
-          <h4>Vanguard Titan</h4>
-          <p>+25% Max Shield & +10% Gold Drop per enemy.</p>
+      </button>
+      <button id="skill2Btn" class="skill-btn ready" onclick="useSkill(1)">
+        <div id="cdFill1" class="cd-fill"></div>
+        <div class="skill-content">
+          <span id="skillName1" class="skill-name">Skill 2</span>
+          <span id="skillMeta1" class="skill-meta">Ready</span>
         </div>
-        <button class="claim-mini" id="unlock-titan-btn" onclick="unlockTitan()">300 Gold</button>
-      </div>
-      <div class="quest-item">
-        <div class="quest-info">
-          <h4>Chrono Striker</h4>
-          <p>+25% Faster Turret Fire Rate & +15% Gold Bonus.</p>
+      </button>
+      <button id="skill3Btn" class="skill-btn ready" onclick="useSkill(2)">
+        <div id="cdFill2" class="cd-fill"></div>
+        <div class="skill-content">
+          <span id="skillName2" class="skill-name">Skill 3</span>
+          <span id="skillMeta2" class="skill-meta">Ready</span>
         </div>
-        <button class="claim-mini" id="unlock-chrono-btn" onclick="unlockChrono()">500 Gold</button>
-      </div>
-    </div>
-  </div>
+      </button>
+    </section>
 
-  <!-- Settings Modal -->
-  <div class="modal-backdrop" id="settings-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">⚙️ Game Controls & Data</span>
-        <button class="close-btn" onclick="closeModal('settings-modal')">&times;</button>
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="baseTab" onclick="switchTab('baseTab', this)">Base & Core</button>
+      <button class="tab-btn" data-tab="heroesTab" onclick="switchTab('heroesTab', this)">Hero Roster</button>
+      <button class="tab-btn" data-tab="missionsTab" onclick="switchTab('missionsTab', this)">Missions</button>
+      <button class="tab-btn" data-tab="warTab" onclick="switchTab('warTab', this)">Faction War</button>
+    </nav>
+
+    <!-- Tab 1: Modular Base & Upgrades -->
+    <section id="baseTab" class="tab-panel active">
+      <div id="baseCards" class="cards-grid"></div>
+    </section>
+
+    <!-- Tab 2: Daily Hero Roster -->
+    <section id="heroesTab" class="tab-panel">
+      <div id="heroCards" class="cards-grid"></div>
+    </section>
+
+    <!-- Tab 3: Daily Missions & Progression -->
+    <section id="missionsTab" class="tab-panel">
+      <div id="missionList"></div>
+    </section>
+
+    <!-- Tab 4: Alliance / Faction War & Wave Control -->
+    <section id="warTab" class="tab-panel">
+      <div class="cards-grid">
+        <div class="card">
+          <div>
+            <div class="card-title">
+              <span>Siege Wave Controller</span>
+              <span class="badge" id="nextWaveBadge">Next: Wave 1</span>
+            </div>
+            <p class="card-desc">
+              Launch tactical enemy waves or trigger an instant Siege Push for bonus Gold and Faction War points.
+            </p>
+          </div>
+          <button id="launchWaveBtn" class="action-btn" onclick="startNextWave()">Launch Siege Wave</button>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">
+              <span>Aegis vs Iron Syndicate</span>
+              <span class="badge">Live Event</span>
+            </div>
+            <p class="card-desc" id="warSummaryText">
+              Contribute Siege Score to earn bonus Energy & Gold every wave.
+            </p>
+          </div>
+          <button class="action-btn secondary" onclick="claimWarSupply()">Claim War Supply (+40 Energy)</button>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">
+              <span>Save Data</span>
+              <span class="badge">LocalStorage</span>
+            </div>
+            <p class="card-desc">
+              Your base levels, hero roster, missions, and faction points auto-save in your browser.
+            </p>
+          </div>
+          <button class="action-btn secondary" onclick="resetGame()">Reset Progress</button>
+        </div>
       </div>
-      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-        Total Defeated: <strong id="stat-kills">0</strong> | Auto-Saved to Browser Storage.
-      </p>
-      <button class="secondary-btn" id="sound-toggle-btn" onclick="toggleSound()">🔊 Sound Effects: ON</button>
-      <button class="secondary-btn" style="border-color:var(--accent-red); color:#fca5a5;" onclick="resetProgress()">🗑️ Reset All Progress</button>
-    </div>
-  </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
 
   <script>
-    let soundEnabled = true;
-    let audioCtx = null;
+    const SAVE_KEY = "nexus_command_mobile_siege_v1";
 
-    function playTone(freq, duration, type = 'sine', volume = 0.06) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
+    const HEROES = [
+      {
+        id: "vanguard",
+        name: "Vanguard",
+        role: "Frontline Guardian",
+        atk: 26,
+        color: "#38bdf8",
+        skills: [
+          { name: "Shock Slam", cost: 20, cd: 5.0, desc: "Deals 75 AoE damage to front raiders." },
+          { name: "Core Aegis", cost: 25, cd: 8.0, desc: "Repairs Nexus Core by +90 HP." },
+          { name: "Overdrive", cost: 30, cd: 10.0, desc: "Boosts turret fire rate for 5s." }
+        ]
+      },
+      {
+        id: "valkyrie",
+        name: "Valkyrie",
+        role: "Arcane Marksman",
+        atk: 34,
+        color: "#f472b6",
+        skills: [
+          { name: "Star Lance", cost: 20, cd: 4.5, desc: "Piercing shot dealing 95 damage." },
+          { name: "Volt Nova", cost: 30, cd: 8.5, desc: "Blasts all enemies for 55 damage." },
+          { name: "Gold Surge", cost: 20, cd: 9.0, desc: "Instantly extracts +45 Gold." }
+        ]
+      },
+      {
+        id: "warden",
+        name: "Iron Warden",
+        role: "Siege Tactician",
+        atk: 30,
+        color: "#fbbf24",
+        skills: [
+          { name: "Mortar Barrage", cost: 25, cd: 6.0, desc: "Heavy strike for 85 damage + slow." },
+          { name: "Reactor Pulse", cost: 15, cd: 7.0, desc: "Restores +35 Energy immediately." },
+          { name: "Bastion Wall", cost: 25, cd: 9.5, desc: "Repairs +60 Core HP & hits raiders." }
+        ]
+      }
+    ];
+
+    function createDefaultState() {
+      return {
+        gold: 160,
+        energy: 100,
+        maxEnergy: 100,
+        wave: 1,
+        waveActive: false,
+        enemiesToSpawn: 0,
+        spawnTimer: 0,
+        coreHp: 500,
+        maxCoreHp: 500,
+        activeHeroId: "vanguard",
+        unlockedHeroes: ["vanguard"],
+        dailyFeaturedHeroId: HEROES[Math.floor(Math.random() * HEROES.length)].id,
+        overdriveTimer: 0,
+        warScore: 0,
+        warClaimedWave: 0,
+        buildings: {
+          core: { level: 1, name: "Nexus Command Core", baseCost: 90, desc: "Increases max Core HP and base defense." },
+          turret: { level: 1, name: "Pulse Defense Tower", baseCost: 75, desc: "Automatically fires bolts at incoming raiders." },
+          generator: { level: 1, name: "Energy & Gold Conduit", baseCost: 80, desc: "Boosts passive Energy regen and wave Gold." }
+        },
+        cooldowns: [0, 0, 0],
+        stats: {
+          enemiesDefeated: 0,
+          skillsUsed: 0,
+          upgradesBought: 0
+        },
+        missions: [
+          { id: "m1", title: "Defeat 12 Raiders", target: 12, statKey: "enemiesDefeated", rewardGold: 90, rewardEnergy: 25, claimed: false },
+          { id: "m2", title: "Cast Hero Skills 6 Times", target: 6, statKey: "skillsUsed", rewardGold: 80, rewardEnergy: 30, claimed: false },
+          { id: "m3", title: "Perform 3 Base Upgrades", target: 3, statKey: "upgradesBought", rewardGold: 110, rewardEnergy: 20, claimed: false }
+        ]
+      };
     }
 
-    const DEFAULT_STATE = {
-      gold: 150,
-      hp: 100,
-      maxHp: 100,
-      wave: 1,
-      kills: 0,
-      turretLvl: 1,
-      damageLvl: 1,
-      dailyDay: 1,
-      dailyClaimed: false,
-      spunToday: false,
-      activeHero: 'nova',
-      titanUnlocked: false,
-      chronoUnlocked: false,
-      questKillsClaimed: false,
-      questWaveClaimed: false,
-      questUpgradeClaimed: false,
-      autoWave: false,
-      gameSpeed: 1
-    };
+    let state = loadState();
+    let enemies = [];
+    let projectiles = [];
+    let effects = [];
+    let lastTime = performance.now();
 
-    const STORAGE_KEY = 'nexus_siege_save_final_v1';
-    let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultState(), ...parsed };
+      } catch {
+        return createDefaultState();
+      }
+    }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateHUD();
-    }
-
-    function addGold(amount, reason) {
-      state.gold += amount;
-      playTone(760, 0.14, 'triangle', 0.08);
-      saveState();
-      if (reason) showToast(`+${amount} Gold (${reason})!`);
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch {}
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
-    function updateHUD() {
-      document.getElementById('hud-gold').textContent = state.gold;
-      document.getElementById('hud-hp').textContent = Math.max(0, Math.floor(state.hp));
-      document.getElementById('hud-wave').textContent = state.wave;
-      document.getElementById('stat-kills').textContent = state.kills;
-
-      const turretCost = state.turretLvl * 50;
-      const damageCost = state.damageLvl * 75;
-      const shieldCost = 60;
-
-      document.getElementById('lvl-turret').textContent = state.turretLvl;
-      document.getElementById('cost-turret').textContent = turretCost;
-      document.getElementById('lvl-damage').textContent = state.damageLvl;
-      document.getElementById('cost-damage').textContent = damageCost;
-      document.getElementById('cost-shield').textContent = shieldCost;
-
-      document.getElementById('upg-turret').classList.toggle('disabled', state.gold < turretCost);
-      document.getElementById('upg-damage').classList.toggle('disabled', state.gold < damageCost);
-      document.getElementById('upg-shield').classList.toggle('disabled', state.gold < shieldCost || state.hp >= state.maxHp);
-
-      const waveBtn = document.getElementById('wave-btn');
-      if (!waveActive) {
-        waveBtn.style.display = 'block';
-        waveBtn.textContent = `▶ Start Wave ${state.wave}`;
-      } else {
-        waveBtn.style.display = 'none';
-      }
-
-      const speedBtn = document.getElementById('speed-btn');
-      speedBtn.textContent = `⏩ Speed: ${state.gameSpeed}x`;
-      speedBtn.classList.toggle('active-mod', state.gameSpeed > 1);
-
-      const autoBtn = document.getElementById('autowave-btn');
-      autoBtn.textContent = `🔁 Auto-Wave: ${state.autoWave ? 'ON' : 'OFF'}`;
-      autoBtn.classList.toggle('active-mod', state.autoWave);
-
-      const soundBtn = document.getElementById('sound-toggle-btn');
-      soundBtn.textContent = `🔊 Sound Effects: ${soundEnabled ? 'ON' : 'OFF'}`;
-
-      updateHeroButtons();
+    function getActiveHero() {
+      return HEROES.find(h => h.id === state.activeHeroId) || HEROES[0];
     }
 
-    function updateHeroButtons() {
-      const novaBtn = document.getElementById('select-nova-btn');
-      novaBtn.textContent = state.activeHero === 'nova' ? 'EQUIPPED' : 'EQUIP';
-      novaBtn.disabled = state.activeHero === 'nova';
-
-      const titanBtn = document.getElementById('unlock-titan-btn');
-      if (state.titanUnlocked) {
-        titanBtn.textContent = state.activeHero === 'titan' ? 'EQUIPPED' : 'EQUIP';
-        titanBtn.disabled = state.activeHero === 'titan';
-      } else {
-        titanBtn.textContent = '300 Gold';
-        titanBtn.disabled = state.gold < 300;
-      }
-
-      const chronoBtn = document.getElementById('unlock-chrono-btn');
-      if (state.chronoUnlocked) {
-        chronoBtn.textContent = state.activeHero === 'chrono' ? 'EQUIPPED' : 'EQUIP';
-        chronoBtn.disabled = state.activeHero === 'chrono';
-      } else {
-        chronoBtn.textContent = '500 Gold';
-        chronoBtn.disabled = state.gold < 500;
-      }
+    function getUpgradeCost(bKey) {
+      const b = state.buildings[bKey];
+      return Math.round(b.baseCost * Math.pow(1.45, b.level - 1));
     }
 
-    function toggleSpeed() {
-      state.gameSpeed = state.gameSpeed === 1 ? 2 : 1;
-      playTone(520, 0.08);
-      saveState();
-      showToast(`Game Speed set to ${state.gameSpeed}x`);
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btnEl.classList.add("active");
+      document.getElementById(tabId).classList.add("active");
+      renderPanels();
     }
-
-    function toggleAutoWave() {
-      state.autoWave = !state.autoWave;
-      playTone(580, 0.08);
-      saveState();
-      showToast(`Auto-Wave ${state.autoWave ? 'Enabled' : 'Disabled'}`);
-      if (state.autoWave && !waveActive) startNextWave();
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      updateHUD();
-      showToast(`Sound ${soundEnabled ? 'ON' : 'OFF'}`);
-    }
-
-    function resetProgress() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = Object.assign({}, DEFAULT_STATE);
-      enemies = [];
-      projectiles = [];
-      particles = [];
-      waveActive = false;
-      saveState();
-      closeModal('settings-modal');
-      showToast('Progress Reset!');
-    }
-
-    function buyUpgrade(type) {
-      if (type === 'turret') {
-        const cost = state.turretLvl * 50;
-        if (state.gold >= cost) {
-          state.gold -= cost;
-          state.turretLvl++;
-          playTone(640, 0.12);
-          showToast('Pulse Turret Fire Rate Upgraded!');
-        }
-      } else if (type === 'damage') {
-        const cost = state.damageLvl * 75;
-        if (state.gold >= cost) {
-          state.gold -= cost;
-          state.damageLvl++;
-          playTone(680, 0.12);
-          showToast('Plasma Core Damage Upgraded!');
-        }
-      } else if (type === 'shield') {
-        const cost = 60;
-        if (state.gold >= cost && state.hp < state.maxHp) {
-          state.gold -= cost;
-          state.hp = Math.min(state.maxHp, state.hp + 30);
-          playTone(540, 0.12);
-          showToast('Nexus Core Repaired (+30 HP)!');
-        }
-      }
-      saveState();
-    }
-
-    function selectHero(hero) {
-      state.activeHero = hero;
-      saveState();
-      showToast(`Equipped ${hero.toUpperCase()}!`);
-    }
-
-    function unlockTitan() {
-      if (state.titanUnlocked) return selectHero('titan');
-      if (state.gold >= 300) {
-        state.gold -= 300;
-        state.titanUnlocked = true;
-        state.activeHero = 'titan';
-        state.maxHp += 25;
-        state.hp += 25;
-        saveState();
-        showToast('Vanguard Titan Unlocked & Equipped!');
-      }
-    }
-
-    function unlockChrono() {
-      if (state.chronoUnlocked) return selectHero('chrono');
-      if (state.gold >= 500) {
-        state.gold -= 500;
-        state.chronoUnlocked = true;
-        state.activeHero = 'chrono';
-        saveState();
-        showToast('Chrono Striker Unlocked & Equipped!');
-      }
-    }
-
-    function openModal(id) {
-      if (id === 'daily-modal') renderDailyModal();
-      if (id === 'quest-modal') renderQuests();
-      if (id === 'hero-modal') updateHeroButtons();
-      if (id === 'settings-modal') updateHUD();
-      document.getElementById(id).classList.add('active');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('active');
-    }
-
-    const DAILY_REWARDS = [100, 150, 200, 250, 350, 500, 750];
-    function renderDailyModal() {
-      const grid = document.getElementById('daily-grid');
-      grid.innerHTML = '';
-      DAILY_REWARDS.forEach((amt, idx) => {
-        const day = idx + 1;
-        const div = document.createElement('div');
-        div.className = 'day-box' + (day < state.dailyDay ? ' claimed' : (day === state.dailyDay ? ' today' : ''));
-        div.innerHTML = `<strong>Day ${day}</strong><br>🪙 ${amt}`;
-        grid.appendChild(div);
-      });
-      const btn = document.getElementById('claim-daily-btn');
-      btn.disabled = state.dailyClaimed;
-      btn.textContent = state.dailyClaimed ? 'Claimed Today' : `Claim +${DAILY_REWARDS[state.dailyDay - 1]} Gold`;
-    }
-
-    function claimDailyReward() {
-      if (state.dailyClaimed) return;
-      const reward = DAILY_REWARDS[state.dailyDay - 1] || 100;
-      state.dailyClaimed = true;
-      state.dailyDay = (state.dailyDay % 7) + 1;
-      addGold(reward, 'Daily Streak');
-      renderDailyModal();
-    }
-
-    function spinWheel() {
-      const btn = document.getElementById('spin-btn');
-      const icon = document.getElementById('spin-icon');
-      if (state.spunToday) {
-        showToast('Already spun today!');
-        return;
-      }
-      btn.disabled = true;
-      icon.textContent = '⏳';
-      playTone(420, 0.25);
-      setTimeout(() => {
-        const prizes = [100, 150, 250, 500];
-        const won = prizes[Math.floor(Math.random() * prizes.length)];
-        state.spunToday = true;
-        icon.textContent = '🎉';
-        addGold(won, 'Lucky Spin');
-        btn.textContent = `Won +${won} Gold!`;
-      }, 650);
-    }
-
-    function renderQuests() {
-      const list = document.getElementById('quest-list');
-      const totalUpgrades = (state.turretLvl - 1) + (state.damageLvl - 1);
-      const killReady = state.kills >= 10 && !state.questKillsClaimed;
-      const waveReady = state.wave >= 3 && !state.questWaveClaimed;
-      const upgReady = totalUpgrades >= 3 && !state.questUpgradeClaimed;
-
-      list.innerHTML = `
-        <div class="quest-item">
-          <div class="quest-info">
-            <h4>Defeat 10 Enemies (${Math.min(state.kills, 10)}/10)</h4>
-            <p>Reward: +150 Gold</p>
-          </div>
-          <button class="claim-mini" ${killReady ? '' : 'disabled'} onclick="claimQuest('kills')">
-            ${state.questKillsClaimed ? 'Done' : 'Claim'}
-          </button>
-        </div>
-        <div class="quest-item">
-          <div class="quest-info">
-            <h4>Reach Wave 3 (Wave ${state.wave}/3)</h4>
-            <p>Reward: +250 Gold</p>
-          </div>
-          <button class="claim-mini" ${waveReady ? '' : 'disabled'} onclick="claimQuest('wave')">
-            ${state.questWaveClaimed ? 'Done' : 'Claim'}
-          </button>
-        </div>
-        <div class="quest-item">
-          <div class="quest-info">
-            <h4>Perform 3 Upgrades (${Math.min(totalUpgrades, 3)}/3)</h4>
-            <p>Reward: +200 Gold</p>
-          </div>
-          <button class="claim-mini" ${upgReady ? '' : 'disabled'} onclick="claimQuest('upgrade')">
-            ${state.questUpgradeClaimed ? 'Done' : 'Claim'}
-          </button>
-        </div>
-      `;
-    }
-
-    function claimQuest(type) {
-      const totalUpgrades = (state.turretLvl - 1) + (state.damageLvl - 1);
-      if (type === 'kills' && state.kills >= 10 && !state.questKillsClaimed) {
-        state.questKillsClaimed = true;
-        addGold(150, 'Quest Complete');
-      } else if (type === 'wave' && state.wave >= 3 && !state.questWaveClaimed) {
-        state.questWaveClaimed = true;
-        addGold(250, 'Achievement');
-      } else if (type === 'upgrade' && totalUpgrades >= 3 && !state.questUpgradeClaimed) {
-        state.questUpgradeClaimed = true;
-        addGold(200, 'Engineer Quest');
-      }
-      renderQuests();
-    }
-
-    const canvas = document.getElementById('battleCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let enemies = [];
-    let projectiles = [];
-    let particles = [];
-    let waveActive = false;
-    let enemiesToSpawn = 0;
-    let spawnTimer = 0;
-    let fireTimer = 0;
-    let orbitalCooldown = 0;
-
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
 
     function startNextWave() {
-      if (waveActive) return;
-      waveActive = true;
-      enemiesToSpawn = 5 + state.wave * 3;
-      spawnTimer = 0;
-      playTone(460, 0.15);
-      updateHUD();
-      showToast(`Wave ${state.wave} Incoming!`);
+      if (state.waveActive || state.enemiesToSpawn > 0 || enemies.length > 0) {
+        showToast("Current siege wave is still in progress!");
+        return;
+      }
+      state.waveActive = true;
+      state.enemiesToSpawn = 5 + state.wave * 2;
+      state.spawnTimer = 0.2;
+      showToast(`Siege Wave ${state.wave} incoming!`);
+      renderHUD();
     }
 
-    function triggerHeroAbility() {
-      if (orbitalCooldown > 0) {
-        showToast(`Orbital Strike recharging (${Math.ceil(orbitalCooldown / 60)}s)`);
-        return;
-      }
-      if (enemies.length === 0) {
-        showToast('No enemies on battlefield!');
-        return;
-      }
-      orbitalCooldown = 540;
-      playTone(220, 0.35, 'sawtooth', 0.08);
-      enemies.forEach(e => {
-        e.hp -= 65 + state.damageLvl * 22;
-        createExplosion(e.x, e.y, '#38bdf8');
+    function spawnEnemy() {
+      const isTank = state.wave >= 2 && Math.random() < 0.28;
+      const hp = Math.round((isTank ? 115 : 62) * (1 + (state.wave - 1) * 0.22));
+      const speed = isTank ? 36 + state.wave * 1.5 : 54 + state.wave * 2.2;
+      enemies.push({
+        x: canvas.width - 36,
+        y: 165 + (Math.random() * 44 - 22),
+        hp,
+        maxHp: hp,
+        speed,
+        dmg: isTank ? 16 : 9,
+        goldReward: isTank ? 24 : 14,
+        isTank,
+        hitFlash: 0,
+        attackCd: 0
       });
-      showToast('⚡ ORBITAL STRIKE DEPLOYED!');
     }
 
-    function createExplosion(x, y, color) {
-      for (let i = 0; i < 8; i++) {
-        particles.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 5,
-          vy: (Math.random() - 0.5) * 5,
-          life: 24,
-          color
-        });
+    function useSkill(index) {
+      const hero = getActiveHero();
+      const skill = hero.skills[index];
+      if (!skill) return;
+      if (state.cooldowns[index] > 0) {
+        showToast(`${skill.name} is on cooldown!`);
+        return;
       }
+      if (state.energy < skill.cost) {
+        showToast(`Need ${skill.cost} Energy for ${skill.name}!`);
+        return;
+      }
+
+      state.energy -= skill.cost;
+      state.cooldowns[index] = skill.cd;
+      state.stats.skillsUsed += 1;
+
+      if (index === 0) {
+        // Offensive skill
+        let hitCount = 0;
+        enemies.forEach(en => {
+          if (en.x < 560) {
+            en.hp -= 80;
+            en.hitFlash = 0.15;
+            hitCount++;
+          }
+        });
+        effects.push({ x: 340, y: 165, r: 18, maxR: 110, color: hero.color, alpha: 0.85 });
+        showToast(`${hero.name}: ${skill.name} (${hitCount} targets hit)`);
+      } else if (index === 1) {
+        if (hero.id === "valkyrie") {
+          enemies.forEach(en => {
+            en.hp -= 55;
+            en.hitFlash = 0.15;
+          });
+          effects.push({ x: 460, y: 165, r: 20, maxR: 160, color: "#f472b6", alpha: 0.85 });
+          showToast("Volt Nova blasted all raiders!");
+        } else if (hero.id === "warden") {
+          state.energy = Math.min(state.maxEnergy, state.energy + 35);
+          showToast("Reactor Pulse restored +35 Energy!");
+        } else {
+          state.coreHp = Math.min(state.maxCoreHp, state.coreHp + 90);
+          effects.push({ x: 110, y: 165, r: 16, maxR: 85, color: "#22c55e", alpha: 0.85 });
+          showToast("Core Aegis repaired +90 HP!");
+        }
+      } else if (index === 2) {
+        if (hero.id === "valkyrie") {
+          state.gold += 45;
+          showToast("Gold Surge extracted +45 Gold!");
+        } else if (hero.id === "warden") {
+          state.coreHp = Math.min(state.maxCoreHp, state.coreHp + 60);
+          enemies.slice(0, 3).forEach(en => { en.hp -= 50; en.hitFlash = 0.15; });
+          showToast("Bastion Wall fortified Core & struck raiders!");
+        } else {
+          state.overdriveTimer = 5.0;
+          showToast("Overdrive active: Turret speed boosted!");
+        }
+      }
+
+      saveState();
+      renderHUD();
+      renderPanels();
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
+    function upgradeBuilding(bKey) {
+      const cost = getUpgradeCost(bKey);
+      if (state.gold < cost) {
+        showToast("Not enough Gold!");
+        return;
+      }
+      state.gold -= cost;
+      const b = state.buildings[bKey];
+      b.level += 1;
+      state.stats.upgradesBought += 1;
+
+      if (bKey === "core") {
+        state.maxCoreHp += 90;
+        state.coreHp = Math.min(state.maxCoreHp, state.coreHp + 110);
+      } else if (bKey === "generator") {
+        state.maxEnergy += 15;
+        state.energy = Math.min(state.maxEnergy, state.energy + 20);
+      }
+
+      showToast(`${b.name} upgraded to Lv.${b.level}!`);
+      saveState();
+      renderHUD();
+      renderPanels();
+    }
+
+    function selectOrUnlockHero(heroId) {
+      const hero = HEROES.find(h => h.id === heroId);
+      if (!hero) return;
+      if (state.unlockedHeroes.includes(heroId)) {
+        state.activeHeroId = heroId;
+        state.cooldowns = [0, 0, 0];
+        showToast(`Deployed ${hero.name} to the frontlines!`);
+      } else {
+        const unlockCost = 140;
+        if (state.gold < unlockCost) {
+          showToast(`Need ${unlockCost} Gold to recruit ${hero.name}!`);
+          return;
+        }
+        state.gold -= unlockCost;
+        state.unlockedHeroes.push(heroId);
+        state.activeHeroId = heroId;
+        state.cooldowns = [0, 0, 0];
+        showToast(`Recruited & deployed ${hero.name}!`);
+      }
+      saveState();
+      renderHUD();
+      renderPanels();
+    }
+
+    function claimMission(mId) {
+      const m = state.missions.find(x => x.id === mId);
+      if (!m || m.claimed) return;
+      const current = state.stats[m.statKey] || 0;
+      if (current < m.target) return;
+      m.claimed = true;
+      state.gold += m.rewardGold;
+      state.energy = Math.min(state.maxEnergy, state.energy + m.rewardEnergy);
+      showToast(`Mission claimed: +${m.rewardGold} Gold & +${m.rewardEnergy} Energy!`);
+      saveState();
+      renderHUD();
+      renderPanels();
+    }
+
+    function claimWarSupply() {
+      if (state.warClaimedWave >= state.wave) {
+        showToast("Advance a wave to claim the next War Supply!");
+        return;
+      }
+      state.warClaimedWave = state.wave;
+      state.energy = Math.min(state.maxEnergy, state.energy + 40);
+      state.gold += 35;
+      showToast("War Supply claimed: +40 Energy & +35 Gold!");
+      saveState();
+      renderHUD();
+      renderPanels();
+    }
+
+    function resetGame() {
+      localStorage.removeItem(SAVE_KEY);
+      state = createDefaultState();
+      enemies = [];
+      projectiles = [];
+      effects = [];
+      showToast("Progress reset to fresh state.");
+      renderHUD();
+      renderPanels();
+    }
+
+    // Canvas click/tap = quick tactical strike
+    canvas.addEventListener("pointerdown", (e) => {
       const rect = canvas.getBoundingClientRect();
-      shootAt(e.clientX - rect.left, e.clientY - rect.top);
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+
+      let hit = false;
+      enemies.forEach(en => {
+        const dist = Math.hypot(en.x - x, en.y - y);
+        if (dist < 34) {
+          en.hp -= 16 + state.buildings.turret.level * 4;
+          en.hitFlash = 0.1;
+          hit = true;
+        }
+      });
+      if (hit) {
+        effects.push({ x, y, r: 4, maxR: 22, color: "#fbbf24", alpha: 0.8 });
+      }
     });
 
-    function shootAt(tx, ty) {
-      const cx = canvas.width / 2;
-      const cy = canvas.height - 45;
-      const angle = Math.atan2(ty - cy, tx - cx);
-      playTone(880, 0.05, 'square', 0.025);
-      projectiles.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * 9.5,
-        vy: Math.sin(angle) * 9.5,
-        dmg: 18 + state.damageLvl * 12
-      });
-    }
+    let turretTimer = 0;
 
-    function stepSimulation() {
-      const cx = canvas.width / 2;
-      const cy = canvas.height - 45;
+    function update(dt) {
+      // Passive Energy generation scaled by Generator level
+      const regenRate = 4.5 + (state.buildings.generator.level - 1) * 1.8;
+      state.energy = Math.min(state.maxEnergy, state.energy + regenRate * dt);
 
-      if (waveActive && enemiesToSpawn > 0) {
-        spawnTimer++;
-        if (spawnTimer >= Math.max(24, 65 - state.wave * 3)) {
-          spawnTimer = 0;
-          enemiesToSpawn--;
-          const isBoss = enemiesToSpawn === 0 && state.wave % 3 === 0;
-          enemies.push({
-            x: 30 + Math.random() * (canvas.width - 60),
-            y: -20,
-            radius: isBoss ? 22 : 14,
-            hp: (isBoss ? 180 : 35) + state.wave * 18,
-            maxHp: (isBoss ? 180 : 35) + state.wave * 18,
-            speed: isBoss ? 0.65 : 1.0 + Math.min(1.5, state.wave * 0.08),
-            reward: isBoss ? 80 : 15,
-            color: isBoss ? '#f43f5e' : '#f97316'
-          });
+      if (state.overdriveTimer > 0) {
+        state.overdriveTimer = Math.max(0, state.overdriveTimer - dt);
+      }
+
+      // Skill cooldowns
+      for (let i = 0; i < 3; i++) {
+        if (state.cooldowns[i] > 0) {
+          state.cooldowns[i] = Math.max(0, state.cooldowns[i] - dt);
         }
       }
 
-      if (enemies.length > 0) {
-        fireTimer++;
-        const chronoMult = state.activeHero === 'chrono' ? 0.75 : 1;
-        const fireRate = Math.max(8, Math.floor((42 - state.turretLvl * 4) * chronoMult));
-        if (fireTimer >= fireRate) {
-          fireTimer = 0;
-          let closest = enemies[0];
-          let minDist = Infinity;
-          enemies.forEach(en => {
-            const d = Math.hypot(en.x - cx, en.y - cy);
-            if (d < minDist) { minDist = d; closest = en; }
-          });
-          if (closest) shootAt(closest.x, closest.y);
+      // Spawn enemies in active wave
+      if (state.enemiesToSpawn > 0) {
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0) {
+          spawnEnemy();
+          state.enemiesToSpawn -= 1;
+          state.spawnTimer = Math.max(0.55, 1.35 - state.wave * 0.06);
         }
       }
 
-      if (orbitalCooldown > 0) orbitalCooldown--;
+      // Turret auto-fire
+      const fireInterval = Math.max(0.28, (1.15 - state.buildings.turret.level * 0.1) / (state.overdriveTimer > 0 ? 1.8 : 1));
+      turretTimer -= dt;
+      if (turretTimer <= 0 && enemies.length > 0) {
+        turretTimer = fireInterval;
+        const target = enemies[0];
+        const dmg = 18 + state.buildings.turret.level * 9;
+        projectiles.push({
+          x: 155,
+          y: 162,
+          target,
+          speed: 440,
+          dmg
+        });
+      }
 
+      // Projectiles
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
+        if (!p.target || p.target.hp <= 0) {
           projectiles.splice(i, 1);
           continue;
         }
-
-        for (let j = enemies.length - 1; j >= 0; j--) {
-          const en = enemies[j];
-          if (Math.hypot(p.x - en.x, p.y - en.y) < en.radius + 5) {
-            en.hp -= p.dmg;
-            createExplosion(p.x, p.y, '#22d3ee');
-            projectiles.splice(i, 1);
-            break;
-          }
+        const dx = p.target.x - p.x;
+        const dy = p.target.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 14) {
+          p.target.hp -= p.dmg;
+          p.target.hitFlash = 0.12;
+          projectiles.splice(i, 1);
+        } else {
+          p.x += (dx / dist) * p.speed * dt;
+          p.y += (dy / dist) * p.speed * dt;
         }
       }
 
+      // Enemies movement & combat
       for (let i = enemies.length - 1; i >= 0; i--) {
         const en = enemies[i];
+        if (en.hitFlash > 0) en.hitFlash -= dt;
+
         if (en.hp <= 0) {
-          createExplosion(en.x, en.y, en.color);
-          state.kills++;
-          let mult = 1;
-          if (state.titanUnlocked) mult += 0.1;
-          if (state.chronoUnlocked) mult += 0.15;
-          state.gold += Math.ceil(en.reward * mult);
-          saveState();
+          const bonusGold = (state.buildings.generator.level - 1) * 3;
+          state.gold += en.goldReward + bonusGold;
+          state.warScore += en.isTank ? 25 : 10;
+          state.stats.enemiesDefeated += 1;
+          effects.push({ x: en.x, y: en.y, r: 6, maxR: 28, color: "#fbbf24", alpha: 0.9 });
           enemies.splice(i, 1);
           continue;
         }
 
-        const angle = Math.atan2(cy - en.y, cx - en.x);
-        en.x += Math.cos(angle) * en.speed;
-        en.y += Math.sin(angle) * en.speed;
-
-        if (Math.hypot(en.x - cx, en.y - cy) < en.radius + 24) {
-          state.hp -= 15;
-          playTone(160, 0.2, 'sawtooth', 0.08);
-          createExplosion(en.x, en.y, '#ef4444');
-          enemies.splice(i, 1);
-          if (state.hp <= 0) {
-            state.hp = state.maxHp;
-            enemies = [];
-            waveActive = false;
-            showToast('Nexus Breached! Core Restored.');
+        const coreX = 115;
+        if (en.x > coreX + 24) {
+          en.x -= en.speed * dt;
+        } else {
+          en.attackCd -= dt;
+          if (en.attackCd <= 0) {
+            en.attackCd = 1.0;
+            const armorReduction = Math.min(0.45, (state.buildings.core.level - 1) * 0.05);
+            const finalDmg = Math.max(3, Math.round(en.dmg * (1 - armorReduction)));
+            state.coreHp = Math.max(0, state.coreHp - finalDmg);
+            effects.push({ x: coreX, y: en.y, r: 6, maxR: 26, color: "#ef4444", alpha: 0.75 });
           }
-          saveState();
         }
       }
 
-      if (waveActive && enemiesToSpawn === 0 && enemies.length === 0) {
-        waveActive = false;
-        const clearBonus = 40 + state.wave * 10;
-        state.wave++;
-        addGold(clearBonus, 'Wave Cleared');
-        if (state.autoWave) {
-          setTimeout(() => { if (!waveActive) startNextWave(); }, 600);
-        }
+      // Wave completion or Core breach
+      if (state.waveActive && state.enemiesToSpawn === 0 && enemies.length === 0) {
+        state.waveActive = false;
+        const waveBonus = 45 + state.wave * 15;
+        state.gold += waveBonus;
+        state.warScore += 40;
+        showToast(`Wave ${state.wave} cleared! +${waveBonus} Gold`);
+        state.wave += 1;
+        saveState();
       }
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.life--;
-        if (pt.life <= 0) particles.splice(i, 1);
+      if (state.coreHp <= 0) {
+        state.coreHp = Math.round(state.maxCoreHp * 0.65);
+        state.waveActive = false;
+        state.enemiesToSpawn = 0;
+        enemies = [];
+        showToast("Nexus Core breached! Rebuilding shields for next siege.");
+        saveState();
       }
+
+      // Visual effects
+      for (let i = effects.length - 1; i >= 0; i--) {
+        const ef = effects[i];
+        ef.r += 140 * dt;
+        ef.alpha -= 2.1 * dt;
+        if (ef.alpha <= 0) effects.splice(i, 1);
+      }
+
+      renderHUD();
+      drawArena();
     }
 
-    function drawFrame() {
+    function drawArena() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-
-      const cx = canvas.width / 2;
-      const cy = canvas.height - 45;
-
+      // Ground lane
+      ctx.fillStyle = "#101930";
+      ctx.fillRect(0, 125, canvas.width, 95);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
       ctx.beginPath();
-      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-      ctx.fillStyle = state.activeHero === 'chrono' ? '#a855f7' : (state.activeHero === 'titan' ? '#f59e0b' : '#0ea5e9');
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#bae6fd';
+      ctx.moveTo(0, 125);
+      ctx.lineTo(canvas.width, 125);
       ctx.stroke();
 
-      projectiles.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#22d3ee';
-        ctx.fill();
-      });
+      // Nexus Core
+      const coreX = 95;
+      const coreY = 165;
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(coreX, coreY, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("CORE", coreX, coreY + 4);
+
+      // Pulse Turret
+      const turretX = 148;
+      const turretY = 152;
+      ctx.fillStyle = state.overdriveTimer > 0 ? "#38bdf8" : "#818cf8";
+      ctx.fillRect(turretX - 10, turretY - 12, 20, 20);
+
+      // Active Hero
+      const hero = getActiveHero();
+      const heroX = 210;
+      const heroY = 175;
+      ctx.fillStyle = hero.color;
+      ctx.beginPath();
+      ctx.arc(heroX, heroY, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "10px sans-serif";
+      ctx.fillText(hero.name, heroX, heroY + 26);
+
+      // Enemies
       enemies.forEach(en => {
+        ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : (en.isTank ? "#f97316" : "#ef4444");
+        const r = en.isTank ? 18 : 13;
         ctx.beginPath();
-        ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2);
-        ctx.fillStyle = en.color;
+        ctx.arc(en.x, en.y, r, 0, Math.PI * 2);
         ctx.fill();
 
-        const bw = en.radius * 2;
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(en.x - en.radius, en.y - en.radius - 8, bw, 4);
-        ctx.fillStyle = '#22c55e';
-        ctx.fillRect(en.x - en.radius, en.y - en.radius - 8, bw * Math.max(0, en.hp / en.maxHp), 4);
+        // HP bar
+        const w = r * 2;
+        const ratio = Math.max(0, en.hp / en.maxHp);
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(en.x - r, en.y - r - 10, w, 5);
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(en.x - r, en.y - r - 10, w * ratio, 5);
       });
 
-      particles.forEach(pt => {
-        ctx.fillStyle = pt.color;
-        ctx.globalAlpha = Math.max(0, pt.life / 24);
-        ctx.fillRect(pt.x, pt.y, 3, 3);
-        ctx.globalAlpha = 1;
+      // Projectiles
+      projectiles.forEach(p => {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Effects
+      effects.forEach(ef => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ef.alpha);
+        ctx.strokeStyle = ef.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, Math.min(ef.r, ef.maxR), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       });
     }
 
-    function gameLoop() {
-      const steps = state.gameSpeed || 1;
-      for (let s = 0; s < steps; s++) stepSimulation();
-      drawFrame();
-      requestAnimationFrame(gameLoop);
+    function renderHUD() {
+      document.getElementById("hudGold").textContent = Math.floor(state.gold);
+      document.getElementById("hudEnergy").textContent = `${Math.floor(state.energy)}/${state.maxEnergy}`;
+      document.getElementById("hudWave").textContent = `Wave ${state.wave}`;
+      document.getElementById("hudWar").textContent = `Aegis +${state.warScore}`;
+
+      document.getElementById("coreHpPill").textContent = `Nexus Core HP: ${state.coreHp}/${state.maxCoreHp}`;
+      const hero = getActiveHero();
+      document.getElementById("heroActivePill").textContent = `Active Hero: ${hero.name}`;
+      document.getElementById("waveStatusPill").textContent = `Enemies Left: ${enemies.length + state.enemiesToSpawn}`;
+
+      hero.skills.forEach((sk, idx) => {
+        const cd = state.cooldowns[idx];
+        const btn = document.getElementById(`skill${idx + 1}Btn`);
+        const fill = document.getElementById(`cdFill${idx}`);
+        const nameEl = document.getElementById(`skillName${idx}`);
+        const metaEl = document.getElementById(`skillMeta${idx}`);
+
+        nameEl.textContent = sk.name;
+        const pct = cd > 0 ? Math.min(100, (cd / sk.cd) * 100) : 0;
+        fill.style.width = `${pct}%`;
+
+        if (cd > 0) {
+          metaEl.textContent = `CD: ${cd.toFixed(1)}s • ${sk.cost} EN`;
+          btn.classList.remove("ready");
+          btn.disabled = true;
+        } else {
+          metaEl.textContent = `Cost: ${sk.cost} Energy`;
+          const canUse = state.energy >= sk.cost;
+          btn.classList.toggle("ready", canUse);
+          btn.disabled = !canUse;
+        }
+      });
     }
 
-    updateHUD();
-    gameLoop();
+    function renderPanels() {
+      // Base cards
+      const baseGrid = document.getElementById("baseCards");
+      baseGrid.innerHTML = Object.entries(state.buildings).map(([key, b]) => {
+        const cost = getUpgradeCost(key);
+        return `
+          <div class="card">
+            <div>
+              <div class="card-title">
+                <span>${b.name}</span>
+                <span class="badge">Lv. ${b.level}</span>
+              </div>
+              <p class="card-desc">${b.desc}</p>
+            </div>
+            <button class="action-btn" ${state.gold < cost ? "disabled" : ""} onclick="upgradeBuilding('${key}')">
+              Upgrade (${cost} Gold)
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // Hero cards
+      const heroGrid = document.getElementById("heroCards");
+      heroGrid.innerHTML = HEROES.map(h => {
+        const unlocked = state.unlockedHeroes.includes(h.id);
+        const active = state.activeHeroId === h.id;
+        const featured = state.dailyFeaturedHeroId === h.id;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-title">
+                <span>${h.name}</span>
+                <span class="badge">${featured ? "Daily Pick" : h.role}</span>
+              </div>
+              <p class="card-desc">
+                Skills: ${h.skills.map(s => s.name).join(", ")}.
+              </p>
+            </div>
+            <button class="action-btn ${active ? "secondary" : ""}" onclick="selectOrUnlockHero('${h.id}')">
+              ${active ? "Deployed" : unlocked ? "Deploy Hero" : "Recruit (140 Gold)"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // Missions
+      const missionList = document.getElementById("missionList");
+      missionList.innerHTML = state.missions.map(m => {
+        const cur = Math.min(m.target, state.stats[m.statKey] || 0);
+        const done = cur >= m.target;
+        return `
+          <div class="mission-item">
+            <div>
+              <strong>${m.title}</strong>
+              <div class="card-desc">Progress: ${cur}/${m.target} • Reward: +${m.rewardGold} Gold, +${m.rewardEnergy} Energy</div>
+            </div>
+            <button class="action-btn" style="width:auto; min-width:86px;" ${(!done || m.claimed) ? "disabled" : ""} onclick="claimMission('${m.id}')">
+              ${m.claimed ? "Claimed" : done ? "Claim" : "In Progress"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // War tab
+      document.getElementById("nextWaveBadge").textContent = state.waveActive ? "Wave Active" : `Next: Wave ${state.wave}`;
+      document.getElementById("launchWaveBtn").disabled = state.waveActive || state.enemiesToSpawn > 0 || enemies.length > 0;
+      document.getElementById("warSummaryText").textContent =
+        `Aegis Syndicate Score: ${state.warScore} pts. Clear waves to unlock fresh War Supplies.`;
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      requestAnimationFrame(loop);
+    }
+
+    renderHUD();
+    renderPanels();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
-
-      
