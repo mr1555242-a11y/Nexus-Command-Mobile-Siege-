@@ -2024,10 +2024,10 @@
   requestAnimationFrame(gameLoop);
 </script>
 </body>
-</html>
-<!-- === Auto-Scan 25,000 Gold Lock & Top Notice === -->
-<style id="auto-gold-lock-style">
-  #auto-gold-top-notice {
+            
+     <!-- Auto-Scan 25,000 Gold Skill Lock System -->
+<style id="skill-lock-styles">
+  #skill-top-notice {
     position: fixed;
     top: -100px;
     left: 50%;
@@ -2040,9 +2040,8 @@
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 13.5px;
     font-weight: 600;
-    line-height: 1.4;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-    transition: top 0.28s ease, opacity 0.28s ease;
+    transition: top 0.3s ease, opacity 0.3s ease;
     opacity: 0;
     z-index: 2147483647;
     max-width: 92vw;
@@ -2051,85 +2050,58 @@
     pointer-events: none;
   }
 
-  #auto-gold-top-notice.visible {
+  #skill-top-notice.visible {
     top: 16px;
     opacity: 1;
   }
 
-  .auto-gold-dimmed {
-    opacity: 0.58 !important;
-    filter: grayscale(22%) !important;
+  .skill-locked-wrapper {
+    position: relative !important;
+    opacity: 0.65 !important;
+    filter: saturate(30%) !important;
     cursor: pointer !important;
-    pointer-events: auto !important;
-    transition: opacity 0.2s ease, transform 0.1s ease;
   }
 
-  .auto-gold-dimmed:active {
-    transform: scale(0.97) !important;
+  .skill-lock-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    z-index: 10;
+    pointer-events: none;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
   }
 </style>
 
-<script id="auto-gold-lock-script">
+<div id="skill-top-notice" role="status" aria-live="polite"></div>
+
+<script>
 (function () {
   const REQUIRED_GOLD = 25000;
-  let hideTimer = null;
-
-  function ensureNoticeBox() {
-    let box = document.getElementById("auto-gold-top-notice");
-    if (!box && document.body) {
-      box = document.createElement("div");
-      box.id = "auto-gold-top-notice";
-      box.setAttribute("role", "status");
-      box.setAttribute("aria-live", "polite");
-      document.body.appendChild(box);
-    }
-    return box;
-  }
+  const TARGET_SKILLS = ["Nova Shockwave", "Inferno Barrage", "Time Stasis"];
+  let noticeTimer = null;
 
   function showNotice(text) {
-    const box = ensureNoticeBox();
+    const box = document.getElementById("skill-top-notice");
     if (!box) return;
     box.textContent = text;
     box.classList.add("visible");
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => {
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => {
       box.classList.remove("visible");
     }, 3000);
   }
 
-  function parseNumber(val) {
-    if (typeof val === "number" && Number.isFinite(val)) return val;
-    if (typeof val === "string") {
-      const cleaned = val.replace(/,/g, "").trim();
-      const num = Number(cleaned);
-      if (Number.isFinite(num)) return num;
-    }
-    return null;
-  }
-
-  // সম্ভাব্য ভেরিয়েবল ও স্ক্রিন থেকে বর্তমান গোল্ড খুঁজে বের করা
   function findCurrentGold() {
-    const directCandidates = [
-      window.gold,
-      window.currentGold,
-      window.playerGold,
-      window.gameGold,
-      window.state && window.state.gold,
-      window.gameState && window.gameState.gold,
-      window.game && window.game.gold
-    ];
+    if (typeof window.gold === "number") return window.gold;
+    if (typeof window.currentGold === "number") return window.currentGold;
+    if (window.gameState && typeof window.gameState.gold === "number") return window.gameState.gold;
 
-    for (const c of directCandidates) {
-      const n = parseNumber(c);
-      if (n !== null) return n;
-    }
-
-    // স্ক্রিনে "GOLD" লেবেলের কাছাকাছি থাকা সংখ্যা খোঁজা
-    const nodes = document.querySelectorAll("div, span, p, strong, b, h1, h2, h3, h4, td, th");
+    const nodes = document.querySelectorAll("div, span, p, strong, b, h1, h2, h3, h4");
     for (const el of nodes) {
       if (el.children.length > 0) continue;
-      const raw = (el.textContent || "").trim();
-      if (/^gold$/i.test(raw)) {
+      if (/^gold$/i.test((el.textContent || "").trim())) {
         const container = el.parentElement;
         if (container) {
           const textWithoutGold = container.textContent.replace(/gold/gi, " ");
@@ -2138,106 +2110,46 @@
         }
       }
     }
-
     return 0;
   }
 
-  // বাটন বা ক্লিকযোগ্য অপশন কি গোল্ড/আপগ্রেড/লক সম্পর্কিত তা যাচাই করা
-  function isUpgradeOrGoldOption(el) {
-    if (!el || !el.tagName) return false;
-    const tag = el.tagName.toUpperCase();
-    if (["SCRIPT", "STYLE", "HTML", "BODY", "HEAD"].includes(tag)) return false;
-    if (el.id === "auto-gold-top-notice") return false;
-
-    const text = (el.innerText || el.textContent || "").trim();
-    if (!text || text.length > 140) return false;
-
-    // খুব বড় কন্টেইনার বাদ দেওয়া (যেমন পুরো প্যানেল বা কার্ড)
-    if (el.children.length > 4) return false;
-
-    const hasGoldWord = /\bgold\b/i.test(text);
-    const hasUpgradeWord = /\b(upgrade|unlock|buy|equip|deploy)\b/i.test(text);
-    const isButtonLike =
-      tag === "BUTTON" ||
-      tag === "A" ||
-      el.getAttribute("role") === "button" ||
-      el.hasAttribute("onclick") ||
-      getComputedStyle(el).cursor === "pointer";
-
-    return isButtonLike && (hasGoldWord || hasUpgradeWord);
-  }
-
-  function attachInterceptor(el) {
-    if (el.dataset.autoGoldBound === "1") return;
-    el.dataset.autoGoldBound = "1";
-
-    el.addEventListener(
-      "click",
-      function (event) {
-        const currentGold = findCurrentGold();
-        if (currentGold < REQUIRED_GOLD) {
-          event.preventDefault();
-          event.stopPropagation();
-          if (typeof event.stopImmediatePropagation === "function") {
-            event.stopImmediatePropagation();
-          }
-          const needed = Math.max(0, REQUIRED_GOLD - currentGold).toLocaleString();
-          showNotice(
-            `🔒 এই ফিচারটি আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)`
-          );
-        }
-      },
-      true
-    );
-  }
-
-  function scanAndApply() {
-    ensureNoticeBox();
+  function applyLockLogic() {
     const currentGold = findCurrentGold();
-    const candidates = document.querySelectorAll(
-      "button, a, div, span, li, [role='button'], [onclick]"
-    );
+    const allElements = document.querySelectorAll("*");
 
-    candidates.forEach((el) => {
-      if (!isUpgradeOrGoldOption(el)) return;
-      attachInterceptor(el);
+    allElements.forEach((el) => {
+      const text = el.textContent || "";
+      const isTarget = TARGET_SKILLS.some(skill => text.includes(skill));
+      if (!isTarget) return;
+
+      const isButton = el.tagName === "BUTTON" || el.getAttribute("role") === "button" || el.onclick || window.getComputedStyle(el).cursor === "pointer";
+      if (!isButton || el.children.length > 3) return;
 
       if (currentGold < REQUIRED_GOLD) {
-        if (el.hasAttribute("disabled")) {
-          el.removeAttribute("disabled");
+        if (!el.classList.contains("skill-locked-wrapper")) {
+          el.classList.add("skill-locked-wrapper");
+          
+          const lockBadge = document.createElement("div");
+          lockBadge.className = "skill-lock-icon";
+          lockBadge.innerHTML = "🔒";
+          lockBadge.dataset.isLockBadge = "true";
+          el.appendChild(lockBadge);
+
+          el.addEventListener("click", function(e) {
+            e.stopImmediatePropagation();
+            const needed = (REQUIRED_GOLD - findCurrentGold()).toLocaleString();
+            showNotice(`🔒 এই স্কিলটি আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)`);
+          }, true);
         }
-        el.classList.add("auto-gold-dimmed");
       } else {
-        el.classList.remove("auto-gold-dimmed");
+        el.classList.remove("skill-locked-wrapper");
+        const existingBadge = el.querySelector("[data-isLockBadge='true']");
+        if (existingBadge) existingBadge.remove();
       }
     });
   }
 
-  // যেকোনো জায়গায় কোড বসানো হলেও DOM প্রস্তুত হলে চালু হবে
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", scanAndApply);
-  } else {
-    scanAndApply();
-  }
-
-  window.addEventListener("load", scanAndApply);
-  setInterval(scanAndApply, 400);
-
-  // ডায়নামিক UI পরিবর্তনের জন্য MutationObserver
-  const startObserver = () => {
-    const target = document.body || document.documentElement;
-    if (!target || typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(() => {
-      scanAndApply();
-    });
-    observer.observe(target, { childList: true, subtree: true });
-  };
-
-  if (document.body) {
-    startObserver();
-  } else {
-    document.addEventListener("DOMContentLoaded", startObserver);
-  }
+  setInterval(applyLockLogic, 500);
 })();
 </script>
-<!-- === End Auto-Scan System === -->
+       
