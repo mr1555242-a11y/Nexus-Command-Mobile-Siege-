@@ -2514,9 +2514,86 @@
     window.NexusEngagementHUD = HUD;
 })();
 </script>
-  </body>
+</script>  (function () {
+  if (window.__nexusGoldSyncInstalled) return;
+  window.__nexusGoldSyncInstalled = true;
+
+  const GOLD_KEYS = ["gold", "Gold", "playerGold", "coins", "money", "nexusGold"];
+
+  function findGoldOwner() {
+    for (const key of GOLD_KEYS) {
+      if (typeof window[key] === "number") return { obj: window, key };
+      if (window.gameState && typeof window.gameState[key] === "number") {
+        return { obj: window.gameState, key };
+      }
+      if (window.state && typeof window.state[key] === "number") {
+        return { obj: window.state, key };
+      }
+    }
+    return null;
+  }
+
+  function refreshGoldUI(amount) {
+    // সম্ভাব্য UI আপডেট ফাংশন থাকলে কল করা
+    ["updateHUD", "updateUI", "renderHUD", "updateGoldDisplay", "saveGame"].forEach((fn) => {
+      if (typeof window[fn] === "function") {
+        try { window[fn](); } catch (_) {}
+      }
+    });
+
+    // উপরের GOLD কার্ডের মান আপডেট করা
+    document.querySelectorAll("*").forEach((el) => {
+      if (
+        el.children.length === 0 &&
+        el.textContent &&
+        /^\s*\d+\s*$/.test(el.textContent)
+      ) {
+        const box = el.closest("div, section, article");
+        if (box && /\bGOLD\b/i.test(box.textContent)) {
+          el.textContent = String(amount);
+        }
+      }
+    });
+  }
+
+  // স্ক্রিনে বা নোটিফিকেশনে "+1000 Gold" / "+750 Gold" / "+250 Gold" এলে তা ধরে যোগ করা
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      for (const node of m.addedNodes) {
+        const text = node.textContent || "";
+        const match = text.match(/\+\s*(\d+)\s*Gold/i);
+        if (match) {
+          const gained = parseInt(match[1], 10);
+          if (!Number.isNaN(gained) && gained > 0) {
+            const owner = findGoldOwner();
+            if (owner) {
+              owner.obj[owner.key] = (owner.obj[owner.key] || 0) + gained;
+              refreshGoldUI(owner.obj[owner.key]);
+            } else {
+              const current = parseInt(localStorage.getItem("nexus_synced_gold") || "107", 10);
+              const next = current + gained;
+              localStorage.setItem("nexus_synced_gold", String(next));
+              refreshGoldUI(next);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    observer.observe(document.body, { childList: true, subtree: true });
+    const owner = findGoldOwner();
+    if (owner) {
+      refreshGoldUI(owner.obj[owner.key]);
+    } else if (localStorage.getItem("nexus_synced_gold")) {
+      refreshGoldUI(parseInt(localStorage.getItem("nexus_synced_gold"), 10));
+    }
+  });
+})();</script> 
+ </body>
             
-  <!DOCTYPE html>
+  
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
