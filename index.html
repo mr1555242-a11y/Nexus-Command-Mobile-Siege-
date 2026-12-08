@@ -2271,79 +2271,166 @@
             notifyBox.textContent = "🎉 ডেইলি লগইন বোনাস! আপনার অ্যাকাউন্টে " + reward + " গোল্ড যোগ করা হয়েছে।";
             notifyBox.style.display = 'block';
             setTimeout(() => { notifyBox.style.display = 'none'; }, 5000);
-        }
-    }
-})();
-</script>
-<div id="streak-notification" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#38bdf8; padding:15px; border-radius:8px; border:2px solid #38bdf8; z-index:999999; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5);"></div>
+        
+    <div id="nexus-systems-container"></div>
+<style>
+  #nexus-toast {
+    position: fixed; top: 20px; right: 20px; background: #38bdf8; color: #090d16;
+    padding: 15px 25px; border-radius: 8px; font-weight: bold; z-index: 9999;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5); display: none; animation: slideIn 0.5s ease-out;
+  }
+  @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
+<div id="nexus-toast"></div>
 
 <script>
 (function() {
-    const today = new Date().setHours(0,0,0,0);
-    const lastLogin = parseInt(localStorage.getItem('nexus_last_login_timestamp')) || 0;
-    let streak = parseInt(localStorage.getItem('nexus_login_streak')) || 0;
-    
-    const dayInMs = 24 * 60 * 60 * 1000;
-    
-    if (lastLogin === 0 || today > lastLogin + dayInMs) {
-        if (today === lastLogin + dayInMs) {
-            streak += 1;
-        } else {
-            streak = 1;
-        }
-        localStorage.setItem('nexus_last_login_timestamp', today);
-        localStorage.setItem('nexus_login_streak', streak);
+  const NexusMaster = {
+    init: function() {
+      this.checkDailyReset();
+      this.processLoginBonus();
+      this.processStreak();
+      this.initGoals();
+      this.checkAchievements();
+      console.log('Nexus Command Systems Fully Initialized.');
+    },
 
-        const reward = 200 * streak;
-        let currentGold = window.gold || 0;
-        if (typeof window.gold === 'number') {
-            window.gold += reward;
-        } else if (window.gameState) {
-            window.gameState.gold = (window.gameState.gold || 0) + reward;
-        }
+    goalsData: [
+      { id: 'win_battles', desc: 'Win 2 Siege Battles', target: 2, reward: 300, key: 'todayWins' },
+      { id: 'upgrade_struct', desc: 'Perform 1 Structure Upgrade', target: 1, reward: 500, key: 'todayUpgrades' }
+    ],
 
-        const notifyBox = document.getElementById('streak-notification');
-        if (notifyBox) {
-            notifyBox.innerHTML = "🔥 লগইন স্ট্রীক: " + streak + " দিন!<br>বোনাস হিসেবে " + reward + " গোল্ড দেওয়া হলো!";
-            notifyBox.style.display = 'block';
-            setTimeout(() => { notifyBox.style.display = 'none'; }, 6000);
+    achievementsData: [
+      { id: 'first_blood', desc: 'Commander Initiated', reward: 1000, condition: () => true },
+      { id: 'wealthy_command', desc: 'Accumulate 5,000 Total Gold', reward: 2500, condition: (stats) => stats.totalGoldEarned >= 5000 }
+    ],
+
+    checkDailyReset: function() {
+      const lastDate = localStorage.getItem('nexus_system_date');
+      const today = new Date().toDateString();
+      if (lastDate !== today) {
+        let goals = JSON.parse(localStorage.getItem('nexus_daily_goals') || '{}');
+        this.goalsData.forEach(g => goals[g.key] = 0);
+        localStorage.setItem('nexus_daily_goals', JSON.stringify(goals));
+        localStorage.setItem('nexus_completed_goals', '[]');
+        localStorage.setItem('nexus_system_date', today);
+      }
+    },
+
+    processLoginBonus: function() {
+      const lastLoginDate = localStorage.getItem('nexus_last_login_date');
+      const today = new Date().toDateString();
+      if (lastLoginDate !== today) {
+        const reward = 500;
+        this.addGold(reward);
+        this.triggerNotification(`Daily Login Bonus! Received +${reward} Gold.`);
+        localStorage.setItem('nexus_last_login_date', today);
+      }
+    },
+
+    processStreak: function() {
+      const lastLogin = parseInt(localStorage.getItem('nexus_last_login_ms') || '0');
+      let streak = parseInt(localStorage.getItem('nexus_login_streak') || '0');
+      const now = Date.now();
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      const twoDaysMs = 2 * oneDayMs;
+
+      if (lastLogin === 0) {
+        streak = 1;
+      } else if (now - lastLogin <= twoDaysMs && now - lastLogin > oneDayMs) {
+        streak += 1;
+      } else if (now - lastLogin > twoDaysMs) {
+        streak = 1;
+      }
+
+      localStorage.setItem('nexus_login_streak', streak);
+      localStorage.setItem('nexus_last_login_ms', now);
+
+      const streakReward = streak * 200;
+      this.addGold(streakReward);
+      this.triggerNotification(`🔥 Login Streak: ${streak} Days! Bonus +${streakReward} Gold awarded!`);
+    },
+
+    initGoals: function() {
+      let data = JSON.parse(localStorage.getItem('nexus_daily_goals') || '{}');
+      this.goalsData.forEach(g => {
+        if (data[g.key] === undefined) data[g.key] = 0;
+      });
+      localStorage.setItem('nexus_daily_goals', JSON.stringify(data));
+    },
+
+    recordAction: function(key, amount = 1) {
+      let data = JSON.parse(localStorage.getItem('nexus_daily_goals') || '{}');
+      data[key] = (data[key] || 0) + amount;
+      localStorage.setItem('nexus_daily_goals', JSON.stringify(data));
+      this.checkGoalCompletion();
+    },
+
+    checkGoalCompletion: function() {
+      let data = JSON.parse(localStorage.getItem('nexus_daily_goals'));
+      let completed = JSON.parse(localStorage.getItem('nexus_completed_goals') || '[]');
+
+      this.goalsData.forEach(g => {
+        if (!completed.includes(g.id) && data[g.key] >= g.target) {
+          completed.push(g.id);
+          this.triggerNotification(`Daily Goal Complete: ${g.desc} (+${g.reward} Gold)`);
+          this.addGold(g.reward);
         }
+      });
+      localStorage.setItem('nexus_completed_goals', JSON.stringify(completed));
+    },
+
+    checkAchievements: function() {
+      let unlocked = JSON.parse(localStorage.getItem('nexus_achievements') || '[]');
+      let stats = JSON.parse(localStorage.getItem('nexus_stats') || '{"totalGoldEarned": 0}');
+
+      this.achievementsData.forEach(ach => {
+        if (!unlocked.includes(ach.id) && ach.condition(stats)) {
+          unlocked.push(ach.id);
+          this.triggerNotification(`Achievement Unlocked: ${ach.desc} (+${ach.reward} Gold)`);
+          this.addGold(ach.reward);
+        }
+      });
+      localStorage.setItem('nexus_achievements', JSON.stringify(unlocked));
+    },
+
+    addGold: function(amount) {
+      if (typeof window.gold === 'number') {
+        window.gold += amount;
+      } else if (window.gameState && typeof window.gameState.gold === 'number') {
+        window.gameState.gold += amount;
+      } else {
+        window.gold = (window.gold || 0) + amount;
+      }
+      
+      let stats = JSON.parse(localStorage.getItem('nexus_stats') || '{"totalGoldEarned": 0}');
+      stats.totalGoldEarned = (stats.totalGoldEarned || 0) + amount;
+      localStorage.setItem('nexus_stats', JSON.stringify(stats));
+      
+      const goldEl = document.getElementById('gold-display') || document.querySelector('.gold- counters');
+      if (goldEl && goldEl.nodeValue) {
+        goldEl.nodeValue = window.gold || window.gameState.gold;
+      }
+    },
+
+    triggerNotification: function(text) {
+      const box = document.getElementById('nexus-toast');
+      if (box) {
+        box.textContent = text;
+        box.style.display = 'block';
+        setTimeout(() => { box.style.display = 'none'; }, 4000);
+      }
     }
+  };
+
+  if (document.body) {
+    NexusMaster.init();
+  } else {
+    window.addEventListener('DOMContentLoaded', () => NexusMaster.init());
+  }
+
+  window.NexusMaster = NexusMaster;
 })();
 </script>
-<div id="streak-notification" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#38bdf8; padding:15px; border-radius:8px; border:2px solid #38bdf8; z-index:999999; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5);"></div>
 
-<script>
-(function() {
-    const today = new Date().setHours(0,0,0,0);
-    const lastLogin = parseInt(localStorage.getItem('nexus_last_login_timestamp')) || 0;
-    let streak = parseInt(localStorage.getItem('nexus_login_streak')) || 0;
-    
-    const dayInMs = 24 * 60 * 60 * 1000;
-    
-    if (lastLogin === 0 || today > lastLogin + dayInMs) {
-        if (today === lastLogin + dayInMs) {
-            streak += 1;
-        } else {
-            streak = 1;
-        }
-        localStorage.setItem('nexus_last_login_timestamp', today);
-        localStorage.setItem('nexus_login_streak', streak);
-
-        const reward = 200 * streak;
-        let currentGold = window.gold || 0;
-        if (typeof window.gold === 'number') {
-            window.gold += reward;
-        } else if (window.gameState) {
-            window.gameState.gold = (window.gameState.gold || 0) + reward;
-        }
-
-        const notifyBox = document.getElementById('streak-notification');
-        if (notifyBox) {
-            notifyBox.innerHTML = "🔥 লগইন স্ট্রীক: " + streak + " দিন!<br>বোনাস হিসেবে " + reward + " গোল্ড দেওয়া হলো!";
-            notifyBox.style.display = 'block';
-            setTimeout(() => { notifyBox.style.display = 'none'; }, 6000);
-        }
-    }
-})();
-</script>
+  
