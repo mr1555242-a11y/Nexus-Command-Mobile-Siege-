@@ -2023,7 +2023,542 @@
   updateAllUI();
   requestAnimationFrame(gameLoop);
 </script>
-</body>
+<!-- NEXUS ENGAGEMENT HUD & ULTIMATE SYSTEM -->
+<div id="nexus-hud-root"></div>
+<script>
+(function() {
+    if (window.NexusEngagementHUD) return;
+
+    const HUD = {
+        storageKey: 'nexus_engagement_hud_v2',
+        state: {
+            xp: 0,
+            level: 1,
+            streak: 1,
+            lastDailyClaim: null,
+            lastSpinClaim: null,
+            spinsAvailable: 1,
+            activeBuff: null, // { type: 'gold', expires: timestamp }
+            quests: [
+                { id: 'q_waves', title: 'Complete 3 Siege Waves', progress: 0, target: 3, rewardGold: 500, rewardXp: 200, claimed: false },
+                { id: 'q_upgrade', title: 'Upgrade Any Base Structure', progress: 0, target: 1, rewardGold: 400, rewardXp: 150, claimed: false },
+                { id: 'q_skills', title: 'Activate 5 Squad Skills', progress: 0, target: 5, rewardGold: 600, rewardXp: 250, claimed: false }
+            ],
+            achievements: [
+                { id: 'a_first_login', title: 'Commander Online', desc: 'Log into Nexus Command', rewardGold: 250, rewardXp: 100, unlocked: true, claimed: false },
+                { id: 'a_streak_3', title: 'Dedicated Tactician', desc: 'Reach a 3-day login streak', rewardGold: 1000, rewardXp: 300, unlocked: false, claimed: false },
+                { id: 'a_lvl_5', title: 'Veteran Strategist', desc: 'Reach Commander Level 5', rewardGold: 2000, rewardXp: 600, unlocked: false, claimed: false },
+                { id: 'a_high_roller', title: 'Fortune Favors', desc: 'Win a jackpot on the Lucky Wheel', rewardGold: 1500, rewardXp: 400, unlocked: false, claimed: false }
+            ]
+        },
+
+        init: function() {
+            this.loadState();
+            this.checkStreak();
+            this.checkBuffExpiry();
+            this.injectStyles();
+            this.renderHUD();
+            this.hookExistingSystems();
+            this.startTicker();
+        },
+
+        loadState: function() {
+            try {
+                const saved = localStorage.getItem(this.storageKey);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    this.state = Object.assign(this.state, parsed);
+                }
+            } catch (e) {}
+        },
+
+        saveState: function() {
+            try {
+                localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+            } catch (e) {}
+            this.updateHUDDisplay();
+        },
+
+        checkStreak: function() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            if (this.state.lastDailyClaim && this.state.lastDailyClaim !== today && this.state.lastDailyClaim !== yesterday) {
+                this.state.streak = 1;
+            }
+            if (this.state.streak >= 3) {
+                this.unlockAchievement('a_streak_3');
+            }
+        },
+
+        checkBuffExpiry: function() {
+            if (this.state.activeBuff && Date.now() > this.state.activeBuff.expires) {
+                this.state.activeBuff = null;
+                this.toast("⚡ Tactical Buff Expired!");
+                this.saveState();
+            }
+        },
+
+        startTicker: function() {
+            setInterval(() => {
+                this.checkBuffExpiry();
+                if (document.getElementById('nx-modal-overlay').style.display === 'flex') {
+                    this.refreshActiveModal();
+                }
+            }, 10000);
+        },
+
+        addRewards: function(gold, xp) {
+            let finalGold = gold;
+            if (this.state.activeBuff && this.state.activeBuff.type === 'gold') {
+                finalGold = Math.round(finalGold * 1.5);
+                this.toast(`🔥 Buff Active! +50% Gold Bonus Applied!`);
+            }
+
+            if (finalGold > 0) {
+                if (window.NexusMaster && typeof window.NexusMaster.addGold === 'function') {
+                    window.NexusMaster.addGold(finalGold);
+                } else {
+                    if (typeof window.gold === 'number') window.gold += finalGold;
+                    if (window.gameState && typeof window.gameState.gold === 'number') window.gameState.gold += finalGold;
+                }
+            }
+            if (xp > 0) {
+                this.state.xp += xp;
+                while (this.state.xp >= this.state.level * 500) {
+                    this.state.xp -= this.state.level * 500;
+                    this.state.level += 1;
+                    this.toast(`⚡ LEVEL UP! Commander Level ${this.state.level}`);
+                    if (this.state.level >= 5) {
+                        this.unlockAchievement('a_lvl_5');
+                    }
+                }
+            }
+            this.saveState();
+        },
+
+        unlockAchievement: function(id) {
+            const ach = this.state.achievements.find(a => a.id === id);
+            if (ach && !ach.unlocked) {
+                ach.unlocked = true;
+                this.toast(`🏆 Achievement Unlocked: ${ach.title}!`);
+                this.saveState();
+            }
+        },
+
+        recordProgress: function(questId, amount = 1) {
+            const q = this.state.quests.find(item => item.id === questId);
+            if (q && !q.claimed) {
+                q.progress = Math.min(q.target, q.progress + amount);
+                if (q.progress >= q.target) {
+                    this.toast(`🔔 Quest Ready: ${q.title}`);
+                }
+                this.saveState();
+                this.refreshActiveModal();
+            }
+        },
+
+        hookExistingSystems: function() {
+            if (window.NexusMaster && typeof window.NexusMaster.recordAction === 'function') {
+                const origRecord = window.NexusMaster.recordAction.bind(window.NexusMaster);
+                window.NexusMaster.recordAction = (actionId, amount = 1) => {
+                    origRecord(actionId, amount);
+                    if (actionId === 'win_matches') this.recordProgress('q_waves', amount);
+                    if (actionId === 'upgrade_struct') this.recordProgress('q_upgrade', amount);
+                };
+            }
+        },
+
+        refreshActiveModal: function() {
+            const overlay = document.getElementById('nx-modal-overlay');
+            if (overlay && overlay.style.display === 'flex') {
+                this.openModal(this.activeTab);
+            }
+        },
+
+        injectStyles: function() {
+            if (document.getElementById('nx-hud-styles')) return;
+            const style = document.createElement('style');
+            style.id = 'nx-hud-styles';
+            style.textContent = `
+                #nx-floating-bar {
+                    position: fixed; bottom: 65px; left: 50%; transform: translateX(-50%);
+                    z-index: 99990; display: flex; align-items: center; gap: 4px;
+                    background: rgba(10, 15, 30, 0.95); border: 2px solid #0ea5e9;
+                    border-radius: 999px; padding: 4px 8px;
+                    box-shadow: 0 0 25px rgba(14, 165, 233, 0.4);
+                    font-family: system-ui, -apple-system, sans-serif;
+                    max-width: 98vw; overflow-x: auto;
+                }
+                .nx-lvl-pill {
+                    background: linear-gradient(135deg, #0284c7, #2563eb);
+                    color: #fff; font-size: 11px; font-weight: 800;
+                    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+                    display: flex; flex-direction: column; align-items: center; min-width: 50px;
+                    border: 1px solid #7dd3fc; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+                }
+                .nx-xp-track {
+                    width: 100%; height: 4px; background: rgba(0,0,0,0.6);
+                    border-radius: 2px; margin-top: 3px; overflow: hidden; border: 1px inset rgba(255,255,255,0.1);
+                }
+                .nx-xp-fill {
+                    height: 100%; background: linear-gradient(90deg, #fef08a, #f59e0b); width: 0%; transition: width 0.4s ease;
+                }
+                .nx-hud-btn {
+                    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+                    border-radius: 999px; padding: 5px 8px; font-size: 11px; font-weight: 700;
+                    cursor: pointer; white-space: nowrap; position: relative;
+                    display: flex; align-items: center; gap: 4px; text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+                .nx-hud-btn:hover { background: #334155; border-color: #38bdf8; }
+                .nx-hud-btn:active { transform: scale(0.95); }
+                .nx-badge {
+                    width: 7px; height: 7px; background: #ef4444; border-radius: 50%;
+                    display: none; box-shadow: 0 0 8px #ef4444; position: absolute; top: 4px; right: 6px;
+                }
+                #nx-modal-overlay {
+                    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9);
+                    z-index: 99995; display: none; align-items: center; justify-content: center;
+                    padding: 12px; font-family: system-ui, -apple-system, sans-serif;
+                }
+                .nx-modal-card {
+                    background: #0f172a; border: 2px solid #0ea5e9; border-radius: 16px;
+                    width: 100%; max-width: 420px; max-height: 85vh; display: flex;
+                    flex-direction: column; color: #f1f5f9; overflow: hidden;
+                    box-shadow: 0 0 40px rgba(14, 165, 233, 0.3);
+                }
+                .nx-modal-header {
+                    display: flex; justify-content: space-between; align-items: center;
+                    padding: 12px 16px; background: linear-gradient(90deg, #1e293b, #0f172a);
+                    border-bottom: 2px solid #334155;
+                }
+                .nx-modal-tabs {
+                    display: flex; background: #020617; border-bottom: 1px solid #334155;
+                }
+                .nx-tab-btn {
+                    flex: 1; padding: 12px 6px; background: transparent; border: none;
+                    color: #94a3b8; font-size: 11px; font-weight: 800; cursor: pointer;
+                    border-bottom: 3px solid transparent; text-transform: uppercase;
+                }
+                .nx-tab-btn.active {
+                    color: #38bdf8; border-bottom-color: #0ea5e9; background: rgba(14, 165, 233, 0.1);
+                }
+                .nx-modal-body {
+                    padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+                }
+                .nx-item-row {
+                    background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+                    padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+                }
+                .nx-claim-btn {
+                    background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
+                    border: none; border-radius: 6px; padding: 8px 14px; font-size: 11px;
+                    font-weight: 900; cursor: pointer; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+                }
+                .nx-claim-btn:hover { filter: brightness(1.1); }
+                .nx-claim-btn:active { transform: scale(0.95); }
+                .nx-claim-btn:disabled {
+                    background: #334155; color: #64748b; cursor: not-allowed; box-shadow: none;
+                }
+                .nx-close-btn {
+                    background: #334155; border: 1px solid #475569; color: #cbd5e1;
+                    width: 30px; height: 30px; border-radius: 50%; font-size: 18px;
+                    font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;
+                }
+                .nx-close-btn:hover { background: #ef4444; border-color: #f87171; color: white; }
+                #nx-hud-toast {
+                    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+                    background: #0f172a; border: 2px solid #fbbf24; color: #fef08a;
+                    padding: 10px 20px; border-radius: 12px; font-size: 13px; font-weight: 800;
+                    z-index: 99999; display: none; box-shadow: 0 10px 25px rgba(251, 191, 36, 0.4);
+                    text-align: center; max-width: 90vw; animation: nx-bounce 0.5s ease;
+                }
+                @keyframes nx-bounce {
+                    0% { transform: translate(-50%, -20px); opacity: 0; }
+                    100% { transform: translate(-50%, 0); opacity: 1; }
+                }
+                .nx-wheel-container {
+                    display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 10px;
+                }
+                .nx-wheel {
+                    width: 180px; height: 180px; border-radius: 50%; border: 6px solid #38bdf8;
+                    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+                    background: conic-gradient(#f59e0b 0deg 90deg, #ec4899 90deg 180deg, #8b5cf6 180deg 270deg, #10b981 270deg 360deg);
+                    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1);
+                }
+                .nx-wheel-pointer {
+                    width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
+                    border-bottom: 20px solid #f8fafc; position: absolute; top: -5px; z-index: 2;
+                    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+                }
+                .nx-wheel-sector {
+                    position: absolute; width: 50%; height: 50%; transform-style: preserve-3d;
+                    transform-origin: bottom right; display: flex; align-items: center; justify-content: flex-start;
+                }
+            `;
+            document.head.appendChild(style);
+        },
+
+        renderHUD: function() {
+            const root = document.getElementById('nexus-hud-root');
+            root.innerHTML = `
+                <div id="nx-hud-toast"></div>
+                <div id="nx-floating-bar">
+                    <div class="nx-lvl-pill" id="nx-lvl-trigger" title="View Quests">
+                        <span id="nx-lvl-text" style="font-size:10px;">LVL 1</span>
+                        <div class="nx-xp-track"><div class="nx-xp-fill" id="nx-xp-bar"></div></div>
+                    </div>
+                    <button class="nx-hud-btn" data-tab="daily">
+                        📅 Daily <span class="nx-badge" id="nx-badge-daily"></span>
+                    </button>
+                    <button class="nx-hud-btn" data-tab="spin">
+                        🎡 Spin <span class="nx-badge" id="nx-badge-spin"></span>
+                    </button>
+                    <button class="nx-hud-btn" data-tab="quests">
+                        ⚔️ Quests <span class="nx-badge" id="nx-badge-quests"></span>
+                    </button>
+                    <button class="nx-hud-btn" data-tab="achievements">
+                        🏆 Achiev. <span class="nx-badge" id="nx-badge-ach"></span>
+                    </button>
+                </div>
+                <div id="nx-modal-overlay">
+                    <div class="nx-modal-card">
+                        <div class="nx-modal-header">
+                            <span style="font-weight:900; font-size:15px; color:#38bdf8; letter-spacing:1px;">COMMANDER HQ</span>
+                            <button class="nx-close-btn" id="nx-modal-close">&times;</button>
+                        </div>
+                        <div class="nx-modal-tabs">
+                            <button class="nx-tab-btn" data-tab="daily">Daily Login</button>
+                            <button class="nx-tab-btn" data-tab="spin">Fortune Wheel</button>
+                            <button class="nx-tab-btn" data-tab="quests">Quest Log</button>
+                            <button class="nx-tab-btn" data-tab="achievements">Hall of Fame</button>
+                        </div>
+                        <div class="nx-modal-body" id="nx-modal-content"></div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll('#nx-floating-bar .nx-hud-btn, .nx-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => this.openModal(btn.getAttribute('data-tab')));
+            });
+            document.getElementById('nx-lvl-trigger').addEventListener('click', () => this.openModal('quests'));
+            document.getElementById('nx-modal-close').addEventListener('click', () => this.closeModal());
+            document.getElementById('nx-modal-overlay').addEventListener('click', (e) => {
+                if (e.target.id === 'nx-modal-overlay') this.closeModal();
+            });
+
+            this.updateHUDDisplay();
+        },
+
+        updateHUDDisplay: function() {
+            const xpNeeded = this.state.level * 500;
+            const pct = Math.min(100, Math.round((this.state.xp / xpNeeded) * 100));
+            document.getElementById('nx-lvl-text').textContent = `LVL ${this.state.level}`;
+            document.getElementById('nx-xp-bar').style.width = `${pct}%`;
+
+            const today = new Date().toDateString();
+            const canDaily = this.state.lastDailyClaim !== today;
+            const canSpin = this.state.spinsAvailable > 0;
+            const hasQuest = this.state.quests.some(q => q.progress >= q.target && !q.claimed);
+            const hasAch = this.state.achievements.some(a => a.unlocked && !a.claimed);
+
+            document.getElementById('nx-badge-daily').style.display = canDaily ? 'inline-block' : 'none';
+            document.getElementById('nx-badge-spin').style.display = canSpin ? 'inline-block' : 'none';
+            document.getElementById('nx-badge-quests').style.display = hasQuest ? 'inline-block' : 'none';
+            document.getElementById('nx-badge-ach').style.display = hasAch ? 'inline-block' : 'none';
+        },
+
+        openModal: function(tab) {
+            this.activeTab = tab;
+            const overlay = document.getElementById('nx-modal-overlay');
+            const content = document.getElementById('nx-modal-content');
+            overlay.style.display = 'flex';
+
+            document.querySelectorAll('.nx-tab-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+            });
+
+            if (tab === 'daily') {
+                const today = new Date().toDateString();
+                const claimed = this.state.lastDailyClaim === today;
+                const bonusGold = 600 + (this.state.streak * 150);
+                content.innerHTML = `
+                    <div style="background:rgba(56, 189, 248, 0.1); border:1px dashed #38bdf8; padding:10px; border-radius:8px; text-align:center; font-size:12px; font-weight:700; color:#38bdf8;">
+                        🔥 Current Login Streak: Day ${this.state.streak}
+                    </div>
+                    <div class="nx-item-row">
+                        <div>
+                            <div style="font-weight:900; font-size:14px;">Daily Supply Drop</div>
+                            <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Reward: +${bonusGold} Gold, +200 XP</div>
+                        </div>
+                        <button class="nx-claim-btn" id="nx-claim-daily" ${claimed ? 'disabled' : ''}>
+                            ${claimed ? 'Claimed' : 'Claim Drop'}
+                        </button>
+                    </div>
+                    <div style="font-size:11px; color:#64748b; text-align:center; margin-top:10px;">
+                        Maintain your streak daily to maximize supply drops and trigger tactical buffs!
+                    </div>
+                `;
+                const btn = document.getElementById('nx-claim-daily');
+                if (btn && !claimed) {
+                    btn.onclick = () => {
+                        this.state.lastDailyClaim = today;
+                        this.state.streak += 1;
+                        this.state.spinsAvailable = Math.min(3, this.state.spinsAvailable + 1);
+                        this.addRewards(bonusGold, 200);
+                        this.toast(`🎉 Claimed +${bonusGold} Gold & Free Spin!`);
+                        this.openModal('daily');
+                    };
+                }
+            } else if (tab === 'spin') {
+                const canSpin = this.state.spinsAvailable > 0;
+                content.innerHTML = `
+                    <div style="text-align:center; font-size:13px; font-weight:800; color:#fbbf24;">
+                        🎡 Available Spins: <span id="nx-spin-count">${this.state.spinsAvailable}</span>
+                    </div>
+                    <div class="nx-wheel-container">
+                        <div class="nx-wheel-pointer"></div>
+                        <div class="nx-wheel" id="nx-wheel-elem">
+                            <div style="position:absolute; width:100%; height:100%; display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; font-size:10px; font-weight:900; text-align:center; color:white; padding:10px; box-sizing:border-box;">
+                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(-45deg);">JACKPOT<br>+2500G</div>
+                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(45deg);">XP BOOST<br>+500XP</div>
+                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(45deg);">GOLD RUSH<br>+1000G</div>
+                                <div style="display:flex; align-items:center; justify-content:center; transform:rotate(-45deg);">TACTICAL<br>BUFF</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="nx-claim-btn" style="width:100%; padding:12px; font-size:13px;" id="nx-spin-btn" ${!canSpin ? 'disabled' : ''}>
+                        ${canSpin ? 'SPIN THE WHEEL!' : 'No Spins Left (Claim Daily)'}
+                    </button>
+                    <div style="font-size:11px; color:#64748b; text-align:center;">
+                        Win massive gold, extra XP, or a 15-minute 50% Gold Boost!
+                    </div>
+                `;
+
+                const spinBtn = document.getElementById('nx-spin-btn');
+                if (spinBtn && canSpin) {
+                    spinBtn.onclick = () => {
+                        spinBtn.disabled = true;
+                        this.state.spinsAvailable -= 1;
+                        document.getElementById('nx-spin-count').textContent = this.state.spinsAvailable;
+
+                        const wheel = document.getElementById('nx-wheel-elem');
+                        const randomDegree = 1440 + Math.floor(Math.random() * 360); // 4 full spins + random
+                        wheel.style.transform = `rotate(${randomDegree}deg)`;
+
+                        setTimeout(() => {
+                            const normalizedDegree = randomDegree % 360;
+                            let rewardName = "";
+                            if (normalizedDegree < 90) {
+                                rewardName = "Jackpot (+2500 Gold)";
+                                this.addRewards(2500, 100);
+                                this.unlockAchievement('a_high_roller');
+                            } else if (normalizedDegree < 180) {
+                                rewardName = "XP Boost (+500 XP)";
+                                this.addRewards(0, 500);
+                            } else if (normalizedDegree < 270) {
+                                rewardName = "Gold Rush (+1000 Gold)";
+                                this.addRewards(1000, 50);
+                            } else {
+                                rewardName = "Tactical Buff (50% Gold)";
+                                this.state.activeBuff = { type: 'gold', expires: Date.now() + 15 * 60 * 1000 };
+                                this.saveState();
+                            }
+
+                            this.toast(`✨ WON: ${rewardName}!`);
+                            this.updateHUDDisplay();
+                            this.openModal('spin');
+                        }, 4000);
+                    };
+                }
+            } else if (tab === 'quests') {
+                content.innerHTML = this.state.quests.map(q => {
+                    const ready = q.progress >= q.target && !q.claimed;
+                    const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+                    return `
+                        <div class="nx-item-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <div style="font-weight:900; font-size:13px;">${q.title}</div>
+                                    <div style="font-size:11px; color:#38bdf8; margin-top:2px;">+${q.rewardGold} Gold, +${q.rewardXp} XP</div>
+                                </div>
+                                <button class="nx-claim-btn" data-qid="${q.id}" ${ready ? '' : 'disabled'}>
+                                    ${q.claimed ? '✔ Done' : (ready ? 'Claim Reward' : `${q.progress}/${q.target}`)}
+                                </button>
+                            </div>
+                            <div style="width:100%; height:8px; background:#0f172a; border-radius:4px; overflow:hidden; border:1px solid #334155;">
+                                <div style="height:100%; background:linear-gradient(90deg, #38bdf8, #0284c7); width:${pct}%; transition:width 0.3s ease;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                content.querySelectorAll('[data-qid]').forEach(btn => {
+                    btn.onclick = () => {
+                        const q = this.state.quests.find(item => item.id === btn.getAttribute('data-qid'));
+                        if (q && q.progress >= q.target && !q.claimed) {
+                            q.claimed = true;
+                            this.addRewards(q.rewardGold, q.rewardXp);
+                            this.toast(`⚔️ Quest Completed: +${q.rewardGold} Gold!`);
+                            this.openModal('quests');
+                        }
+                    };
+                });
+            } else if (tab === 'achievements') {
+                content.innerHTML = this.state.achievements.map(a => {
+                    const ready = a.unlocked && !a.claimed;
+                    return `
+                        <div class="nx-item-row" style="background:${a.unlocked ? '#1e293b' : '#0f172a'}; border-color:${a.unlocked ? '#38bdf8' : '#334155'};">
+                            <div>
+                                <div style="font-weight:900; font-size:13px; color:${a.unlocked ? '#38bdf8' : '#64748b'};">${a.title}</div>
+                                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${a.desc}</div>
+                                <div style="font-size:11px; color:#fbbf24; margin-top:2px;">+${a.rewardGold} Gold, +${a.rewardXp} XP</div>
+                            </div>
+                            <button class="nx-claim-btn" data-aid="${a.id}" ${ready ? '' : 'disabled'}>
+                                ${a.claimed ? '✔ Claimed' : (ready ? 'Claim Reward' : 'Locked')}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                content.querySelectorAll('[data-aid]').forEach(btn => {
+                    btn.onclick = () => {
+                        const a = this.state.achievements.find(item => item.id === btn.getAttribute('data-aid'));
+                        if (a && a.unlocked && !a.claimed) {
+                            a.claimed = true;
+                            this.addRewards(a.rewardGold, a.rewardXp);
+                            this.toast(`🏆 Achievement Claimed: +${a.rewardGold} Gold!`);
+                            this.openModal('achievements');
+                        }
+                    };
+                });
+            }
+        },
+
+        closeModal: function() {
+            document.getElementById('nx-modal-overlay').style.display = 'none';
+        },
+
+        toast: function(msg) {
+            const el = document.getElementById('nx-hud-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(this._toastTimer);
+            this._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+    };
+
+    if (document.body) {
+        HUD.init();
+    } else {
+        window.addEventListener('DOMContentLoaded', () => HUD.init());
+    }
+
+    window.NexusEngagementHUD = HUD;
+})();
+</script>
+  </body>
             
   <!DOCTYPE html>
 <html lang="bn">
