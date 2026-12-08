@@ -357,25 +357,25 @@
 
     <!-- Active Hero Skills & Cooldowns -->
     <section class="skills-bar">
-      <button id="skill1Btn" class="skill-btn ready" onclick="useSkill(0)">
+      <button id="skill1Btn" class="skill-btn" onclick="handleSkillClick(0)">
         <div id="cdFill0" class="cd-fill"></div>
         <div class="skill-content">
           <span id="skillName0" class="skill-name">Skill 1</span>
-          <span id="skillMeta0" class="skill-meta">Ready</span>
+          <span id="skillMeta0" class="skill-meta">Locked</span>
         </div>
       </button>
-      <button id="skill2Btn" class="skill-btn ready" onclick="useSkill(1)">
+      <button id="skill2Btn" class="skill-btn" onclick="handleSkillClick(1)">
         <div id="cdFill1" class="cd-fill"></div>
         <div class="skill-content">
           <span id="skillName1" class="skill-name">Skill 2</span>
-          <span id="skillMeta1" class="skill-meta">Ready</span>
+          <span id="skillMeta1" class="skill-meta">Locked</span>
         </div>
       </button>
-      <button id="skill3Btn" class="skill-btn ready" onclick="useSkill(2)">
+      <button id="skill3Btn" class="skill-btn" onclick="handleSkillClick(2)">
         <div id="cdFill2" class="cd-fill"></div>
         <div class="skill-content">
           <span id="skillName2" class="skill-name">Skill 3</span>
-          <span id="skillMeta2" class="skill-meta">Ready</span>
+          <span id="skillMeta2" class="skill-meta">Locked</span>
         </div>
       </button>
     </section>
@@ -449,7 +449,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const SAVE_KEY = "nexus_command_mobile_siege_v1";
+    const SAVE_KEY = "nexus_command_mobile_siege_v3_exact";
 
     const HEROES = [
       {
@@ -459,9 +459,9 @@
         atk: 26,
         color: "#38bdf8",
         skills: [
-          { name: "Shock Slam", cost: 20, cd: 5.0, desc: "Deals 75 AoE damage to front raiders." },
-          { name: "Core Aegis", cost: 25, cd: 8.0, desc: "Repairs Nexus Core by +90 HP." },
-          { name: "Overdrive", cost: 30, cd: 10.0, desc: "Boosts turret fire rate for 5s." }
+          { name: "Shock Slam", cost: 20, cd: 5.0, unlockCost: 10000, desc: "Deals 75 AoE damage to front raiders." },
+          { name: "Core Aegis", cost: 25, cd: 8.0, unlockCost: 15000, desc: "Repairs Nexus Core by +90 HP." },
+          { name: "Overdrive", cost: 30, cd: 10.0, unlockCost: 20000, desc: "Boosts turret fire rate for 5s." }
         ]
       },
       {
@@ -471,9 +471,9 @@
         atk: 34,
         color: "#f472b6",
         skills: [
-          { name: "Star Lance", cost: 20, cd: 4.5, desc: "Piercing shot dealing 95 damage." },
-          { name: "Volt Nova", cost: 30, cd: 8.5, desc: "Blasts all enemies for 55 damage." },
-          { name: "Gold Surge", cost: 20, cd: 9.0, desc: "Instantly extracts +45 Gold." }
+          { name: "Star Lance", cost: 20, cd: 4.5, unlockCost: 10000, desc: "Piercing shot dealing 95 damage." },
+          { name: "Volt Nova", cost: 30, cd: 8.5, unlockCost: 15000, desc: "Blasts all enemies for 55 damage." },
+          { name: "Gold Surge", cost: 20, cd: 9.0, unlockCost: 20000, desc: "Instantly extracts +45 Gold." }
         ]
       },
       {
@@ -483,16 +483,16 @@
         atk: 30,
         color: "#fbbf24",
         skills: [
-          { name: "Mortar Barrage", cost: 25, cd: 6.0, desc: "Heavy strike for 85 damage + slow." },
-          { name: "Reactor Pulse", cost: 15, cd: 7.0, desc: "Restores +35 Energy immediately." },
-          { name: "Bastion Wall", cost: 25, cd: 9.5, desc: "Repairs +60 Core HP & hits raiders." }
+          { name: "Mortar Barrage", cost: 25, cd: 6.0, unlockCost: 10000, desc: "Heavy strike for 85 damage + slow." },
+          { name: "Reactor Pulse", cost: 15, cd: 7.0, unlockCost: 15000, desc: "Restores +35 Energy immediately." },
+          { name: "Bastion Wall", cost: 25, cd: 9.5, unlockCost: 20000, desc: "Repairs +60 Core HP & hits raiders." }
         ]
       }
     ];
 
     function createDefaultState() {
       return {
-        gold: 160,
+        gold: 150,
         energy: 100,
         maxEnergy: 100,
         wave: 1,
@@ -507,6 +507,11 @@
         overdriveTimer: 0,
         warScore: 0,
         warClaimedWave: 0,
+        unlockedSkills: {
+          vanguard: [false, false, false],
+          valkyrie: [false, false, false],
+          warden: [false, false, false]
+        },
         buildings: {
           core: { level: 1, name: "Nexus Command Core", baseCost: 90, desc: "Increases max Core HP and base defense." },
           turret: { level: 1, name: "Pulse Defense Tower", baseCost: 75, desc: "Automatically fires bolts at incoming raiders." },
@@ -607,10 +612,29 @@
       });
     }
 
-    function useSkill(index) {
+    function handleSkillClick(index) {
       const hero = getActiveHero();
       const skill = hero.skills[index];
       if (!skill) return;
+
+      if (!state.unlockedSkills[hero.id][index]) {
+        if (state.gold < skill.unlockCost) {
+          showToast(`Requires ${skill.unlockCost.toLocaleString()} Gold to unlock this skill!`);
+          return;
+        }
+        state.gold -= skill.unlockCost;
+        state.unlockedSkills[hero.id][index] = true;
+        showToast(`Unlocked ${skill.name}!`);
+        saveState();
+        renderHUD();
+        renderPanels();
+        return;
+      }
+
+      useSkill(index, hero, skill);
+    }
+
+    function useSkill(index, hero, skill) {
       if (state.cooldowns[index] > 0) {
         showToast(`${skill.name} is on cooldown!`);
         return;
@@ -625,7 +649,6 @@
       state.stats.skillsUsed += 1;
 
       if (index === 0) {
-        // Offensive skill
         let hitCount = 0;
         enemies.forEach(en => {
           if (en.x < 560) {
@@ -759,7 +782,6 @@
       renderPanels();
     }
 
-    // Canvas click/tap = quick tactical strike
     canvas.addEventListener("pointerdown", (e) => {
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / rect.width;
@@ -784,7 +806,6 @@
     let turretTimer = 0;
 
     function update(dt) {
-      // Passive Energy generation scaled by Generator level
       const regenRate = 4.5 + (state.buildings.generator.level - 1) * 1.8;
       state.energy = Math.min(state.maxEnergy, state.energy + regenRate * dt);
 
@@ -792,14 +813,12 @@
         state.overdriveTimer = Math.max(0, state.overdriveTimer - dt);
       }
 
-      // Skill cooldowns
       for (let i = 0; i < 3; i++) {
         if (state.cooldowns[i] > 0) {
           state.cooldowns[i] = Math.max(0, state.cooldowns[i] - dt);
         }
       }
 
-      // Spawn enemies in active wave
       if (state.enemiesToSpawn > 0) {
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0) {
@@ -809,7 +828,6 @@
         }
       }
 
-      // Turret auto-fire
       const fireInterval = Math.max(0.28, (1.15 - state.buildings.turret.level * 0.1) / (state.overdriveTimer > 0 ? 1.8 : 1));
       turretTimer -= dt;
       if (turretTimer <= 0 && enemies.length > 0) {
@@ -825,7 +843,6 @@
         });
       }
 
-      // Projectiles
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         if (!p.target || p.target.hp <= 0) {
@@ -845,7 +862,6 @@
         }
       }
 
-      // Enemies movement & combat
       for (let i = enemies.length - 1; i >= 0; i--) {
         const en = enemies[i];
         if (en.hitFlash > 0) en.hitFlash -= dt;
@@ -875,7 +891,6 @@
         }
       }
 
-      // Wave completion or Core breach
       if (state.waveActive && state.enemiesToSpawn === 0 && enemies.length === 0) {
         state.waveActive = false;
         const waveBonus = 45 + state.wave * 15;
@@ -895,7 +910,6 @@
         saveState();
       }
 
-      // Visual effects
       for (let i = effects.length - 1; i >= 0; i--) {
         const ef = effects[i];
         ef.r += 140 * dt;
@@ -910,7 +924,6 @@
     function drawArena() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Ground lane
       ctx.fillStyle = "#101930";
       ctx.fillRect(0, 125, canvas.width, 95);
       ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
@@ -919,7 +932,6 @@
       ctx.lineTo(canvas.width, 125);
       ctx.stroke();
 
-      // Nexus Core
       const coreX = 95;
       const coreY = 165;
       ctx.fillStyle = "#1e293b";
@@ -935,13 +947,11 @@
       ctx.textAlign = "center";
       ctx.fillText("CORE", coreX, coreY + 4);
 
-      // Pulse Turret
       const turretX = 148;
       const turretY = 152;
       ctx.fillStyle = state.overdriveTimer > 0 ? "#38bdf8" : "#818cf8";
       ctx.fillRect(turretX - 10, turretY - 12, 20, 20);
 
-      // Active Hero
       const hero = getActiveHero();
       const heroX = 210;
       const heroY = 175;
@@ -953,7 +963,6 @@
       ctx.font = "10px sans-serif";
       ctx.fillText(hero.name, heroX, heroY + 26);
 
-      // Enemies
       enemies.forEach(en => {
         ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : (en.isTank ? "#f97316" : "#ef4444");
         const r = en.isTank ? 18 : 13;
@@ -961,7 +970,6 @@
         ctx.arc(en.x, en.y, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // HP bar
         const w = r * 2;
         const ratio = Math.max(0, en.hp / en.maxHp);
         ctx.fillStyle = "rgba(0,0,0,0.6)";
@@ -970,7 +978,6 @@
         ctx.fillRect(en.x - r, en.y - r - 10, w * ratio, 5);
       });
 
-      // Projectiles
       projectiles.forEach(p => {
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
@@ -978,7 +985,6 @@
         ctx.fill();
       });
 
-      // Effects
       effects.forEach(ef => {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ef.alpha);
@@ -1003,13 +1009,23 @@
       document.getElementById("waveStatusPill").textContent = `Enemies Left: ${enemies.length + state.enemiesToSpawn}`;
 
       hero.skills.forEach((sk, idx) => {
-        const cd = state.cooldowns[idx];
+        const isUnlocked = state.unlockedSkills[hero.id][idx];
         const btn = document.getElementById(`skill${idx + 1}Btn`);
         const fill = document.getElementById(`cdFill${idx}`);
         const nameEl = document.getElementById(`skillName${idx}`);
         const metaEl = document.getElementById(`skillMeta${idx}`);
 
         nameEl.textContent = sk.name;
+
+        if (!isUnlocked) {
+          fill.style.width = "0%";
+          btn.classList.remove("ready");
+          btn.disabled = false;
+          metaEl.textContent = `Unlock: ${sk.unlockCost.toLocaleString()} Gold`;
+          return;
+        }
+
+        const cd = state.cooldowns[idx];
         const pct = cd > 0 ? Math.min(100, (cd / sk.cd) * 100) : 0;
         fill.style.width = `${pct}%`;
 
@@ -1027,7 +1043,6 @@
     }
 
     function renderPanels() {
-      // Base cards
       const baseGrid = document.getElementById("baseCards");
       baseGrid.innerHTML = Object.entries(state.buildings).map(([key, b]) => {
         const cost = getUpgradeCost(key);
@@ -1047,7 +1062,6 @@
         `;
       }).join("");
 
-      // Hero cards
       const heroGrid = document.getElementById("heroCards");
       heroGrid.innerHTML = HEROES.map(h => {
         const unlocked = state.unlockedHeroes.includes(h.id);
@@ -1071,7 +1085,6 @@
         `;
       }).join("");
 
-      // Missions
       const missionList = document.getElementById("missionList");
       missionList.innerHTML = state.missions.map(m => {
         const cur = Math.min(m.target, state.stats[m.statKey] || 0);
@@ -1089,7 +1102,6 @@
         `;
       }).join("");
 
-      // War tab
       document.getElementById("nextWaveBadge").textContent = state.waveActive ? "Wave Active" : `Next: Wave ${state.wave}`;
       document.getElementById("launchWaveBtn").disabled = state.waveActive || state.enemiesToSpawn > 0 || enemies.length > 0;
       document.getElementById("warSummaryText").textContent =
