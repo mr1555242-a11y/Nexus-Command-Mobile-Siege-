@@ -684,95 +684,142 @@
     }
   </style>
 </head>
-<body>
+<!-- === 25,000 Gold Unlock & Top Notice System === -->
+<style>
+  #game-top-notice {
+    position: fixed;
+    top: -90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.96);
+    color: #fde047;
+    border: 1.5px solid #f59e0b;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    transition: top 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    z-index: 99999;
+    max-width: 92%;
+    width: max-content;
+    text-align: center;
+    pointer-events: none;
+  }
 
-  <!-- ওপরের মেসেজ ব্যানার -->
-  <div id="top-notice" role="status" aria-live="polite"></div>
+  #game-top-notice.show {
+    top: 14px;
+    opacity: 1;
+  }
 
-  <div class="hud">
-    <div><strong>GOLD:</strong> <span id="gold-display">8282</span></div>
-    <div><strong>Target:</strong> 25,000</div>
-  </div>
+  /* ২৫,০০০ গোল্ডের কম থাকলে ম্লান কিন্তু ক্লিকযোগ্য লুক */
+  .gold-locked-dim {
+    opacity: 0.58 !important;
+    filter: grayscale(25%);
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+  }
 
-  <div class="upgrade-card">
-    <div>
-      <div><strong>Nexus Command Core</strong></div>
-      <small style="color: #94a3b8;">Unlock at 25,000 Gold</small>
-    </div>
-    <button
-      id="core-upgrade-btn"
-      class="upgrade-btn"
-      data-cost="25000"
-      data-feature="Nexus Command Core"
-    >
-      🔒 25,000 Gold
-    </button>
-  </div>
+  .gold-locked-dim:active {
+    transform: scale(0.96);
+  }
+</style>
 
-  <!-- টেস্টিংয়ের জন্য গোল্ড বাড়ানোর বাটন -->
-  <div class="controls">
-    <button class="test-btn" onclick="addGold(5000)">+5,000 Gold (Test)</button>
-    <button class="test-btn" onclick="addGold(17000)">+17,000 Gold (Test)</button>
-  </div>
+<div id="game-top-notice" role="status" aria-live="polite"></div>
 
-  <script>
-    const UNLOCK_GOLD = 25000;
-    let currentGold = 8282;
-    let noticeTimeout = null;
+<script>
+(function () {
+  const REQUIRED_GOLD = 25000;
+  let noticeTimer = null;
 
-    const goldDisplay = document.getElementById("gold-display");
-    const upgradeBtn = document.getElementById("core-upgrade-btn");
-    const topNotice = document.getElementById("top-notice");
+  const noticeEl = document.getElementById("game-top-notice");
 
-    function showTopNotice(message) {
-      topNotice.textContent = message;
-      topNotice.classList.add("show");
+  function showTopGoldNotice(msg) {
+    if (!noticeEl) return;
+    noticeEl.textContent = msg;
+    noticeEl.classList.add("show");
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => {
+      noticeEl.classList.remove("show");
+    }, 3000);
+  }
 
-      clearTimeout(noticeTimeout);
-      noticeTimeout = setTimeout(() => {
-        topNotice.classList.remove("show");
-      }, 2800);
+  // স্ক্রিন থেকে বর্তমান গোল্ড সংখ্যা বের করা
+  function getLiveGold() {
+    // ১. যদি গ্লোবাল ভেরিয়েবলে গোল্ড থাকে
+    if (typeof window.gold === "number") return window.gold;
+    if (typeof window.currentGold === "number") return window.currentGold;
+    if (window.gameState && typeof window.gameState.gold === "number") {
+      return window.gameState.gold;
     }
 
-    function updateUpgradeUI() {
-      goldDisplay.textContent = currentGold.toLocaleString();
-
-      if (currentGold < UNLOCK_GOLD) {
-        upgradeBtn.classList.add("locked-gold");
-        upgradeBtn.textContent = "🔒 25,000 Gold";
-      } else {
-        upgradeBtn.classList.remove("locked-gold");
-        upgradeBtn.textContent = "Upgrade (25,000 Gold)";
+    // ২. স্ক্রিনের HUD থেকে "GOLD" লেখা বক্সের সংখ্যা পড়া
+    const allElements = document.querySelectorAll("div, span, p, strong, b");
+    for (let i = 0; i < allElements.length; i++) {
+      const el = allElements[i];
+      if (el.children.length === 0 && el.textContent.trim().toUpperCase() === "GOLD") {
+        const parent = el.parentElement;
+        if (parent) {
+          const match = parent.textContent.replace(/,/g, "").match(/\d+/);
+          if (match) return parseInt(match[0], 10);
+        }
       }
     }
+    return 0;
+  }
 
-    upgradeBtn.addEventListener("click", () => {
-      const cost = Number(upgradeBtn.dataset.cost || UNLOCK_GOLD);
-      const featureName = upgradeBtn.dataset.feature || "এই ফিচারটি";
+  // গেমের বাটনগুলো চেক করে লক/আনলক স্টাইল আপডেট করা
+  function syncGoldLockButtons() {
+    const currentGold = getLiveGold();
+    const buttons = document.querySelectorAll("button");
 
-      if (currentGold < cost) {
-        const needed = (cost - currentGold).toLocaleString();
-        showTopNotice(
-          `${featureName} আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)।`
+    buttons.forEach((btn) => {
+      const text = btn.textContent || "";
+      // যেসব বাটনে Gold লেখা আছে বা আপগ্রেড বাটন
+      if (/gold/i.test(text) && !btn.dataset.goldHooked) {
+        btn.dataset.goldHooked = "true";
+
+        // ক্লিক ইভেন্ট যুক্ত করা (Capture phase-এ যাতে disabled বা পুরনো ব্লক থাকলেও কাজ করে)
+        btn.addEventListener(
+          "click",
+          function (e) {
+            const liveGold = getLiveGold();
+            if (liveGold < REQUIRED_GOLD) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              const needed = (REQUIRED_GOLD - liveGold).toLocaleString();
+              showTopGoldNotice(
+                `🔒 এই ফিচারটি আনলক করতে ২৫,০০০ গোল্ড প্রয়োজন (আরও ${needed} গোল্ড লাগবে)`
+              );
+            }
+          },
+          true
         );
-        return;
       }
 
-      currentGold -= cost;
-      updateUpgradeUI();
-      showTopNotice(`${featureName} সফলভাবে আপগ্রেড হয়েছে!`);
+      if (/gold/i.test(text)) {
+        if (currentGold < REQUIRED_GOLD) {
+          btn.removeAttribute("disabled");
+          btn.classList.add("gold-locked-dim");
+        } else {
+          btn.classList.remove("gold-locked-dim");
+        }
+      }
     });
+  }
 
-    function addGold(amount) {
-      currentGold += amount;
-      updateUpgradeUI();
-    }
+  // প্রতি আধা সেকেন্ডে ও পেজ লোড হলে বাটনগুলো আপডেট রাখা
+  window.addEventListener("DOMContentLoaded", syncGoldLockButtons);
+  setInterval(syncGoldLockButtons, 500);
+})();
+</script>
+<!-- === End 25,000 Gold System === -->
+ <body>
 
-    // শুরুতে UI আপডেট
-    updateUpgradeUI();
-  </script>
-</body>
-</html>
+  
+
 
 
  <body>
