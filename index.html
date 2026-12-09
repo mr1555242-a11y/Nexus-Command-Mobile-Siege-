@@ -1119,5 +1119,48 @@
     renderPanels();
     requestAnimationFrame(loop);
   </script>
-</body>
+</script> class AIDirector {
+  constructor() {
+    this.aggressionLevel = 1; // ১ থেকে ৩ পর্যন্ত বাড়বে
+    this.playerSpend = 0;
+    this.lanePressure = [1, 1]; // লেন অনুযায়ী চাপ
+  }
+
+  // প্লেয়ারের কার্যকলাপ ট্র্যাক করে
+  updatePlayerMetrics(goldSpent, activeTowers) {
+    this.playerSpend += goldSpent;
+
+    // বেশি খরচ করলে এআই এর আগ্রাসন বাড়বে
+    if (this.playerSpend > 500) {
+      this.aggressionLevel = Math.min(3, this.aggressionLevel + 0.1);
+      this.playerSpend = 0;
+    }
+  }
+
+  // পরবর্তী ওয়েভের ধরন নির্ধারণ
+  getWaveAdjustment() {
+    let enemyTypes = ['scout', 'basic'];
+
+    // আগ্রাসন বাড়লে ভারী শত্রু যোগ হবে
+    if (this.aggressionLevel > 1.5) {
+      enemyTypes.push('armored');
+    }
+    if (this.aggressionLevel > 2.5) {
+      enemyTypes.push('boss');
+    }
+
+    return {
+      type: enemyTypes[Math.floor(Math.random() * enemyTypes.length)],
+      count: Math.floor(5 * this.aggressionLevel),
+      speedMultiplier: 1 + (this.aggressionLevel * 0.1)
+    };
+  }
+
+  // ডায়নামিক ব্যাটলফিল্ড মরফিং
+  getLaneWeights() {
+    // এআই দুর্বল লেনটি শনাক্ত করে চাপ বাড়াবে
+    return this.lanePressure.map(weight => weight * (0.8 + Math.random() * 0.4));
+  }
+}</script>
+ </body>
 </html>
