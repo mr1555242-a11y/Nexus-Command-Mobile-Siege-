@@ -627,7 +627,47 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
+  <script> // --- ADVANCED POLISH & ENGAGEMENT MODULE ---
+
+// 1. Daily Challenges System
+const dailyChallenges = [
+  { id: 'c1', desc: 'Defeat 25 Raiders in one session', target: 25, current: 0, claimed: false, reward: 300 },
+  { id: 'c2', desc: 'Cast 4 Active Hero Skills', target: 4, current: 0, claimed: false, reward: 250 },
+  { id: 'c3', desc: 'Reach Wave 5 without Core Damage', target: 1, current: 0, claimed: false, reward: 500 }
+];
+
+function updateDailyChallenges(kills, skills, wave) {
+  dailyChallenges.forEach(c => {
+    if (c.id === 'c1' && !c.claimed) c.current = Math.min(c.target, kills);
+    if (c.id === 'c2' && !c.claimed) c.current = Math.min(c.target, skills);
+    if (c.id === 'c3' && !c.claimed && wave >= 5 && game.coreHp >= game.maxCoreHp) {
+      c.current = 1;
+    }
+  });
+  if (typeof renderChallengesUI === 'function') {
+    renderChallengesUI();
+  }
+}
+
+// 2. Advanced Particle & Visual Polish System
+function createHitParticles(x, y, color) {
+  for (let i = 0; i < 8; i++) {
+    game.floatingTexts.push({
+      x: x + (Math.random() - 0.5) * 20,
+      y: y + (Math.random() - 0.5) * 20,
+      text: '✦',
+      color: color,
+      life: 0.6,
+      vx: (Math.random() - 0.5) * 80,
+      vy: -100 - Math.random() * 50
+    });
+  }
+}
+
+// Update loop integration:
+// Inside the enemy loop where e.hp <= 0:
+// createHitParticles(e.x, e.y, '#f59e0b');
+
     const sfx = {
       enabled: true,
       ctx: null,
