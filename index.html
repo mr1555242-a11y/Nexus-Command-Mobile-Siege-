@@ -698,6 +698,42 @@ const waveMutators = [
   }
 ];
 
+// --- ENHANCED POLISH & VICTORY EFFECT ---
+
+function triggerVictoryFlash() {
+
+  const notice = document.querySelector('.screen-notice');
+  if (notice) {
+    notice.textContent = 'WAVE CLEARED!';
+    notice.classList.add('show');
+    setTimeout(() => {
+      notice.classList.remove('show');
+    }, 1500);
+  }
+}
+
+// Enemy type specific particles
+function createEnemyParticles(x, y, type) {
+  const colorMap = {
+    fast: '#38bdf8', // Sky blue
+    heavy: '#ef4444', // Crimson
+    boss: '#f59e0b' // Gold
+  };
+  const color = colorMap[type] || '#94a3b8';
+
+  for (let i = 0; i < 6; i++) {
+    game.floatingTexts.push({
+      x: x + (Math.random() - 0.5) * 15,
+      y: y + (Math.random() - 0.5) * 15,
+      text: type === 'boss' ? '★' : '·',
+      color: color,
+      life: 0.5,
+      vx: (Math.random() - 0.5) * 60,
+      vy: -80 - Math.random() * 40
+    });
+  }
+}
+
 function activateMutator(mutatorId, gameState) {
   const mutator = waveMutators.find((m) => m.id === mutatorId);
   if (!mutator || !gameState) return false;
