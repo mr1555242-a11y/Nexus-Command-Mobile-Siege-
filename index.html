@@ -343,7 +343,8 @@
       <span class="stat-label">Faction War</span>
       <span id="hudWar" class="stat-val war-val">Aegis +0</span>
     </div>
-  </header>
+ <div id="ai-status"></div>
+ </header>
 
   <main class="container">
     <section class="arena-wrap">
@@ -1116,6 +1117,7 @@
     }
 
     renderHUD();
+   aiDirector.updateHUD();
     renderPanels();
     requestAnimationFrame(loop);
   
@@ -1160,7 +1162,13 @@
   getLaneWeights() {
     // এআই দুর্বল লেনটি শনাক্ত করে চাপ বাড়াবে
     return this.lanePressure.map(weight => weight * (0.8 + Math.random() * 0.4));
+  }updateHUD() {
+  const el = document.getElementById('ai-status');
+  if (el) {
+    el.innerText = `AI Level: ${this.aggressionLevel.toFixed(1)} | Spend: ${this.playerSpend}`;
   }
+}
+
 }</script>
  </body>
 </html>
