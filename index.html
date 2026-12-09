@@ -1162,7 +1162,7 @@
   getLaneWeights() {
     // এআই দুর্বল লেনটি শনাক্ত করে চাপ বাড়াবে
     return this.lanePressure.map(weight => weight * (0.8 + Math.random() * 0.4));
-  }updateHUD() {
+  (updateHUD() {
   const el = document.getElementById('ai-status');
   if (el) {
     el.innerText = `AI Level: ${this.aggressionLevel.toFixed(1)} | Spend: ${this.playerSpend}`;
