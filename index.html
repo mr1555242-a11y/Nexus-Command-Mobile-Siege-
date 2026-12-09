@@ -667,6 +667,47 @@ function createHitParticles(x, y, color) {
 // Update loop integration:
 // Inside the enemy loop where e.hp <= 0:
 // createHitParticles(e.x, e.y, '#f59e0b');
+// --- DYNAMIC WAVE MUTATORS ---
+const waveMutators = [
+  {
+    id: 'fast_foes',
+    name: 'Swift Hostiles',
+    desc: 'Enemy speed +40%, Gold +25%',
+    apply: (state) => {
+      state.enemySpeed *= 1.4;
+      state.goldBonus += 0.25;
+    }
+  },
+  {
+    id: 'heavy_armor',
+    name: 'Reinforced Shells',
+    desc: 'Enemy HP +50%, Gold +35%',
+    apply: (state) => {
+      state.enemyHp *= 1.5;
+      state.goldBonus += 0.35;
+    }
+  },
+  {
+    id: 'hyper_drive',
+    name: 'Overcharged Core',
+    desc: 'Allies attack +20%, Core HP -20%',
+    apply: (state) => {
+      state.attack *= 1.2;
+      state.coreHp *= 0.8;
+    }
+  }
+];
+
+function activateMutator(mutatorId, gameState) {
+  const mutator = waveMutators.find((m) => m.id === mutatorId);
+  if (!mutator || !gameState) return false;
+
+  mutator.apply(gameState);
+  if (typeof updateUI === 'function') {
+    updateUI();
+  }
+  return true;
+}
 
     const sfx = {
       enabled: true,
