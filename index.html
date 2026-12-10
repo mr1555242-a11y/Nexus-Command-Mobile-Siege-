@@ -1980,6 +1980,18 @@ function activateMutator(mutatorId, gameState) {
   osc.start();
   osc.stop(this.ctx.currentTime + duration);
 }
+  },
+  click() {
+    this.playTone(520, 0.08, 'triangle', 0.12);
+  },
+  attack() {
+    this.playTone(220, 0.14, 'sawtooth', 0.12);
+  },
+  victory() {
+    this.click();
+    setTimeout(() => this.playTone(660, 0.12, 'triangle', 0.14), 80);
+    setTimeout(() => this.playTone(880, 0.18, 'triangle', 0.15), 170);
+  }
 
 <script>
   function toggleMute() {
