@@ -2000,13 +2000,14 @@ function activateMutator(mutatorId, gameState) {
     btn.textContent = SoundManager.muted ? '🔇 Muted' : '🔊 Sound On';
     if (!SoundManager.muted) SoundManager.click();
   }
-
 function closeTutorial() {
   SoundManager.click();
 
   document.getElementById('tutorialModal').style.display = 'none';
   localStorage.setItem('nexus_tutorial_seen', 'true');
 }
+
+
 
 
   
