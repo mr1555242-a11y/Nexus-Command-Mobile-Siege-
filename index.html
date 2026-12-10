@@ -2000,18 +2000,13 @@ function activateMutator(mutatorId, gameState) {
     btn.textContent = SoundManager.muted ? '🔇 Muted' : '🔊 Sound On';
     if (!SoundManager.muted) SoundManager.click();
   }
+function closeTutorial() {
+  SoundManager.click();
+  document.getElementById('tutorialModal').style.display = 'none';
+  localStorage.setItem('nexus_tutorial_seen', 'true');
+}
 
-  function openTutorial() {
-    SoundManager.click();
-    document.getElementById('tutorialModal').classList.remove('hidden');
-  }
-
-  function closeTutorial() {
-    SoundManager.click();
-    document.getElementById('tutorialModal').classList.add('hidden');
-    localStorage.setItem('nexus_tutorial_seen', 'true');
-  }
-
+  
   window.addEventListener('DOMContentLoaded', () => {
     if (localStorage.getItem('nexus_tutorial_seen') === 'true') {
       document.getElementById('tutorialModal').classList.add('hidden');
