@@ -472,7 +472,61 @@
     }
 
     .toast.show { opacity: 1; }
-  </style>
+  </style> <style>
+  .top-controls {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 999;
+  }
+  .game-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .game-btn:active {
+    transform: scale(0.97);
+  }
+  .tutorial-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .tutorial-card {
+    max-width: 400px;
+    width: 100%;
+    background: #0f172a;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .tutorial-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+  }
+  .tutorial-card ul {
+    padding-left: 18px;
+    margin: 0 0 16px 0;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+
 </head>
 <body>
   <div class="screen-notice" id="screen-notice"></div>
@@ -1895,6 +1949,86 @@ function activateMutator(mutatorId, gameState) {
     renderAllPanels();
     startWave(game.wave);
     requestAnimationFrame(loop);
-  </script>
-</body>
+  </script> 
+<script>
+  const SoundManager = {
+    ctx: null,
+    muted: false,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    playTone(freq, duration, type = 'sine', volume = 0.15) {
+      if (this.muted) return;
+      this.init();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    },
+    click() {
+      this.playTone(520, 0.08, 'triangle', 0.12);
+    },
+    attack() {
+      this.playTone(220, 0.14, 'sawtooth', 0.14);
+    },
+    victory() {
+      this.click();
+      setTimeout(() => this.playTone(660, 0.14, 'triangle', 0.15), 110);
+      setTimeout(() => this.playTone(880, 0.22, 'triangle', 0.15), 220);
+    }
+  };
+</script>
+<script>
+  function toggleMute() {
+    SoundManager.muted = !SoundManager.muted;
+    const btn = document.getElementById('muteBtn');
+    btn.textContent = SoundManager.muted ? '🔇 Muted' : '🔊 Sound On';
+    if (!SoundManager.muted) SoundManager.click();
+  }
+
+  function openTutorial() {
+    SoundManager.click();
+    document.getElementById('tutorialModal').classList.remove('hidden');
+  }
+
+  function closeTutorial() {
+    SoundManager.click();
+    document.getElementById('tutorialModal').classList.add('hidden');
+    localStorage.setItem('nexus_tutorial_seen', 'true');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('nexus_tutorial_seen') === 'true') {
+      document.getElementById('tutorialModal').classList.add('hidden');
+    }
+  });
+</script>
+ </body> <div class="top-controls">
+  <button id="muteBtn" class="game-btn" onclick="toggleMute()">🔊 Sound On</button>
+  <button class="game-btn" onclick="openTutorial()">❓ Guide</button>
+</div>
+  <div id="tutorialModal" class="tutorial-overlay">
+  <div class="tutorial-card">
+    <h3>কীভাবে খেলবেন</h3>
+    <ul>
+      <li><strong>হিরো সোয়্যাপ:</strong> প্রয়োজন অনুযায়ী হিরো বদলে ওয়েভ মোকাবিলা করুন।</li>
+      <li><strong>অ্যাটাক ও ডিফেন্স:</strong> সঠিক সময়ে স্কিল ও কমান্ড ব্যবহার করুন।</li>
+      <li><strong>প্রোগ্রেশন:</strong> ওয়েভ পার করে র‍্যাঙ্ক ও আপগ্রেড বাড়ান।</li>
+    </ul>
+    <button class="game-btn" style="width: 100%; background: #2563eb; border: none;" onclick="closeTutorial()">
+      বুঝেছি, খেলি!
+    </button>
+  </div>
+  </div>
+  
 </html>
