@@ -1962,32 +1962,25 @@ function activateMutator(mutatorId, gameState) {
       if (this.ctx.state === 'suspended') this.ctx.resume();
     },
     playTone(freq, duration, type = 'sine', volume = 0.15) {
-      if (this.muted) return;
-      this.init();
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-      gain.gain.setValueAtTime(volume, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + duration);
-    },
-    click() {
-      this.playTone(520, 0.08, 'triangle', 0.12);
-    },
-    attack() {
-      this.playTone(220, 0.14, 'sawtooth', 0.14);
-    },
-    victory() {
-      this.click();
-      setTimeout(() => this.playTone(660, 0.14, 'triangle', 0.15), 110);
-      setTimeout(() => this.playTone(880, 0.22, 'triangle', 0.15), 220);
-    }
-  };
-</script>
+  if (this.muted) return;
+  this.init();
+
+  const osc = this.ctx.createOscillator();
+  const gain = this.ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+  gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+  osc.connect(gain);
+  gain.connect(this.ctx.destination);
+
+  osc.start();
+  osc.stop(this.ctx.currentTime + duration);
+}
+
 <script>
   function toggleMute() {
     SoundManager.muted = !SoundManager.muted;
