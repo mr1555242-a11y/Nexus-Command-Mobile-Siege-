@@ -1962,7 +1962,7 @@ function activateMutator(mutatorId, gameState) {
       if (this.ctx.state === 'suspended') this.ctx.resume();
     },
     playTone(freq, duration, type = 'sine', volume = 0.15) {
-  if (this.muted) return;
+  if (SoundManager.muted) return;
   this.init();
 
   const osc = this.ctx.createOscillator();
