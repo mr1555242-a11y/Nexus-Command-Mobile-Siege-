@@ -454,7 +454,7 @@
     <div class="start-badge">Grand Unified Scientific Omega Edition</div>
     <h1 class="start-title">NEXUS COMMAND:<br>MOBILE SIEGE</h1>
     <p class="start-sub">
-      Bayesian AI Director, Quantum Entropy, 8 Tactical Powers &amp; 10K–20K Inferno Siege। যুদ্ধ শুরু করতে নিচের বাটনে চাপ দিন।
+      Playstyle-Adaptive AI Director, Slow-Paced Gold Economy, 8 Tactical Powers &amp; 10K–20K Inferno Siege। যুদ্ধ শুরু করতে নিচের বাটনে চাপ দিন।
     </p>
     <button class="start-play-btn" onclick="startGame()">▶ START MISSION</button>
   </div>
@@ -481,7 +481,7 @@
     <div class="hud-grid">
       <div class="hud-item">
         <div class="hud-label">Gold</div>
-        <div id="goldVal" class="hud-val val-gold">300</div>
+        <div id="goldVal" class="hud-val val-gold">180</div>
       </div>
       <div class="hud-item">
         <div class="hud-label">Energy</div>
@@ -501,7 +501,7 @@
     <div id="telemetryBar" class="telemetry-bar">
       <span id="weatherText">☀️ Clear Sky</span>
       <span id="comboText">Combo: 0x</span>
-      <span id="aiDirectorText">AI Director: Predictive</span>
+      <span id="aiDirectorText">Playstyle AI: Dynamic</span>
     </div>
 
     <!-- Physics, Math & Judge Evaluation Telemetry -->
@@ -515,13 +515,13 @@
     <div class="science-strip">
       <span id="bayesianTelemetry">📊 Bayes P: 0.50</span>
       <span id="markovTelemetry">🔁 Markov: Nominal</span>
-      <span id="payoffTelemetry">⚖️ Payoff: 1.00x</span>
+      <span id="payoffTelemetry">⚖️ Payoff: 0.85x</span>
     </div>
 
-    <!-- Live Bounty Contract Bar -->
+    <!-- Live Bounty Mission Strip -->
     <div class="bounty-strip">
-      <span id="bountyDesc">🎯 Bounty: Eliminate 10 Enemies (0/10)</span>
-      <span id="bountyReward" style="font-weight:800; color:#fbbf24;">+150G</span>
+      <span id="bountyDesc">🎯 Bounty: Eliminate 15 Enemies (0/15)</span>
+      <span id="bountyReward" style="font-weight:800; color:#fbbf24;">+75G</span>
     </div>
 
     <!-- Interactive Battlefield Canvas -->
@@ -621,9 +621,9 @@
     <div class="modal-card">
       <h3>কীভাবে খেলবেন (Nexus Command)</h3>
       <ul>
-        <li><strong>বিজ্ঞান, গণিত ও স্মার্ট AI:</strong> Bayesian Threat, Markov ওয়েভ, Quantum Entropy এবং Adaptive AI Director প্রতিটি যুদ্ধকে রোমাঞ্চকর ও ভারসাম্যপূর্ণ রাখে।</li>
-        <li><strong>সরাসরি Bullet Master ও মাইন:</strong> <b>Bullet Master</b> চাপলে উচ্চ-গতির বুলেট ঝাঁক ছুটবে; ক্যানভাসে ট্যাপ করলে প্লাজমা মাইন বসবে।</li>
-        <li><strong>🔥 10K–20K ও 🏴‍☠️ Vault:</strong> ১০,০০০–২০,০০০ গোল্ডের চূড়ান্ত আগুন-পাওয়ার, ডকট্রিন সুইচ, ডেইলি স্ট্রিক ও ব্ল্যাক-মার্কেট চেস্ট উপভোগ করুন।</li>
+        <li><strong>ধীর ও রোমাঞ্চকর গোল্ড অগ্রগতি:</strong> গোল্ড ধীরে জমে, তাই প্রতিটি আপগ্রেড ও ১০K–২০K পাওয়ার অর্জন করতে বারবার খেলতে ইচ্ছে করবে।</li>
+        <li><strong>স্মার্ট Playstyle AI:</strong> আপনার DPS, Combo ও স্কিল ব্যবহারের ধরন বুঝে শত্রুদের শক্তি ও গতি সামঞ্জস্য হয়।</li>
+        <li><strong>রাউন্ড সমাপ্তি ও স্টপ:</strong> রাউন্ড শেষে গেম পুরোপুরি থেমে যাবে এবং পরবর্তী রাউন্ডের জন্য আপনার নিশ্চিতকরণ চাইবে।</li>
       </ul>
       <button class="game-btn" style="width:100%; padding:11px; font-size:14px;" onclick="closeTutorial(event)">বুঝেছি, খেলি!</button>
     </div>
@@ -634,18 +634,38 @@
     <div class="modal-card">
       <h3>Welcome Back, Commander!</h3>
       <p id="offlineSummary" style="font-size:13px; color:#cbd5e1; margin:12px 0 16px;"></p>
-      <button class="game-btn" style="width:100%; padding:11px; font-size:14px;" onclick="closeOfflineModal()">Claim & Deploy</button>
+      <button class="game-btn" style="width:100%; padding:11px; font-size:14px;" onclick="closeOfflineModal()">Claim &amp; Deploy</button>
+    </div>
+  </div>
+
+  <!-- Round End Modal -->
+  <div id="roundEndModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 id="roundEndTitle">🛑 ROUND COMPLETE</h3>
+      <p id="roundEndDesc" style="font-size:13px; color:#cbd5e1; margin:12px 0 16px;"></p>
+      <button class="game-btn" style="width:100%; padding:11px; font-size:14px;" onclick="resumeNextRound()">▶ Start Next Round</button>
     </div>
   </div>
 
   <script>
     /* =========================================================================
-       0. CLICK-TO-START GAME CONTROLLER
+       0. CLICK-TO-START, ROUND-END FULL STOP & AUTO-SCANNER CONTROLLER
        ========================================================================= */
     let gameStarted = false;
+    let isRoundOver = false;
+    let rafId = null;
+    let lastValidGold = 180;
+    let autoScanCount = 0;
 
     function startGame() {
-      if (gameStarted) return;
+      if (isRoundOver) {
+        resumeNextRound();
+        return;
+      }
+      if (gameStarted) {
+        ensureLoopRunning();
+        return;
+      }
       gameStarted = true;
       const overlay = document.getElementById('startOverlay');
       if (overlay) overlay.style.display = 'none';
@@ -655,7 +675,252 @@
         document.getElementById('tutorialModal').style.setProperty('display', 'flex', 'important');
       }
       lastTime = performance.now();
-      requestAnimationFrame(gameLoop);
+      runAutoCodeScanner('startGame');
+      ensureLoopRunning();
+    }
+
+    function stopGameCompletelyOnRoundEnd(title = 'ROUND COMPLETE', reason = 'রাউন্ড শেষ হয়েছে—গেম সম্পূর্ণরূপে থামানো হয়েছে।') {
+      isRoundOver = true;
+      gameStarted = false;
+      state.aiPilot = false;
+
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      enemies = [];
+      projectiles = [];
+      plasmaMines = [];
+      supplyCrates = [];
+      blackHoles = [];
+      fireZones = [];
+      bulletMasterTimer = 0;
+      bulletStormTimer = 0;
+      beamTimer = 0;
+      chronoTimer = 0;
+      feverTimer = 0;
+      screenShake = 0;
+
+      const aiBtn = document.getElementById('aiPilotBtn');
+      if (aiBtn) {
+        aiBtn.classList.remove('active');
+        aiBtn.textContent = '🤖 AI Co-Pilot';
+      }
+
+      document.getElementById('roundEndTitle').textContent = `🛑 ${title}`;
+      document.getElementById('roundEndDesc').textContent = reason;
+      document.getElementById('roundEndModal').style.setProperty('display', 'flex', 'important');
+
+      saveGame();
+      updateUI();
+      renderBattlefield(performance.now());
+    }
+
+    function resumeNextRound() {
+      document.getElementById('roundEndModal').style.setProperty('display', 'none', 'important');
+      isRoundOver = false;
+      gameStarted = true;
+      state.hp = state.maxHp;
+      state.energy = state.maxEnergy;
+      state.wave++;
+      setupWave(state.wave);
+      lastTime = performance.now();
+      ensureLoopRunning();
+      saveGame();
+      updateUI();
+    }
+
+    function ensureLoopRunning() {
+      if (!gameStarted || isRoundOver) return;
+      if (rafId === null) {
+        rafId = requestAnimationFrame((now) => {
+          rafId = null;
+          gameLoop(now);
+        });
+      }
+    }
+
+    /* =========================================================================
+       0B. SLOW-PACED GOLD ECONOMY & PLAYSTYLE AI MULTIPLIER
+       ========================================================================= */
+    function awardControlledGold(rawAmount) {
+      if (!state || typeof state !== 'object') return 0;
+      const amt = Math.max(0, Math.floor(Number(rawAmount) || 0));
+      // Slower progression curve so players stay engaged across many more waves
+      const progressionFactor = 1 / (1 + state.gold / 4200);
+      const moderated = Math.max(1, Math.round(amt * (0.36 + 0.34 * progressionFactor)));
+      state.gold += moderated;
+      lastValidGold = state.gold;
+      return moderated;
+    }
+
+    function sanitizeGold(allowLargeJump = false) {
+      if (!state || typeof state !== 'object') return;
+      const current = Number(state.gold);
+
+      if (Number.isNaN(current) || !Number.isFinite(current)) {
+        state.gold = Number.isFinite(lastValidGold) ? Math.max(0, Math.round(lastValidGold)) : 0;
+        return;
+      }
+
+      if (current < 0) {
+        state.gold = 0;
+        lastValidGold = 0;
+        return;
+      }
+
+      if (!Number.isFinite(lastValidGold) || Number.isNaN(lastValidGold)) {
+        lastValidGold = Math.round(current);
+      }
+
+      if (!allowLargeJump && current > lastValidGold + 2000) {
+        state.gold = lastValidGold + 2000;
+      }
+
+      lastValidGold = Math.round(state.gold);
+    }
+
+    function computePlaystyleIntensity(currentDps = 0) {
+      const dpsFactor = Math.min(1.0, currentDps / 550);
+      const comboFactor = Math.min(1.0, combo / 22);
+      const skillFactor = (lastSkillUsed && (performance.now() - lastSkillTime) < 5000) ? 0.25 : 0;
+      const aggroFactor = state.doctrine === 'blitz' ? 0.2 : 0.05;
+      return Number(Math.min(1.5, dpsFactor * 0.45 + comboFactor * 0.35 + skillFactor + aggroFactor).toFixed(2));
+    }
+
+    function updateAIMult(dt = 0.016, currentDps = 0) {
+      if (!state || typeof state !== 'object') return;
+      if (isRoundOver) {
+        adaptiveEnemyScale = 0;
+        aiDirectorMode = 'Round Stopped';
+        return;
+      }
+
+      const hpRatio = (state.hp || 1000) / Math.max(1, state.maxHp || 1000);
+      const wave = Math.max(1, Number(state.wave) || 1);
+      const playstyle = computePlaystyleIntensity(currentDps);
+      const ultCount =
+        (state.ultimates.inferno10k ? 1 : 0) +
+        (state.ultimates.bulletStorm15k ? 1 : 0) +
+        (state.ultimates.apocalypseFire20k ? 1 : 0);
+
+      const progressiveCap = 1.65 + Math.min(0.65, wave * 0.025) + (ultCount * 0.14);
+
+      let targetMult = 1.0 + (playstyle * 0.55) + Math.min(0.35, wave * 0.015);
+      if (hpRatio < 0.28 || enemies.length > 10) {
+        targetMult = 0.78;
+      } else if (hpRatio > 0.75 && playstyle > 0.55) {
+        targetMult = Math.min(progressiveCap, 1.15 + playstyle * 0.78);
+      }
+
+      targetMult = Math.min(progressiveCap, Math.max(0.60, targetMult));
+
+      if (typeof adaptiveEnemyScale === 'number' && !Number.isNaN(adaptiveEnemyScale)) {
+        const blended = adaptiveEnemyScale + (targetMult - adaptiveEnemyScale) * Math.min(1, dt * 2.5);
+        adaptiveEnemyScale = Number(blended.toFixed(2));
+      }
+
+      if (playstyle >= 0.85) {
+        aiDirectorMode = `Playstyle AI: Aggro (${Math.round(adaptiveEnemyScale * 100)}%)`;
+      } else if (hpRatio < 0.28) {
+        aiDirectorMode = `Playstyle AI: Guard (${Math.round(adaptiveEnemyScale * 100)}%)`;
+      } else {
+        aiDirectorMode = `Playstyle AI: Dynamic (${Math.round(adaptiveEnemyScale * 100)}%)`;
+      }
+    }
+
+    /* =========================================================================
+       0C. AUTOMATIC CODE, DOM & STATE SELF-SCANNER
+       ========================================================================= */
+    const REQUIRED_FUNCTIONS = [
+      'startGame', 'stopGameCompletelyOnRoundEnd', 'resumeNextRound', 'awardControlledGold',
+      'sanitizeGold', 'computePlaystyleIntensity', 'updateAIMult', 'loadGame', 'saveGame',
+      'updateAIDirector', 'setDoctrine', 'advanceBounty', 'setupWave', 'spawnEnemy',
+      'damageEnemy', 'killEnemy', 'castSkill', 'triggerInferno10k', 'triggerBulletStorm15k',
+      'triggerApocalypse20k', 'openBlackMarketChest', 'summonNextWaveEarly', 'toggleAIPilot',
+      'cycleSpeed', 'activateJudgeShowcase', 'updateSimulation', 'renderBattlefield', 'renderTabs', 'updateUI'
+    ];
+
+    const REQUIRED_DOM_IDS = [
+      'startOverlay', 'goldVal', 'energyVal', 'waveVal', 'dpsVal',
+      'weatherText', 'comboText', 'aiDirectorText', 'physicsTelemetry',
+      'mathTelemetry', 'judgeRatingText', 'bayesianTelemetry', 'markovTelemetry',
+      'payoffTelemetry', 'bountyDesc', 'bountyReward', 'battleCanvas',
+      'hpBarFill', 'hpBarText', 'energyBarFill', 'energyBarText',
+      'tab-base', 'tab-inferno', 'tab-market', 'tab-heroes',
+      'tab-relics', 'tab-lab', 'tab-ascend', 'tutorialModal', 'offlineModal', 'roundEndModal'
+    ];
+
+    function runAutoCodeScanner(reason = 'auto') {
+      autoScanCount++;
+      let fixed = 0;
+
+      for (const fnName of REQUIRED_FUNCTIONS) {
+        if (typeof window[fnName] !== 'function') fixed++;
+      }
+      for (const id of REQUIRED_DOM_IDS) {
+        if (!document.getElementById(id)) fixed++;
+      }
+      if (canvas && (canvas.width < 50 || canvas.height < 50)) {
+        resizeCanvas();
+        fixed++;
+      }
+      if (!state || typeof state !== 'object') {
+        state = JSON.parse(JSON.stringify(defaultState));
+        fixed++;
+      }
+
+      sanitizeGold(false);
+
+      if (typeof state.maxHp !== 'number' || Number.isNaN(state.maxHp) || state.maxHp <= 0) {
+        state.maxHp = 1000;
+        fixed++;
+      }
+      if (typeof state.hp !== 'number' || Number.isNaN(state.hp) || state.hp < 0) {
+        state.hp = state.maxHp;
+        fixed++;
+      }
+      if (typeof state.maxEnergy !== 'number' || Number.isNaN(state.maxEnergy) || state.maxEnergy <= 0) {
+        state.maxEnergy = 100;
+        fixed++;
+      }
+      if (typeof state.energy !== 'number' || Number.isNaN(state.energy) || state.energy < 0) {
+        state.energy = state.maxEnergy;
+        fixed++;
+      }
+      if (typeof state.wave !== 'number' || Number.isNaN(state.wave) || state.wave < 1) {
+        state.wave = 1;
+        fixed++;
+      }
+      if (!state.upgrades || typeof state.upgrades !== 'object') {
+        state.upgrades = Object.assign({}, defaultState.upgrades);
+        fixed++;
+      }
+      if (!state.ultimates || typeof state.ultimates !== 'object') {
+        state.ultimates = Object.assign({}, defaultState.ultimates);
+        fixed++;
+      }
+
+      const activePanel = document.querySelector('.tab-panel.active');
+      if (!activePanel) {
+        const firstPanel = document.getElementById('tab-base');
+        const firstTab = document.querySelector('.tab-btn');
+        if (firstPanel) firstPanel.classList.add('active');
+        if (firstTab) firstTab.classList.add('active');
+        fixed++;
+      }
+
+      if (isRoundOver && Array.isArray(enemies) && enemies.length > 0) {
+        enemies = [];
+        fixed++;
+      }
+
+      if (gameStarted && !isRoundOver) {
+        ensureLoopRunning();
+      }
+
+      return { scanId: autoScanCount, reason, fixed };
     }
 
     /* =========================================================================
@@ -743,7 +1008,6 @@
       }
     };
 
-    // Universal button sound listener: any button click plays sound unless muted
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -799,7 +1063,7 @@
        3. CORE GAME STATE & ALL SYSTEMS
        ========================================================================= */
     const defaultState = {
-      gold: 300,
+      gold: 180,
       energy: 100,
       maxEnergy: 100,
       hp: 1000,
@@ -870,7 +1134,7 @@
     let thermalKelvin = 310;
     let bayesianThreatProb = 0.50;
     let markovStateName = 'Nominal';
-    let payoffMultiplier = 1.00;
+    let payoffMultiplier = 0.85;
     let lastDpsSample = 0;
     let lastSkillUsed = '';
     let lastSkillTime = 0;
@@ -884,9 +1148,9 @@
     let spawnCooldown = 0;
     let weatherIndex = 0;
     let adaptiveEnemyScale = 1.0;
-    let aiDirectorMode = 'Predictive';
+    let aiDirectorMode = 'Playstyle AI: Dynamic';
 
-    let bounty = { type: 'kills', target: 10, progress: 0, reward: 150, label: 'Eliminate 10 Enemies' };
+    let bounty = { type: 'kills', target: 15, progress: 0, reward: 75, label: 'Eliminate 15 Enemies' };
 
     const weathers = [
       { name: '☀️ Clear Sky', color: '#38bdf8', dmgMult: 1.0, slowMult: 1.0 },
@@ -896,7 +1160,7 @@
     ];
 
     /* =========================================================================
-       4. SAVE / LOAD, DAILY STREAK & OFFLINE EARNINGS (CAPPED AT 500 GOLD)
+       4. SAVE / LOAD, DAILY STREAK & OFFLINE EARNINGS (STRICT 500 GOLD CAP)
        ========================================================================= */
     function loadGame() {
       try {
@@ -912,7 +1176,7 @@
 
           const elapsedSec = Math.max(0, Math.floor((Date.now() - (parsed.lastSaved || Date.now())) / 1000));
           if (elapsedSec > 20) {
-            const rawOfflineGold = Math.floor(elapsedSec * (2.5 + state.wave * 1.1));
+            const rawOfflineGold = Math.floor(elapsedSec * (0.9 + state.wave * 0.35));
             const offlineGold = Math.min(500, rawOfflineGold);
             state.gold += offlineGold;
             document.getElementById('offlineSummary').textContent =
@@ -926,12 +1190,16 @@
       if (state.lastLoginDate !== today) {
         if (state.lastLoginDate) state.loginStreak = (state.loginStreak || 1) + 1;
         state.lastLoginDate = today;
-        const streakBonus = Math.min(500, state.loginStreak * 120);
+        const streakBonus = Math.min(500, state.loginStreak * 50);
         state.gold += streakBonus;
       }
+
+      lastValidGold = Math.max(0, Math.round(Number(state.gold) || 0));
+      runAutoCodeScanner('loadGame');
     }
 
     function saveGame() {
+      sanitizeGold(true);
       state.lastSaved = Date.now();
       localStorage.setItem('nexus_siege_omega_save', JSON.stringify(state));
     }
@@ -940,46 +1208,43 @@
        5. ULTRA-SMART AI DIRECTOR, BAYESIAN, MARKOV, PAYOFF & QUANTUM ENGINE
        ========================================================================= */
     function updateAIDirector(dt, currentDps) {
+      if (isRoundOver) {
+        adaptiveEnemyScale = 0;
+        aiDirectorMode = 'Round Stopped';
+        return;
+      }
+
       const hpRatio = state.hp / Math.max(1, state.maxHp);
-      const totalPower = state.upgrades.pulse + state.upgrades.tesla + state.upgrades.drones + (state.ascensionCount * 3);
-      const ultCount = (state.ultimates.inferno10k ? 1 : 0) + (state.ultimates.bulletStorm15k ? 1 : 0) + (state.ultimates.apocalypseFire20k ? 1 : 0);
+      const playstyle = computePlaystyleIntensity(currentDps);
 
-      const likelihood = Math.min(0.95, (currentDps / 600) * 0.45 + (1 - hpRatio) * 0.35 + (state.wave * 0.02));
-      bayesianThreatProb = Math.max(0.05, Math.min(0.99, (bayesianThreatProb * 0.7) + (likelihood * 0.3)));
+      // Bayesian Posterior Threat Probability P(Threat | DPS, Wave, HP, Playstyle)
+      const likelihood = Math.min(0.95, (currentDps / 650) * 0.4 + playstyle * 0.25 + (1 - hpRatio) * 0.25 + (state.wave * 0.015));
+      bayesianThreatProb = Math.max(0.05, Math.min(0.99, (bayesianThreatProb * 0.72) + (likelihood * 0.28)));
 
-      const riskFactor = (1 - hpRatio) * 0.4 + Math.min(0.4, combo * 0.015);
-      payoffMultiplier = Number((1.0 + riskFactor + (state.doctrine === 'blitz' ? 0.15 : 0.08)).toFixed(2));
+      // Slower Game Theory Payoff Index so gold accumulates gradually
+      const riskFactor = (1 - hpRatio) * 0.16 + Math.min(0.16, combo * 0.005);
+      payoffMultiplier = Number((0.72 + riskFactor + (state.doctrine === 'blitz' ? 0.06 : 0.03)).toFixed(2));
 
+      // Markov State Classification
       if (feverTimer > 0 || bulletStormTimer > 0) markovStateName = 'Superposition Surge';
-      else if (enemies.length >= 6) markovStateName = 'High-Density Swarm';
+      else if (playstyle >= 0.85 || enemies.length >= 6) markovStateName = 'High-Intensity Assault';
       else if (hpRatio < 0.35) markovStateName = 'PID Stabilization';
       else markovStateName = 'Equilibrium';
 
-      if (hpRatio > 0.72 && (currentDps > 130 || combo >= 12 || totalPower >= 7 || ultCount > 0)) {
-        const maxScale = 1.85 + ultCount * 0.25;
-        adaptiveEnemyScale = Math.min(maxScale, adaptiveEnemyScale + dt * 0.05);
-        aiDirectorMode = `AI Evolution: Elite (${Math.round(adaptiveEnemyScale * 100)}%)`;
-      } else if (hpRatio < 0.35 || enemies.length > 9) {
-        adaptiveEnemyScale = Math.max(0.60, adaptiveEnemyScale - dt * 0.07);
-        aiDirectorMode = `AI Mercy Shield (${Math.round(adaptiveEnemyScale * 100)}%)`;
-      } else {
-        if (adaptiveEnemyScale > 1.05) adaptiveEnemyScale = Math.max(1.05, adaptiveEnemyScale - dt * 0.02);
-        else if (adaptiveEnemyScale < 1.0) adaptiveEnemyScale = Math.min(1.0, adaptiveEnemyScale + dt * 0.02);
-        aiDirectorMode = `AI Director: Adaptive (${Math.round(adaptiveEnemyScale * 100)}%)`;
-      }
-
+      // Quantum Entropy & Thermal Physics Simulation
       quantumEntropy = Math.min(100, Math.max(5, quantumEntropy + (enemies.length * 1.4 - 4.5) * dt));
       thermalKelvin = Math.round(310 + (currentDps * 0.25) + (bulletStormTimer > 0 ? 420 : 0));
       if (quantumEntropy >= 95) {
         quantumEntropy = 20;
-        enemies.forEach(e => { e.hp -= Math.floor(e.maxHp * 0.2); });
+        enemies.forEach(e => { e.hp -= Math.floor(e.maxHp * 0.16); });
         spawnFloatingText(canvas.width / 2, 105, '⚛️ QUANTUM ENTROPY DISCHARGE!', '#38bdf8');
       }
 
+      // Differential Momentum Surge when DPS spikes rapidly
       const deltaDps = currentDps - lastDpsSample;
       lastDpsSample = currentDps;
-      if (deltaDps > 260 && enemies.length > 0) {
-        enemies.forEach(e => { e.hp -= Math.floor(e.maxHp * 0.08); });
+      if (deltaDps > 280 && enemies.length > 0) {
+        enemies.forEach(e => { e.hp -= Math.floor(e.maxHp * 0.06); });
       }
     }
 
@@ -994,21 +1259,21 @@
     }
 
     /* =========================================================================
-       6. BOUNTY CONTRACT SYSTEM
+       6. BOUNTY CONTRACT SYSTEM (SLOW & STEADY REWARDS)
        ========================================================================= */
     function advanceBounty(type, amount = 1) {
       if (bounty.type !== type) return;
       bounty.progress += amount;
       if (bounty.progress >= bounty.target) {
-        state.gold += bounty.reward;
-        state.energy = Math.min(state.maxEnergy, state.energy + 35);
-        spawnFloatingText(canvas.width / 2, 130, `🎯 BOUNTY COMPLETE! +${bounty.reward}G`, '#10b981');
+        const gained = awardControlledGold(bounty.reward);
+        state.energy = Math.min(state.maxEnergy, state.energy + 25);
+        spawnFloatingText(canvas.width / 2, 130, `🎯 BOUNTY COMPLETE! +${gained}G`, '#10b981');
         SoundManager.victory();
 
         const pool = [
-          { type: 'kills', target: 12 + state.wave * 2, reward: 160 + state.wave * 25, label: `Eliminate ${12 + state.wave * 2} Enemies` },
-          { type: 'skills', target: 3, reward: 180 + state.wave * 20, label: 'Cast 3 Tactical Superpowers' },
-          { type: 'combo', target: 15, reward: 220 + state.wave * 30, label: 'Reach a 15x Kill Combo' }
+          { type: 'kills', target: 16 + state.wave * 2, reward: 65 + state.wave * 9, label: `Eliminate ${16 + state.wave * 2} Enemies` },
+          { type: 'skills', target: 4, reward: 75 + state.wave * 8, label: 'Cast 4 Tactical Superpowers' },
+          { type: 'combo', target: 18, reward: 85 + state.wave * 11, label: 'Reach an 18x Kill Combo' }
         ];
         const next = pool[Math.floor(Math.random() * pool.length)];
         bounty = Object.assign({ progress: 0 }, next);
@@ -1023,14 +1288,14 @@
 
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      canvas.width = Math.max(240, Math.floor(rect.width));
+      canvas.height = Math.max(150, Math.floor(rect.height));
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (!gameStarted) return;
+      if (!gameStarted || isRoundOver) return;
       SoundManager.init();
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -1039,10 +1304,9 @@
       for (let i = supplyCrates.length - 1; i >= 0; i--) {
         const c = supplyCrates[i];
         if (Math.hypot(c.x - x, c.y - y) < 42) {
-          const bonusGold = Math.floor((45 + state.wave * 18) * payoffMultiplier);
-          state.gold += bonusGold;
-          state.energy = Math.min(state.maxEnergy, state.energy + 30);
-          spawnFloatingText(c.x, c.y, `+${bonusGold}G & +30EN!`, '#fbbf24');
+          const gained = awardControlledGold((18 + state.wave * 6) * payoffMultiplier);
+          state.energy = Math.min(state.maxEnergy, state.energy + 25);
+          spawnFloatingText(c.x, c.y, `+${gained}G & +25EN!`, '#fbbf24');
           spawnParticles(c.x, c.y, '#fbbf24', 16);
           SoundManager.victory();
           supplyCrates.splice(i, 1);
@@ -1081,11 +1345,11 @@
     }
 
     /* =========================================================================
-       8. ENEMIES & NEMESIS MULTI-PHASE BOSS SPAWNER
+       8. ENEMIES & PLAYSTYLE-ADAPTIVE NEMESIS BOSS SPAWNER
        ========================================================================= */
     function setupWave(w) {
       waveSpawned = 0;
-      waveQuota = 6 + Math.floor(w * 1.9);
+      waveQuota = 6 + Math.floor(w * 2.0);
       emergencyUsedThisWave = false;
       if (w % 3 === 0) {
         weatherIndex = (weatherIndex + 1) % weathers.length;
@@ -1093,25 +1357,27 @@
     }
 
     function spawnEnemy(forceBoss = false) {
+      if (isRoundOver) return;
       const isBoss = forceBoss || (state.wave % 5 === 0 && waveSpawned === waveQuota - 1);
-      const fourierHarmonic = (state.wave % 4 === 0) ? 1.12 : 1.0;
-      const scale = Math.pow(1.17, state.wave - 1) * (1 + state.ascensionCount * 0.35) * adaptiveEnemyScale * fourierHarmonic;
-      const y = 48 + Math.random() * (canvas.height - 76);
+      const fourierHarmonic = (state.wave % 4 === 0) ? 1.14 : 1.0;
+      const effScale = Math.max(0.6, adaptiveEnemyScale || 1.0);
+      const scale = Math.pow(1.19, state.wave - 1) * (1 + state.ascensionCount * 0.35) * effScale * fourierHarmonic;
+      const y = 48 + Math.random() * Math.max(20, canvas.height - 76);
 
       if (isBoss) {
-        const nemesisMult = 1 + state.nemesisLevel * 0.3;
+        const nemesisMult = 1 + state.nemesisLevel * 0.35;
         enemies.push({
           x: canvas.width + 30,
           y: canvas.height / 2,
-          hp: Math.floor(680 * scale * nemesisMult),
-          maxHp: Math.floor(680 * scale * nemesisMult),
-          speed: 18 * Math.max(0.75, Math.min(1.45, adaptiveEnemyScale)),
+          hp: Math.floor(760 * scale * nemesisMult),
+          maxHp: Math.floor(760 * scale * nemesisMult),
+          speed: 20 * Math.max(0.75, Math.min(1.6, effScale)),
           radius: 24,
-          reward: Math.floor((180 + state.wave * 30) * nemesisMult * payoffMultiplier),
+          reward: Math.floor((75 + state.wave * 10) * nemesisMult * payoffMultiplier),
           color: '#f43f5e',
           type: state.nemesisLevel > 0 ? `NEMESIS BOSS Lv.${state.nemesisLevel}` : 'DREADNOUGHT BOSS',
           isBoss: true,
-          shield: Math.floor(240 * scale * nemesisMult),
+          shield: Math.floor(280 * scale * nemesisMult),
           stunTimer: 0,
           burnTimer: 0
         });
@@ -1119,9 +1385,9 @@
         screenShake = 11;
       } else {
         const types = [
-          { name: 'Scout', hp: 48, speed: 47, r: 10, color: '#fb7185', reward: 13 },
-          { name: 'Bruiser', hp: 115, speed: 28, r: 14, color: '#c084fc', reward: 24 },
-          { name: 'Cyber-Swarm', hp: 35, speed: 63, r: 8, color: '#38bdf8', reward: 11 }
+          { name: 'Scout', hp: 54, speed: 50, r: 10, color: '#fb7185', reward: 5 },
+          { name: 'Bruiser', hp: 130, speed: 30, r: 14, color: '#c084fc', reward: 10 },
+          { name: 'Cyber-Swarm', hp: 40, speed: 68, r: 8, color: '#38bdf8', reward: 4 }
         ];
         const t = types[Math.floor(Math.random() * types.length)];
         enemies.push({
@@ -1129,13 +1395,13 @@
           y,
           hp: Math.floor(t.hp * scale),
           maxHp: Math.floor(t.hp * scale),
-          speed: t.speed * Math.max(0.75, Math.min(1.4, adaptiveEnemyScale)),
+          speed: t.speed * Math.max(0.75, Math.min(1.55, effScale)),
           radius: t.r,
-          reward: Math.floor(t.reward * (1 + state.wave * 0.09) * payoffMultiplier),
+          reward: Math.floor(t.reward * (1 + state.wave * 0.045) * payoffMultiplier),
           color: t.color,
           type: t.name,
           isBoss: false,
-          shield: adaptiveEnemyScale > 1.35 ? Math.floor(t.hp * 0.35 * scale) : 0,
+          shield: effScale > 1.35 ? Math.floor(t.hp * 0.38 * scale) : 0,
           stunTimer: 0,
           burnTimer: 0
         });
@@ -1144,6 +1410,7 @@
     }
 
     function damageEnemy(enemy, rawDmg, color = '#38bdf8', pierceShield = false) {
+      if (isRoundOver) return;
       const meltdownBoost = (state.hp < state.maxHp * 0.30) ? 1.75 : 1.0;
       const doctrineMult = state.doctrine === 'blitz' ? 1.25 : (state.doctrine === 'singularity' ? 1.15 : 1.0);
       let dmg = rawDmg * weathers[weatherIndex].dmgMult * meltdownBoost * doctrineMult;
@@ -1178,8 +1445,8 @@
     function killEnemy(idx) {
       const e = enemies[idx];
       if (!e) return;
-      const comboBonus = 1 + Math.min(1.0, combo * 0.02);
-      state.gold += Math.floor(e.reward * comboBonus);
+      const comboBonus = 1 + Math.min(0.35, combo * 0.008);
+      awardControlledGold(e.reward * comboBonus);
       state.kills++;
       combo++;
       comboTimer = 3.5;
@@ -1222,6 +1489,7 @@
        9. SUPERPOWER SKILLS, SKILL SYNERGY & 10K/15K/20K INFERNO
        ========================================================================= */
     function castSkill(type) {
+      if (isRoundOver) return;
       const costs = {
         bulletMaster: 35, emp: 25, chrono: 35, detonateMines: 20,
         orbital: 60, blackhole: 75, doomsday: 90
@@ -1292,14 +1560,14 @@
     }
 
     function triggerInferno10k() {
-      if (!state.ultimates.inferno10k || infernoCooldown > 0) return;
+      if (isRoundOver || !state.ultimates.inferno10k || infernoCooldown > 0) return;
       infernoCooldown = 6;
       screenShake = 16;
       SoundManager.infernoBlast();
       for (let i = 0; i < 4; i++) {
         fireZones.push({
-          x: 110 + Math.random() * (canvas.width - 140),
-          y: 55 + Math.random() * (canvas.height - 85),
+          x: 110 + Math.random() * Math.max(40, canvas.width - 140),
+          y: 55 + Math.random() * Math.max(40, canvas.height - 85),
           r: 46,
           life: 5.5
         });
@@ -1314,7 +1582,7 @@
     }
 
     function triggerBulletStorm15k() {
-      if (!state.ultimates.bulletStorm15k || bulletStormCooldown > 0) return;
+      if (isRoundOver || !state.ultimates.bulletStorm15k || bulletStormCooldown > 0) return;
       bulletStormTimer = 5.0;
       bulletStormCooldown = 9;
       screenShake = 14;
@@ -1324,7 +1592,7 @@
     }
 
     function triggerApocalypse20k() {
-      if (!state.ultimates.apocalypseFire20k || apocalypseCooldown > 0) return;
+      if (isRoundOver || !state.ultimates.apocalypseFire20k || apocalypseCooldown > 0) return;
       apocalypseCooldown = 12;
       beamTimer = 2.8;
       bulletStormTimer = 4.0;
@@ -1344,11 +1612,11 @@
       const cost = 250;
       if (state.gold < cost) return;
       state.gold -= cost;
+      lastValidGold = state.gold;
       const roll = Math.random();
       if (roll < 0.45) {
-        const win = Math.floor((550 + state.wave * 60) * payoffMultiplier);
-        state.gold += win;
-        spawnFloatingText(canvas.width / 2, 110, `🏴‍☠️ JACKPOT! +${win} GOLD!`, '#fbbf24');
+        const gained = awardControlledGold((240 + state.wave * 20) * payoffMultiplier);
+        spawnFloatingText(canvas.width / 2, 110, `🏴‍☠️ JACKPOT! +${gained} GOLD!`, '#fbbf24');
         SoundManager.victory();
       } else if (roll < 0.78) {
         feverTimer = 8.0;
@@ -1365,15 +1633,16 @@
     }
 
     function summonNextWaveEarly() {
-      const bonus = Math.floor((25 + state.wave * 10) * payoffMultiplier);
-      state.gold += bonus;
+      if (isRoundOver) return;
+      const gained = awardControlledGold((10 + state.wave * 4) * payoffMultiplier);
       state.wave++;
       setupWave(state.wave);
-      spawnFloatingText(canvas.width * 0.5, 80, `WAVE RUSH! +${bonus} GOLD`, '#34d399');
+      spawnFloatingText(canvas.width * 0.5, 80, `WAVE RUSH! +${gained} GOLD`, '#34d399');
       updateUI();
     }
 
     function toggleAIPilot() {
+      if (isRoundOver) return;
       state.aiPilot = !state.aiPilot;
       const btn = document.getElementById('aiPilotBtn');
       btn.classList.toggle('active', state.aiPilot);
@@ -1388,8 +1657,12 @@
     }
 
     function activateJudgeShowcase() {
+      if (isRoundOver) resumeNextRound();
+      gameStarted = true;
+      document.getElementById('startOverlay').style.display = 'none';
       SoundManager.victory();
       state.gold += 25000;
+      lastValidGold = state.gold;
       state.energy = state.maxEnergy;
       feverTimer = 10.0;
       chronoTimer = 5.0;
@@ -1401,8 +1674,10 @@
       for (let i = 0; i < 6; i++) spawnEnemy(false);
       spawnEnemy(true);
       castSkill('blackhole');
-      setTimeout(() => castSkill('orbital'), 400);
+      setTimeout(() => { if (!isRoundOver) castSkill('orbital'); }, 400);
       spawnFloatingText(canvas.width / 2, 120, '🏆 JUDGE SHOWCASE ACTIVATED!', '#fbbf24');
+      lastTime = performance.now();
+      ensureLoopRunning();
       renderTabs();
       updateUI();
     }
@@ -1418,17 +1693,26 @@
     let cdTickTimer = 0;
 
     function gameLoop(now) {
-      if (!gameStarted) return;
+      if (!gameStarted || isRoundOver) {
+        rafId = null;
+        return;
+      }
       const rawDt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const dt = rawDt * state.gameSpeed;
 
       updateSimulation(dt, now);
+      if (isRoundOver) {
+        rafId = null;
+        return;
+      }
       renderBattlefield(now);
-      requestAnimationFrame(gameLoop);
+      ensureLoopRunning();
     }
 
     function updateSimulation(dt, now) {
+      if (isRoundOver) return;
+
       cdTickTimer += dt;
       if (cdTickTimer >= 1) {
         cdTickTimer -= 1;
@@ -1457,6 +1741,7 @@
       damageWindow = damageWindow.filter(d => performance.now() - d.t <= 1000);
       const currentDps = damageWindow.reduce((sum, d) => sum + d.dmg, 0);
       updateAIDirector(dt, currentDps);
+      updateAIMult(dt, currentDps);
 
       if (state.aiPilot) {
         aiThinkTimer += dt;
@@ -1473,9 +1758,17 @@
         spawnCooldown -= dt;
         if (spawnCooldown <= 0) {
           spawnEnemy(false);
-          spawnCooldown = Math.max(0.45, 1.5 - state.wave * 0.04);
+          const paceBoost = Math.min(0.45, computePlaystyleIntensity(currentDps) * 0.25);
+          spawnCooldown = Math.max(0.35, 1.45 - state.wave * 0.04 - paceBoost);
         }
       } else if (enemies.length === 0) {
+        if (state.wave % 5 === 0) {
+          stopGameCompletelyOnRoundEnd(
+            `SECTOR WAVE ${state.wave} CLEARED`,
+            `Wave ${state.wave} সফলভাবে শেষ হয়েছে। পরবর্তী রাউন্ড শুরু করতে নিচের বাটনে চাপ দিন।`
+          );
+          return;
+        }
         state.wave++;
         setupWave(state.wave);
         spawnFloatingText(canvas.width / 2, 95, `WAVE ${state.wave} STARTED!`, '#38bdf8');
@@ -1485,8 +1778,8 @@
       if (crateTimer <= 0) {
         crateTimer = 18;
         supplyCrates.push({
-          x: 110 + Math.random() * (canvas.width - 150),
-          y: 55 + Math.random() * (canvas.height - 95),
+          x: 110 + Math.random() * Math.max(40, canvas.width - 150),
+          y: 55 + Math.random() * Math.max(40, canvas.height - 95),
           life: 10
         });
       }
@@ -1647,11 +1940,11 @@
           }
 
           if (state.hp <= 0) {
-            state.hp = state.maxHp;
-            state.wave = Math.max(1, state.wave - 1);
-            enemies = [];
-            setupWave(state.wave);
-            spawnFloatingText(canvas.width / 2, 115, 'CORE REBOOTED — WAVE STABILIZED', '#f43f5e');
+            stopGameCompletelyOnRoundEnd(
+              'CORE BREACHED — ROUND OVER',
+              'কোর ধ্বংস হয়ে গেছে—রাউন্ড এখানেই সম্পূর্ণ থামানো হয়েছে। পুনরায় শুরু করতে নিচের বাটনে চাপ দিন।'
+            );
+            return;
           }
         }
       }
@@ -1670,6 +1963,7 @@
         if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
 
+      sanitizeGold(false);
       updateUI(now, currentDps);
     }
 
@@ -1816,6 +2110,7 @@
       const cost = Math.floor(baseCost * Math.pow(1.45, lvl));
       if (state.gold < cost) return;
       state.gold -= cost;
+      lastValidGold = state.gold;
       state.upgrades[key]++;
       if (key === 'core') {
         state.maxHp += 250;
@@ -1832,6 +2127,7 @@
       if (!state.ultimates[key]) {
         if (state.gold < cost) return;
         state.gold -= cost;
+        lastValidGold = state.gold;
         state.ultimates[key] = true;
         SoundManager.infernoBlast();
         saveGame();
@@ -1848,6 +2144,7 @@
       const finalCost = h.unlocked ? Math.floor(cost * Math.pow(1.6, h.level)) : cost;
       if (state.gold < finalCost) return;
       state.gold -= finalCost;
+      lastValidGold = state.gold;
       if (!h.unlocked) h.unlocked = true;
       else h.level++;
       state.activeHero = id;
@@ -1859,6 +2156,7 @@
     function buyRelic(key, cost) {
       if (state.relics[key] || state.gold < cost) return;
       state.gold -= cost;
+      lastValidGold = state.gold;
       state.relics[key] = true;
       SoundManager.victory();
       saveGame();
@@ -1870,6 +2168,7 @@
       const finalCost = Math.floor(cost * Math.pow(1.7, lvl));
       if (state.gold < finalCost) return;
       state.gold -= finalCost;
+      lastValidGold = state.gold;
       state.lab[key]++;
       saveGame();
       renderTabs();
@@ -1881,7 +2180,8 @@
       state.ascensionCount++;
       state.factionPoints += state.wave * 2;
       state.wave = 1;
-      state.gold = 500 + state.ascensionCount * 250;
+      state.gold = 260 + state.ascensionCount * 110;
+      lastValidGold = state.gold;
       state.hp = state.maxHp;
       enemies = [];
       setupWave(1);
@@ -1977,7 +2277,7 @@
         <div class="card-row">
           <div class="card-info">
             <h4>🏴‍☠️ Underworld Black-Market Crate</h4>
-            <p>High-stakes mystery drop: Win 600+ Gold, Instant Fever, or Elite Boss!</p>
+            <p>High-stakes mystery drop: Slow-Paced Gold Jackpot, Instant Fever, or Elite Boss!</p>
           </div>
           <button class="buy-btn fire-buy" ${state.gold < 250 ? 'disabled' : ''} onclick="openBlackMarketChest()">
             Open (250 G)
@@ -1986,7 +2286,7 @@
         <div class="card-row">
           <div class="card-info">
             <h4>🔥 Daily Login Streak: Day ${state.loginStreak}</h4>
-            <p>Return every day for compounding +${Math.min(500, state.loginStreak * 120)}G comeback rewards!</p>
+            <p>Return every day for compounding +${Math.min(500, state.loginStreak * 50)}G comeback rewards!</p>
           </div>
           <span style="color:#10b981; font-weight:800; font-size:11px;">ACTIVE</span>
         </div>
@@ -2055,7 +2355,7 @@
         <div class="card-row">
           <div class="card-info">
             <h4>🌌 Cosmic Ascension (Prestige ${state.ascensionCount})</h4>
-            <p>Requires Wave 10+. Resets wave for permanent +50% Power & Faction Points.</p>
+            <p>Requires Wave 10+. Resets wave for permanent +50% Power &amp; Faction Points.</p>
           </div>
           <button class="buy-btn" ${state.wave < 10 ? 'disabled' : ''} onclick="performAscension()">
             ${state.wave < 10 ? 'Reach Wave 10' : 'ASCEND NOW'}
@@ -2064,7 +2364,7 @@
         <div class="card-row">
           <div class="card-info">
             <h4>⚠️ Summon Nemesis / Dreadnought Boss</h4>
-            <p>Defeating bosses evolves the next Nemesis Boss for 3x rewards.</p>
+            <p>Defeating bosses evolves the next Nemesis Boss for balanced rewards.</p>
           </div>
           <button class="buy-btn" style="background:#dc2626;" onclick="spawnEnemy(true)">Summon Boss</button>
         </div>`;
@@ -2107,9 +2407,11 @@
 
       const enPct = Math.max(0, Math.min(100, (state.energy / state.maxEnergy) * 100));
       document.getElementById('energyBarFill').style.width = `${enPct}%`;
-      document.getElementById('energyBarText').textContent = feverTimer > 0
-        ? `🔥 NEXUS FEVER ACTIVE (${feverTimer.toFixed(1)}s) 🔥`
-        : (bulletMasterTimer > 0 ? `🎯 BULLET MASTER (${bulletMasterTimer.toFixed(1)}s)` : `ENERGY: ${Math.floor(enPct)}%`);
+      document.getElementById('energyBarText').textContent = isRoundOver
+        ? '🛑 ROUND STOPPED'
+        : (feverTimer > 0
+          ? `🔥 NEXUS FEVER ACTIVE (${feverTimer.toFixed(1)}s) 🔥`
+          : (bulletMasterTimer > 0 ? `🎯 BULLET MASTER (${bulletMasterTimer.toFixed(1)}s)` : `ENERGY: ${Math.floor(enPct)}%`));
 
       const tBar = document.getElementById('telemetryBar');
       tBar.classList.toggle('fever-active', feverTimer > 0 || bulletStormTimer > 0 || bulletMasterTimer > 0);
@@ -2118,408 +2420,21 @@
       document.getElementById('aiDirectorText').textContent = aiDirectorMode;
     }
 
-    // Initialize UI & Preview Frame (Game loop starts when player clicks START MISSION)
+    // Boot Initialization & Auto-Scanner
+    runAutoCodeScanner('boot');
     loadGame();
     setupWave(state.wave);
     renderTabs();
     updateUI();
     renderBattlefield(performance.now());
-    setInterval(() => { if (gameStarted) saveGame(); }, 10000);
-  </script>
-
-  <!-- Standalone AI Director Auto-Scanner Engine -->
-  <script>
-  (function() {
-    class NexusAIDirectorController {
-      constructor(config = {}) {
-        this.enemyScaling = {
-          hpMultiplier: 1.0,
-          speedMultiplier: 1.0,
-          damageMultiplier: 1.0,
-        };
-        this.stats = {
-          enemiesKilledFast: 0,
-          abilitiesUsedRecently: 0,
-          waveClearSpeed: 1.0,
-          lastTickTime: Date.now(),
-        };
-        this.independentTargets = {
-          feature1: { name: config.feature1Name || "Heavy Counter-Unit", unlocked: false, progress: 0, goal: config.feature1Goal || 100 },
-          feature2: { name: config.feature2Name || "Precision Strike", unlocked: false, progress: 0, goal: config.feature2Goal || 150 },
-          feature3: { name: config.feature3Name || "Fortress Overdrive", unlocked: false, progress: 0, goal: config.feature3Goal || 200 },
-        };
-        this.maxEnemyMultiplier = config.maxEnemyMultiplier || 2.5;
-      }
-
-      updateAIDirector(playerPerformance = {}) {
-        const clearSpeed = playerPerformance.clearSpeed ?? this.stats.waveClearSpeed;
-        const abilitySpam = playerPerformance.abilitySpam ?? this.stats.abilitiesUsedRecently;
-
-        if (clearSpeed > 1.15) {
-          this.enemyScaling.hpMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.hpMultiplier + 0.08).toFixed(2)));
-          this.enemyScaling.speedMultiplier = Math.min(1.8, Number((this.enemyScaling.speedMultiplier + 0.04).toFixed(2)));
-        }
-        if (abilitySpam >= 4) {
-          this.enemyScaling.damageMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.damageMultiplier + 0.06).toFixed(2)));
-        }
-        this.stats.abilitiesUsedRecently = 0;
-        return { ...this.enemyScaling };
-      }
-
-      applyToEnemy(enemy) {
-        if (!enemy || enemy._nexusDirectorApplied) return enemy;
-        if (typeof enemy.hp === "number") enemy.hp = Math.round(enemy.hp * this.enemyScaling.hpMultiplier);
-        if (typeof enemy.maxHp === "number") enemy.maxHp = Math.round(enemy.maxHp * this.enemyScaling.hpMultiplier);
-        if (typeof enemy.speed === "number") enemy.speed = Number((enemy.speed * this.enemyScaling.speedMultiplier).toFixed(2));
-        if (typeof enemy.damage === "number") enemy.damage = Math.round(enemy.damage * this.enemyScaling.damageMultiplier);
-        enemy._nexusDirectorApplied = true;
-        return enemy;
-      }
-
-      addTargetProgress(featureKey, amount = 1) {
-        const target = this.independentTargets[featureKey];
-        if (!target || target.unlocked) return;
-        target.progress = Math.min(target.goal, target.progress + amount);
-        if (target.progress >= target.goal) {
-          target.unlocked = true;
-        }
-        return { ...target };
-      }
-    }
-
-    const director = new NexusAIDirectorController();
-    window.nexusDirector = director;
-
-    let lastWave = 0;
-    let lastGold = 0;
 
     setInterval(() => {
-      try {
-        if (Array.isArray(enemies)) {
-          enemies.forEach(enemy => director.applyToEnemy(enemy));
-        }
+      runAutoCodeScanner('heartbeat');
+    }, 3000);
 
-        const currentWave = (typeof state !== "undefined" && state.wave) || 0;
-        if (currentWave > lastWave && lastWave !== 0) {
-          director.updateAIDirector({ clearSpeed: 1.25, abilitySpam: 4 });
-          director.addTargetProgress("feature1", 20);
-          director.addTargetProgress("feature2", 15);
-          director.addTargetProgress("feature3", 10);
-        }
-        lastWave = currentWave;
-
-        const currentGold = (typeof state !== "undefined" && state.gold) || 0;
-        if (currentGold > lastGold && lastGold !== 0) {
-          director.addTargetProgress("feature1", 5);
-        }
-        lastGold = currentGold;
-      } catch (e) {}
-    }, 500);
-  })();
+    setInterval(() => {
+      if (gameStarted && !isRoundOver) saveGame();
+    }, 10000);
   </script>
-<!-- Standalone Auto-Scanner: Vault Unlock Fixer & Round-by-Round Controller -->
-<script>
-(function() {
-  // ১. রাউন্ড-বাই-রাউন্ড পজ কন্ট্রোলার ও Start বাটন তৈরি
-  let waitingForNextRound = false;
-  let trackedWave = null;
-
-  const roundOverlay = document.createElement('div');
-  roundOverlay.id = 'auto-round-overlay';
-  roundOverlay.style.cssText = `
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 10, 25, 0.82);
-    backdrop-filter: blur(4px);
-    z-index: 999999;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-family: system-ui, -apple-system, sans-serif;
-    text-align: center;
-    padding: 20px;
-  `;
-
-  roundOverlay.innerHTML = `
-    <div style="background: #0f172a; border: 2px solid #38bdf8; border-radius: 16px; padding: 24px 32px; max-width: 340px; box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);">
-      <h2 id="auto-round-title" style="margin: 0 0 8px; font-size: 22px; color: #38bdf8;">Round Complete!</h2>
-      <p id="auto-round-desc" style="margin: 0 0 20px; font-size: 14px; color: #cbd5e1;">শত্রুরা পরাজিত হয়েছে। পরবর্তী রাউন্ড শুরু করতে নিচের বাটনে ক্লিক করুন।</p>
-      <button id="auto-next-round-btn" style="
-        background: linear-gradient(135deg, #0284c7, #2563eb);
-        color: #ffffff;
-        border: none;
-        border-radius: 10px;
-        padding: 12px 28px;
-        font-size: 16px;
-        font-weight: 700;
-        cursor: pointer;
-        width: 100%;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
-      ">▶ START ROUND</button>
-    </div>
-  `;
-  document.body.appendChild(roundOverlay);
-
-  const nextRoundBtn = document.getElementById('auto-next-round-btn');
-  const roundTitle = document.getElementById('auto-round-title');
-
-  // গেম পজ বা রিজিউম করার ইউনিভার্সাল হেল্পার
-  function setGameRunning(shouldRun) {
-    try {
-      if (typeof gameStarted !== 'undefined') window.gameStarted = shouldRun;
-      if (typeof state !== 'undefined' && state) {
-        if ('paused' in state) state.paused = !shouldRun;
-        if ('isPaused' in state) state.isPaused = !shouldRun;
-        if ('running' in state) state.running = shouldRun;
-      }
-    } catch (e) {}
-  }
-
-  nextRoundBtn.addEventListener('click', () => {
-    waitingForNextRound = false;
-    roundOverlay.style.display = 'none';
-    setGameRunning(true);
-    try {
-      if (typeof state !== 'undefined' && state && typeof setupWave === 'function') {
-        setupWave(state.wave);
-      }
-      if (typeof updateUI === 'function') updateUI();
-    } catch (e) {}
-  });
-
-  // ২. Vault (10K, 15K, 20K) বাটন স্বয়ংক্রিয়ভাবে স্ক্যান ও সক্রিয় করা
-  function scanAndFixVaultButtons() {
-    if (typeof state === 'undefined' || !state) return;
-    const currentGold = Number(state.gold || 0);
-
-    // সব বাটন এবং কার্ড স্ক্যান করে 15,000 G ও 20,000 G বাটন খুঁজে বের করা
-    const allElements = document.querySelectorAll('button, [role="button"], .btn, div');
-    allElements.forEach(el => {
-      const text = (el.innerText || el.textContent || '').trim();
-      if (!text.includes('Unlock')) return;
-
-      let cost = 0;
-      let ultIndex = -1;
-
-      if (text.includes('10,000') || text.includes('10000')) {
-        cost = 10000;
-        ultIndex = 0;
-      } else if (text.includes('15,000') || text.includes('15000')) {
-        cost = 15000;
-        ultIndex = 1;
-      } else if (text.includes('20,000') || text.includes('20000')) {
-        cost = 20000;
-        ultIndex = 2;
-      }
-
-      if (cost > 0 && currentGold >= cost) {
-        // বাটন যদি disabled বা ধোঁয়াশা (opacity কম / pointer-events: none) হয়ে থাকে, তা ঠিক করা
-        if (el.disabled) el.disabled = false;
-        el.removeAttribute('disabled');
-        el.classList.remove('disabled', 'opacity-50', 'locked');
-        el.style.opacity = '1';
-        el.style.pointerEvents = 'auto';
-        el.style.cursor = 'pointer';
-        el.style.filter = 'none';
-
-        // যাতে একবারের বেশি লিসেনার যুক্ত না হয়
-        if (!el.dataset.autoFixed) {
-          el.dataset.autoFixed = 'true';
-          el.addEventListener('click', function(e) {
-            if (typeof state !== 'undefined' && state.gold >= cost) {
-              // গেমের নিজস্ব ফাংশন থাকলে আগে সেটি চেষ্টা করবে
-              try {
-                if (typeof unlockOrCastUltimate === 'function') {
-                  unlockOrCastUltimate(ultIndex);
-                } else if (typeof unlockUltimate === 'function') {
-                  unlockUltimate(ultIndex);
-                }
-              } catch (err) {}
-
-              // যদি গেমের নিজস্ব কোড আনলক করতে ব্যর্থ হয়, ফোর্স আনলক করবে
-              setTimeout(() => {
-                try {
-                  const ults = state.ultimates || state.vaultUltimates || state.superpowers || window.ultimates;
-                  if (Array.isArray(ults) && ults[ultIndex] && !ults[ultIndex].unlocked) {
-                    state.gold -= cost;
-                    ults[ultIndex].unlocked = true;
-                    if (typeof updateUI === 'function') updateUI();
-                    if (typeof renderTabs === 'function') renderTabs();
-                  }
-                } catch (err) {}
-              }, 50);
-            }
-          }, true);
-        }
-      }
-    });
-  }
-
-  // ৩. প্রতি ৩০০ মিলিসেকেন্ডে গেমের অবস্থা ও রাউন্ড চেক করার মেইন ইঞ্জিন
-  setInterval(() => {
-    try {
-      scanAndFixVaultButtons();
-
-      if (typeof state === 'undefined' || !state) return;
-      const currentWave = Number(state.wave || 1);
-
-      if (trackedWave === null) {
-        trackedWave = currentWave;
-        return;
-      }
-
-      // যখনই ওয়েভ/রাউন্ড পরিবর্তন হবে (অর্থাৎ আগের রাউন্ডের সব শত্রু শেষ হয়ে পরের ওয়েভে যাবে)
-      if (currentWave > trackedWave && !waitingForNextRound) {
-        trackedWave = currentWave;
-        waitingForNextRound = true;
-
-        // গেম স্বয়ংক্রিয়ভাবে থামিয়ে দেওয়া
-        setGameRunning(false);
-
-        // Start বাটনসহ পপআপ দেখানো
-        roundTitle.textContent = `Round ${currentWave - 1} Complete!`;
-        nextRoundBtn.textContent = `▶ START ROUND ${currentWave}`;
-        roundOverlay.style.display = 'flex';
-      }
-    } catch (e) {}
-  }, 300);
-})();
-</script>
- (() {
-  (function () {
-  if (window.__NEXUS_AUTO_PATCH_LOADED__) return;
-  window.__NEXUS_AUTO_PATCH_LOADED__ = true;
-
-  // ১. রাউন্ড শেষে গেম পুরোপুরি থামানোর লজিক
-  if (typeof window.isRoundOver === 'undefined') {
-    window.isRoundOver = false;
-  }
-
-  if (typeof window.lastValidGold === 'undefined') {
-    window.lastValidGold = 300;
-  }
-
-  // ২. গোল্ডের মান NaN হওয়া ও অতিরিক্ত স্ফুলিঙ্গ/লাফ নিয়ন্ত্রণ
-  window.sanitizeGold = function sanitizeGold() {
-    if (typeof window.state === 'undefined' || !window.state) return;
-
-    const current = Number(window.state.gold);
-    if (Number.isNaN(current) || !Number.isFinite(current)) {
-      window.state.gold = Number.isFinite(window.lastValidGold) ? window.lastValidGold : 0;
-      return;
-    }
-
-    if (current < 0) {
-      window.state.gold = 0;
-      window.lastValidGold = 0;
-      return;
-    }
-
-    if (typeof window.lastValidGold !== 'number' || Number.isNaN(window.lastValidGold)) {
-      window.lastValidGold = Math.round(current);
-    }
-
-    // হঠাৎ গোল্ডের বড় লাফ/স্ফূলিঙ্গ রোধে স্মুথ ক্যাপ (খেলোয়াড়ের স্বাভাবিক অর্জন ও কেনাকাটার সাথে সামঞ্জস্যপূর্ণ)
-    if (current > window.lastValidGold + 35) {
-      const diff = current - window.lastValidGold;
-      window.state.gold = window.lastValidGold + Math.min(250, Math.round(diff * 0.65));
-    }
-
-    window.lastValidGold = Math.round(window.state.gold);
-  };
-
-  // ৩. পারফরম্যান্স অনুযায়ী শত্রু ও এআই মাল্টিপ্লায়ার নিয়ন্ত্রণ
-  window.updateAIMult = function updateAIMult(dt = 0.016) {
-    if (typeof window.state === 'undefined' || !window.state) return;
-
-    const hpRatio = (window.state.hp || 1000) / Math.max(1, window.state.maxHp || 1000);
-    const wave = Math.max(1, Number(window.state.wave) || 1);
-    const kills = Math.max(0, Number(window.state.kills) || 0);
-    const enemyCount = Array.isArray(window.enemies) ? window.enemies.length : 0;
-
-    // পারফরম্যান্স স্কোর (HP, Wave, Kills ও স্ক্রিনের শত্রুর সংখ্যার ওপর ভিত্তি করে)
-    const perfScore = (hpRatio * 0.45) + Math.min(0.45, wave * 0.025) + Math.min(0.25, kills * 0.001);
-
-    let targetMult = 1.0;
-    if (window.isRoundOver) {
-      targetMult = 0.0;
-    } else if (hpRatio < 0.3 || enemyCount > 10) {
-      targetMult = 0.75; // চাপ কমানো
-    } else if (perfScore > 0.75) {
-      targetMult = Math.min(2.1, 1.0 + (perfScore - 0.5) * 1.4);
-    }
-
-    if (typeof window.adaptiveEnemyScale === 'number' && !Number.isNaN(window.adaptiveEnemyScale)) {
-      const blended = window.adaptiveEnemyScale + (targetMult - window.adaptiveEnemyScale) * Math.min(1, dt * 3);
-      window.adaptiveEnemyScale = Math.max(0.5, Math.min(2.35, Number(blended.toFixed(2))));
-    }
-
-    if (typeof window.aiDirectorMode === 'string' && !window.isRoundOver) {
-      window.aiDirectorMode = `AI Auto-Tune (${Math.round((window.adaptiveEnemyScale || 1) * 100)}%)`;
-    }
-  };
-
-  // ৪. রাউন্ড শেষ হলে গেম থামানো ও রিসেট হেল্পার
-  window.stopGameOnRoundEnd = function stopGameOnRoundEnd(reason = 'ROUND COMPLETE') {
-    window.isRoundOver = true;
-    if (Array.isArray(window.enemies)) {
-      window.enemies.length = 0;
-    }
-    if (typeof window.spawnFloatingText === 'function' && typeof window.canvas !== 'undefined' && window.canvas) {
-      window.spawnFloatingText(window.canvas.width / 2, 110, `🛑 ${reason}`, '#fbbf24');
-    }
-    if (typeof window.updateUI === 'function') {
-      window.updateUI();
-    }
-  };
-
-  // ৫. অটো-স্ক্যানার ও সেলফ-স্টার্ট ইঞ্জিন (HTML-এর যেকোনো জায়গায় থাকলেও কাজ করবে)
-  function autoScanAndStart() {
-    window.sanitizeGold();
-    window.updateAIMult(0.05);
-
-    // রাউন্ড শেষ হলে অটো-স্টপ নিশ্চিত করা
-    if (window.isRoundOver && Array.isArray(window.enemies) && window.enemies.length > 0) {
-      window.enemies.length = 0;
-    }
-
-    // গেম শুরু হয়ে থাকলে লুপ সচল রাখা
-    if (typeof window.gameStarted !== 'undefined' && window.gameStarted) {
-      if (typeof window.ensureLoopRunning === 'function') {
-        window.ensureLoopRunning();
-      }
-    }
-
-    // HUD গোল্ড টেক্সট স্যানিটাইজড রাখা
-    const goldEl = document.getElementById('goldVal');
-    if (goldEl && typeof window.state !== 'undefined' && window.state && !Number.isNaN(window.state.gold)) {
-      goldEl.textContent = Math.floor(window.state.gold).toLocaleString();
-    }
-  }
-
-  function initSelfScanner() {
-    autoScanAndStart();
-
-    if (!window.__NEXUS_AUTO_SCAN_TIMER__) {
-      window.__NEXUS_AUTO_SCAN_TIMER__ = setInterval(autoScanAndStart, 1000);
-    }
-
-    if (!window.__NEXUS_DOM_OBSERVER__ && document.body) {
-      window.__NEXUS_DOM_OBSERVER__ = new MutationObserver(() => {
-        autoScanAndStart();
-      });
-      window.__NEXUS_DOM_OBSERVER__.observe(document.body, { childList: true, subtree: true });
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSelfScanner, { once: true });
-  } else {
-    initSelfScanner();
-  }
-})();
-
-  </body>
+</body>
 </html>
