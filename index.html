@@ -2132,110 +2132,114 @@
     updateUI();
     renderBattlefield(performance.now());
     setInterval(() => { if (gameStarted) saveGame(); }, 10000);
-  </script>
-/**
- * Standalone AI Director (Enemy-only scaling) + 3 Independent Player Unlock Targets
- * No auto-buffs granted to the player from unlocking or play style.
- */
-class NexusAIDirectorController {
-  constructor(config = {}) {
-    this.enemyScaling = {
-      hpMultiplier: 1.0,
-      speedMultiplier: 1.0,
-      damageMultiplier: 1.0,
-    };
-
-    // Player play-style telemetry (tracked only to scale enemies)
-    this.stats = {
-      enemiesKilledFast: 0,
-      abilitiesUsedRecently: 0,
-      waveClearSpeed: 1.0, // > 1.0 means clearing faster than baseline
-      lastTickTime: Date.now(),
-    };
-
-    // 3 Independent features owned by the player's own goals (NOT tied to AI Director)
-    this.independentTargets = {
-      feature1: { name: config.feature1Name || "Feature 1", unlocked: false, progress: 0, goal: config.feature1Goal || 100 },
-      feature2: { name: config.feature2Name || "Feature 2", unlocked: false, progress: 0, goal: config.feature2Goal || 150 },
-      feature3: { name: config.feature3Name || "Feature 3", unlocked: false, progress: 0, goal: config.feature3Goal || 200 },
-    };
-
-    this.maxEnemyMultiplier = config.maxEnemyMultiplier || 2.5;
-  }
-
-  // Call this when a wave ends or periodically during gameplay
-  updateAIDirector(playerPerformance = {}) {
-    const clearSpeed = playerPerformance.clearSpeed ?? this.stats.waveClearSpeed;
-    const abilitySpam = playerPerformance.abilitySpam ?? this.stats.abilitiesUsedRecently;
-
-    // Only adapt enemies upward when player performs aggressively
-    if (clearSpeed > 1.15) {
-      this.enemyScaling.hpMultiplier = Math.min(
-        this.maxEnemyMultiplier,
-        Number((this.enemyScaling.hpMultiplier + 0.08).toFixed(2))
-      );
-      this.enemyScaling.speedMultiplier = Math.min(
-        1.8,
-        Number((this.enemyScaling.speedMultiplier + 0.04).toFixed(2))
-      );
+  <    if pendentTargets: JSON.parse(JSON.strfeature3Name: "Fortress Overdrive"nexusDirector.addTargetProgress("feature1", 25);</script> 
+<script>
+(function() {
+  // ১. Standalone AI Director + 3 Independent Player Unlock Targets
+  class NexusAIDirectorController {
+    constructor(config = {}) {
+      this.enemyScaling = {
+        hpMultiplier: 1.0,
+        speedMultiplier: 1.0,
+        damageMultiplier: 1.0,
+      };
+      this.stats = {
+        enemiesKilledFast: 0,
+        abilitiesUsedRecently: 0,
+        waveClearSpeed: 1.0,
+        lastTickTime: Date.now(),
+      };
+      this.independentTargets = {
+        feature1: { name: config.feature1Name || "Heavy Counter-Unit", unlocked: false, progress: 0, goal: config.feature1Goal || 100 },
+        feature2: { name: config.feature2Name || "Precision Strike", unlocked: false, progress: 0, goal: config.feature2Goal || 150 },
+        feature3: { name: config.feature3Name || "Fortress Overdrive", unlocked: false, progress: 0, goal: config.feature3Goal || 200 },
+      };
+      this.maxEnemyMultiplier = config.maxEnemyMultiplier || 2.5;
     }
 
-    if (abilitySpam >= 4) {
-      this.enemyScaling.damageMultiplier = Math.min(
-        this.maxEnemyMultiplier,
-        Number((this.enemyScaling.damageMultiplier + 0.06).toFixed(2))
-      );
+    updateAIDirector(playerPerformance = {}) {
+      const clearSpeed = playerPerformance.clearSpeed ?? this.stats.waveClearSpeed;
+      const abilitySpam = playerPerformance.abilitySpam ?? this.stats.abilitiesUsedRecently;
+
+      if (clearSpeed > 1.15) {
+        this.enemyScaling.hpMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.hpMultiplier + 0.08).toFixed(2)));
+        this.enemyScaling.speedMultiplier = Math.min(1.8, Number((this.enemyScaling.speedMultiplier + 0.04).toFixed(2)));
+      }
+      if (abilitySpam >= 4) {
+        this.enemyScaling.damageMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.damageMultiplier + 0.06).toFixed(2)));
+      }
+      this.stats.abilitiesUsedRecently = 0;
+      return { ...this.enemyScaling };
     }
 
-    // Reset short-term counter
-    this.stats.abilitiesUsedRecently = 0;
-
-    return { ...this.enemyScaling };
-  }
-
-  // Apply AI Director multipliers to a newly spawned enemy object
-  applyToEnemy(enemy) {
-    if (!enemy) return enemy;
-    if (typeof enemy.hp === "number") enemy.hp = Math.round(enemy.hp * this.enemyScaling.hpMultiplier);
-    if (typeof enemy.speed === "number") enemy.speed = Number((enemy.speed * this.enemyScaling.speedMultiplier).toFixed(2));
-    if (typeof enemy.damage === "number") enemy.damage = Math.round(enemy.damage * this.enemyScaling.damageMultiplier);
-    return enemy;
-  }
-
-  // Player manually advances one of the 3 independent unlock targets
-  addTargetProgress(featureKey, amount) {
-    const target = this.independentTargets[featureKey];
-    if (!target || target.unlocked) return target;
-
-    target.progress = Math.min(target.goal, target.progress + Math.max(0, amount));
-    if (target.progress >= target.goal) {
-      target.unlocked = true; // Unlocked for player to use; NO AI Director buff attached
+    applyToEnemy(enemy) {
+      if (!enemy || enemy._nexusDirectorApplied) return enemy;
+      if (typeof enemy.hp === "number") enemy.hp = Math.round(enemy.hp * this.enemyScaling.hpMultiplier);
+      if (typeof enemy.maxHp === "number") enemy.maxHp = Math.round(enemy.maxHp * this.enemyScaling.hpMultiplier);
+      if (typeof enemy.speed === "number") enemy.speed = Number((enemy.speed * this.enemyScaling.speedMultiplier).toFixed(2));
+      if (typeof enemy.damage === "number") enemy.damage = Math.round(enemy.damage * this.enemyScaling.damageMultiplier);
+      enemy._nexusDirectorApplied = true;
+      return enemy;
     }
-    return { ...target };
+
+    addTargetProgress(featureKey, amount = 1) {
+      const target = this.independentTargets[featureKey];
+      if (!target || target.unlocked) return;
+      target.progress = Math.min(target.goal, target.progress + amount);
+      if (target.progress >= target.goal) {
+        target.unlocked = true;
+      }
+      return { ...target };
+    }
   }
 
-  getState() {
-    return {
-      enemyScaling: { ...this.enemyScaling },
-      independentTargets: JSON.parse(JSON.stringify(this.independentTargets)),
-    };
-  }
-}
+  // ২. অটোমেটিক স্ক্যানার ও ইঞ্জিন কানেক্টর (Auto-Scanner & Self-Hook)
+  const director = new NexusAIDirectorController();
+  window.nexusDirector = director;
 
-// --- Example usage (hook these 3 lines into your existing game events) ---
-const nexusDirector = new NexusAIDirectorController({
-  feature1Name: "Heavy Counter-Unit",
-  feature2Name: "Precision Strike",
-  feature3Name: "Fortress Overdrive",
-});
+  let lastWave = 0;
+  let lastGold = 0;
 
-// 1) When spawning an enemy:
-// nexusDirector.applyToEnemy(enemy);
+  // প্রতি ৫০০ মিলিসেকেন্ডে গেমের অবস্থা অটোমেটিক স্ক্যান করবে
+  setInterval(() => {
+    try {
+      // ক) গেমের শত্রুদের (Enemies Array) অটোমেটিক খুঁজে বের করে শক্তি বাড়ানো
+      const possibleEnemyArrays = [
+        window.enemies,
+        window.state && window.state.enemies,
+        window.game && window.game.enemies
+      ];
 
-// 2) At the end of a wave:
-// nexusDirector.updateAIDirector({ clearSpeed: 1.3, abilitySpam: 5 });
+      for (const list of possibleEnemyArrays) {
+        if (Array.isArray(list)) {
+          list.forEach(enemy => director.applyToEnemy(enemy));
+        }
+      }
 
-// 3) When player earns points/resources toward one of the 3 targets:
-// nexusDirector.addTargetProgress("feature1", 25);</script> 
+      // খ) ওয়েভ পরিবর্তন হলে অটোমেটিক AI Director আপডেট করা
+      const currentWave = (window.state && window.state.wave) || window.wave || 0;
+      if (currentWave > lastWave && lastWave !== 0) {
+        director.updateAIDirector({ clearSpeed: 1.25, abilitySpam: 4 });
+        director.addTargetProgress("feature1", 20);
+        director.addTargetProgress("feature2", 15);
+        director.addTargetProgress("feature3", 10);
+      }
+      lastWave = currentWave;
+
+      // গ) গোল্ড বাড়লে প্রোগ্রেস যোগ করা
+      const currentGold = (window.state && window.state.gold) || window.gold || 0;
+      if (currentGold > lastGold && lastGold !== 0) {
+        director.addTargetProgress("feature1", 5);
+      }
+      lastGold = currentGold;
+
+    } catch (e) {
+      // গেম লোড হওয়ার আগ পর্যন্ত কোনো এরর দেখাবে না
+    }
+  }, 500);
+
+  console.log("✅ Nexus AI Director Auto-Scanner সক্রিয় হয়েছে!");
+})();
+</script>
  </body>
 </html>
