@@ -2387,31 +2387,139 @@
   }, 300);
 })();
 </script>
- (function() {
-  // ১. রাউন্ড শেষে গেম পুরোপুরি থামানোর লজিক
-  let isRoundOver = false;
-  
-  // existing overlay logic...
+ (() {
+  (function () {
+  if (window.__NEXUS_AUTO_PATCH_LOADED__) return;
+  window.__NEXUS_AUTO_PATCH_LOADED__ = true;
 
-  // ২. গোল্ডের মান NaN হওয়া ও স্ফুলিঙ্গ নিয়ন্ত্রণ
-  function sanitizeGold() {
-    if (typeof state === 'undefined' || !state) return;
-    
-    // NaN রোধ করা
-    if (isNaN(state.gold)) {
-      state.gold = 0;
-      return;
-    }
-    
-    // গোল্ড বৃদ্ধির গতি মডারেট করা
-    if (state.gold > 35) {
-      state.gold = lastValidGold + Math.min(15, Math.round((state.gold - lastValidGold) * 0.35));
-    }
-    lastValidGold = Math.round(state.gold);
+  // ১. রাউন্ড শেষে গেম পুরোপুরি থামানোর লজিক
+  if (typeof window.isRoundOver === 'undefined') {
+    window.isRoundOver = false;
   }
 
-  // ৩. পারফরম্যান্স অনুযায়ী শত্রু নিয়ন্ত্রণ
-  function updateAIMult() {
-    if (typeof state === 'undefined'—
+  if (typeof window.lastValidGold === 'undefined') {
+    window.lastValidGold = 300;
+  }
+
+  // ২. গোল্ডের মান NaN হওয়া ও অতিরিক্ত স্ফুলিঙ্গ/লাফ নিয়ন্ত্রণ
+  window.sanitizeGold = function sanitizeGold() {
+    if (typeof window.state === 'undefined' || !window.state) return;
+
+    const current = Number(window.state.gold);
+    if (Number.isNaN(current) || !Number.isFinite(current)) {
+      window.state.gold = Number.isFinite(window.lastValidGold) ? window.lastValidGold : 0;
+      return;
+    }
+
+    if (current < 0) {
+      window.state.gold = 0;
+      window.lastValidGold = 0;
+      return;
+    }
+
+    if (typeof window.lastValidGold !== 'number' || Number.isNaN(window.lastValidGold)) {
+      window.lastValidGold = Math.round(current);
+    }
+
+    // হঠাৎ গোল্ডের বড় লাফ/স্ফূলিঙ্গ রোধে স্মুথ ক্যাপ (খেলোয়াড়ের স্বাভাবিক অর্জন ও কেনাকাটার সাথে সামঞ্জস্যপূর্ণ)
+    if (current > window.lastValidGold + 35) {
+      const diff = current - window.lastValidGold;
+      window.state.gold = window.lastValidGold + Math.min(250, Math.round(diff * 0.65));
+    }
+
+    window.lastValidGold = Math.round(window.state.gold);
+  };
+
+  // ৩. পারফরম্যান্স অনুযায়ী শত্রু ও এআই মাল্টিপ্লায়ার নিয়ন্ত্রণ
+  window.updateAIMult = function updateAIMult(dt = 0.016) {
+    if (typeof window.state === 'undefined' || !window.state) return;
+
+    const hpRatio = (window.state.hp || 1000) / Math.max(1, window.state.maxHp || 1000);
+    const wave = Math.max(1, Number(window.state.wave) || 1);
+    const kills = Math.max(0, Number(window.state.kills) || 0);
+    const enemyCount = Array.isArray(window.enemies) ? window.enemies.length : 0;
+
+    // পারফরম্যান্স স্কোর (HP, Wave, Kills ও স্ক্রিনের শত্রুর সংখ্যার ওপর ভিত্তি করে)
+    const perfScore = (hpRatio * 0.45) + Math.min(0.45, wave * 0.025) + Math.min(0.25, kills * 0.001);
+
+    let targetMult = 1.0;
+    if (window.isRoundOver) {
+      targetMult = 0.0;
+    } else if (hpRatio < 0.3 || enemyCount > 10) {
+      targetMult = 0.75; // চাপ কমানো
+    } else if (perfScore > 0.75) {
+      targetMult = Math.min(2.1, 1.0 + (perfScore - 0.5) * 1.4);
+    }
+
+    if (typeof window.adaptiveEnemyScale === 'number' && !Number.isNaN(window.adaptiveEnemyScale)) {
+      const blended = window.adaptiveEnemyScale + (targetMult - window.adaptiveEnemyScale) * Math.min(1, dt * 3);
+      window.adaptiveEnemyScale = Math.max(0.5, Math.min(2.35, Number(blended.toFixed(2))));
+    }
+
+    if (typeof window.aiDirectorMode === 'string' && !window.isRoundOver) {
+      window.aiDirectorMode = `AI Auto-Tune (${Math.round((window.adaptiveEnemyScale || 1) * 100)}%)`;
+    }
+  };
+
+  // ৪. রাউন্ড শেষ হলে গেম থামানো ও রিসেট হেল্পার
+  window.stopGameOnRoundEnd = function stopGameOnRoundEnd(reason = 'ROUND COMPLETE') {
+    window.isRoundOver = true;
+    if (Array.isArray(window.enemies)) {
+      window.enemies.length = 0;
+    }
+    if (typeof window.spawnFloatingText === 'function' && typeof window.canvas !== 'undefined' && window.canvas) {
+      window.spawnFloatingText(window.canvas.width / 2, 110, `🛑 ${reason}`, '#fbbf24');
+    }
+    if (typeof window.updateUI === 'function') {
+      window.updateUI();
+    }
+  };
+
+  // ৫. অটো-স্ক্যানার ও সেলফ-স্টার্ট ইঞ্জিন (HTML-এর যেকোনো জায়গায় থাকলেও কাজ করবে)
+  function autoScanAndStart() {
+    window.sanitizeGold();
+    window.updateAIMult(0.05);
+
+    // রাউন্ড শেষ হলে অটো-স্টপ নিশ্চিত করা
+    if (window.isRoundOver && Array.isArray(window.enemies) && window.enemies.length > 0) {
+      window.enemies.length = 0;
+    }
+
+    // গেম শুরু হয়ে থাকলে লুপ সচল রাখা
+    if (typeof window.gameStarted !== 'undefined' && window.gameStarted) {
+      if (typeof window.ensureLoopRunning === 'function') {
+        window.ensureLoopRunning();
+      }
+    }
+
+    // HUD গোল্ড টেক্সট স্যানিটাইজড রাখা
+    const goldEl = document.getElementById('goldVal');
+    if (goldEl && typeof window.state !== 'undefined' && window.state && !Number.isNaN(window.state.gold)) {
+      goldEl.textContent = Math.floor(window.state.gold).toLocaleString();
+    }
+  }
+
+  function initSelfScanner() {
+    autoScanAndStart();
+
+    if (!window.__NEXUS_AUTO_SCAN_TIMER__) {
+      window.__NEXUS_AUTO_SCAN_TIMER__ = setInterval(autoScanAndStart, 1000);
+    }
+
+    if (!window.__NEXUS_DOM_OBSERVER__ && document.body) {
+      window.__NEXUS_DOM_OBSERVER__ = new MutationObserver(() => {
+        autoScanAndStart();
+      });
+      window.__NEXUS_DOM_OBSERVER__.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSelfScanner, { once: true });
+  } else {
+    initSelfScanner();
+  }
+})();
+
   </body>
 </html>
