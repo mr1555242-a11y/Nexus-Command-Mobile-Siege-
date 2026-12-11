@@ -2387,5 +2387,31 @@
   }, 300);
 })();
 </script>
+ (function() {
+  // ১. রাউন্ড শেষে গেম পুরোপুরি থামানোর লজিক
+  let isRoundOver = false;
+  
+  // existing overlay logic...
+
+  // ২. গোল্ডের মান NaN হওয়া ও স্ফুলিঙ্গ নিয়ন্ত্রণ
+  function sanitizeGold() {
+    if (typeof state === 'undefined' || !state) return;
+    
+    // NaN রোধ করা
+    if (isNaN(state.gold)) {
+      state.gold = 0;
+      return;
+    }
+    
+    // গোল্ড বৃদ্ধির গতি মডারেট করা
+    if (state.gold > 35) {
+      state.gold = lastValidGold + Math.min(15, Math.round((state.gold - lastValidGold) * 0.35));
+    }
+    lastValidGold = Math.round(state.gold);
+  }
+
+  // ৩. পারফরম্যান্স অনুযায়ী শত্রু নিয়ন্ত্রণ
+  function updateAIMult() {
+    if (typeof state === 'undefined'—
   </body>
 </html>
