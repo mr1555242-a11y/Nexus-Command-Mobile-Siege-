@@ -40,6 +40,64 @@
       align-items: center;
     }
 
+    /* Start Screen Overlay */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.94), rgba(4, 7, 17, 0.98));
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99995;
+      padding: 24px;
+      text-align: center;
+      gap: 14px;
+    }
+    .start-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .start-title {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.2;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .start-sub {
+      max-width: 360px;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .start-play-btn {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 14px 34px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.55);
+      transition: transform 0.12s, box-shadow 0.2s;
+    }
+    .start-play-btn:active {
+      transform: scale(0.95);
+    }
+
     /* Top Controls Bar */
     .top-controls {
       width: 100%;
@@ -391,6 +449,16 @@
 </head>
 <body>
 
+  <!-- Click-to-Start Overlay -->
+  <div id="startOverlay">
+    <div class="start-badge">Grand Unified Scientific Omega Edition</div>
+    <h1 class="start-title">NEXUS COMMAND:<br>MOBILE SIEGE</h1>
+    <p class="start-sub">
+      Bayesian AI Director, Quantum Entropy, 8 Tactical Powers &amp; 10K–20K Inferno Siege। যুদ্ধ শুরু করতে নিচের বাটনে চাপ দিন।
+    </p>
+    <button class="start-play-btn" onclick="startGame()">▶ START MISSION</button>
+  </div>
+
   <!-- Top Controls -->
   <div class="top-controls">
     <button id="muteBtn" class="game-btn" onclick="toggleMute()">🔊 Sound On</button>
@@ -571,6 +639,25 @@
   </div>
 
   <script>
+    /* =========================================================================
+       0. CLICK-TO-START GAME CONTROLLER
+       ========================================================================= */
+    let gameStarted = false;
+
+    function startGame() {
+      if (gameStarted) return;
+      gameStarted = true;
+      const overlay = document.getElementById('startOverlay');
+      if (overlay) overlay.style.display = 'none';
+      SoundManager.init();
+      SoundManager.click();
+      if (!localStorage.getItem('nexus_tutorial_seen')) {
+        document.getElementById('tutorialModal').style.setProperty('display', 'flex', 'important');
+      }
+      lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
     /* =========================================================================
        1. PROCEDURAL WEB-AUDIO SOUND & SYNTHWAVE ENGINE (WITH INSTANT MUTE)
        ========================================================================= */
@@ -841,10 +928,6 @@
         const streakBonus = state.loginStreak * 120;
         state.gold += streakBonus;
       }
-
-      if (!localStorage.getItem('nexus_tutorial_seen')) {
-        document.getElementById('tutorialModal').style.setProperty('display', 'flex', 'important');
-      }
     }
 
     function saveGame() {
@@ -951,6 +1034,7 @@
     resizeCanvas();
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (!gameStarted) return;
       SoundManager.init();
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -1340,6 +1424,7 @@
     let cdTickTimer = 0;
 
     function gameLoop(now) {
+      if (!gameStarted) return;
       const rawDt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const dt = rawDt * state.gameSpeed;
@@ -2039,13 +2124,13 @@
       document.getElementById('aiDirectorText').textContent = aiDirectorMode;
     }
 
-    // Initialize Everything
+    // Initialize UI & Preview Frame (Game loop starts when player clicks START MISSION)
     loadGame();
     setupWave(state.wave);
     renderTabs();
     updateUI();
-    setInterval(saveGame, 10000);
-    requestAnimationFrame(gameLoop);
+    renderBattlefield(performance.now());
+    setInterval(() => { if (gameStarted) saveGame(); }, 10000);
   </script>
 </body>
 </html>
