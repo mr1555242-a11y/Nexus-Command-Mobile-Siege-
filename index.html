@@ -944,15 +944,12 @@
       const totalPower = state.upgrades.pulse + state.upgrades.tesla + state.upgrades.drones + (state.ascensionCount * 3);
       const ultCount = (state.ultimates.inferno10k ? 1 : 0) + (state.ultimates.bulletStorm15k ? 1 : 0) + (state.ultimates.apocalypseFire20k ? 1 : 0);
 
-      // Bayesian Posterior Threat Probability P(Threat | DPS, Wave, HP)
       const likelihood = Math.min(0.95, (currentDps / 600) * 0.45 + (1 - hpRatio) * 0.35 + (state.wave * 0.02));
       bayesianThreatProb = Math.max(0.05, Math.min(0.99, (bayesianThreatProb * 0.7) + (likelihood * 0.3)));
 
-      // Game Theory Payoff Index based on Doctrine & Risk
       const riskFactor = (1 - hpRatio) * 0.4 + Math.min(0.4, combo * 0.015);
       payoffMultiplier = Number((1.0 + riskFactor + (state.doctrine === 'blitz' ? 0.15 : 0.08)).toFixed(2));
 
-      // Markov State Classification
       if (feverTimer > 0 || bulletStormTimer > 0) markovStateName = 'Superposition Surge';
       else if (enemies.length >= 6) markovStateName = 'High-Density Swarm';
       else if (hpRatio < 0.35) markovStateName = 'PID Stabilization';
@@ -971,7 +968,6 @@
         aiDirectorMode = `AI Director: Adaptive (${Math.round(adaptiveEnemyScale * 100)}%)`;
       }
 
-      // Quantum Entropy & Thermal Physics Simulation
       quantumEntropy = Math.min(100, Math.max(5, quantumEntropy + (enemies.length * 1.4 - 4.5) * dt));
       thermalKelvin = Math.round(310 + (currentDps * 0.25) + (bulletStormTimer > 0 ? 420 : 0));
       if (quantumEntropy >= 95) {
@@ -980,7 +976,6 @@
         spawnFloatingText(canvas.width / 2, 105, '⚛️ QUANTUM ENTROPY DISCHARGE!', '#38bdf8');
       }
 
-      // Differential Momentum Surge when DPS spikes rapidly
       const deltaDps = currentDps - lastDpsSample;
       lastDpsSample = currentDps;
       if (deltaDps > 260 && enemies.length > 0) {
@@ -1099,7 +1094,6 @@
 
     function spawnEnemy(forceBoss = false) {
       const isBoss = forceBoss || (state.wave % 5 === 0 && waveSpawned === waveQuota - 1);
-      // Fourier Harmonic Resonance bonus on prime/harmonic waves
       const fourierHarmonic = (state.wave % 4 === 0) ? 1.12 : 1.0;
       const scale = Math.pow(1.17, state.wave - 1) * (1 + state.ascensionCount * 0.35) * adaptiveEnemyScale * fourierHarmonic;
       const y = 48 + Math.random() * (canvas.height - 76);
@@ -1153,7 +1147,6 @@
       const meltdownBoost = (state.hp < state.maxHp * 0.30) ? 1.75 : 1.0;
       const doctrineMult = state.doctrine === 'blitz' ? 1.25 : (state.doctrine === 'singularity' ? 1.15 : 1.0);
       let dmg = rawDmg * weathers[weatherIndex].dmgMult * meltdownBoost * doctrineMult;
-      // Monte Carlo Crit Sampler with Bayesian Threat modulation
       const critChance = Math.min(0.75, 0.12 + state.lab.critOverdrive * 0.05 + (state.relics.singularityCore ? 0.15 : 0) + bayesianThreatProb * 0.08);
       let isCrit = false;
       if (Math.random() < critChance) {
@@ -2132,114 +2125,97 @@
     updateUI();
     renderBattlefield(performance.now());
     setInterval(() => { if (gameStarted) saveGame(); }, 10000);
-  <    if pendentTargets: JSON.parse(JSON.strfeature3Name: "Fortress Overdrive"nexusDirector.addTargetProgress("feature1", 25);</script> 
-<script>
-(function() {
-  // ১. Standalone AI Director + 3 Independent Player Unlock Targets
-  class NexusAIDirectorController {
-    constructor(config = {}) {
-      this.enemyScaling = {
-        hpMultiplier: 1.0,
-        speedMultiplier: 1.0,
-        damageMultiplier: 1.0,
-      };
-      this.stats = {
-        enemiesKilledFast: 0,
-        abilitiesUsedRecently: 0,
-        waveClearSpeed: 1.0,
-        lastTickTime: Date.now(),
-      };
-      this.independentTargets = {
-        feature1: { name: config.feature1Name || "Heavy Counter-Unit", unlocked: false, progress: 0, goal: config.feature1Goal || 100 },
-        feature2: { name: config.feature2Name || "Precision Strike", unlocked: false, progress: 0, goal: config.feature2Goal || 150 },
-        feature3: { name: config.feature3Name || "Fortress Overdrive", unlocked: false, progress: 0, goal: config.feature3Goal || 200 },
-      };
-      this.maxEnemyMultiplier = config.maxEnemyMultiplier || 2.5;
-    }
+  </script>
 
-    updateAIDirector(playerPerformance = {}) {
-      const clearSpeed = playerPerformance.clearSpeed ?? this.stats.waveClearSpeed;
-      const abilitySpam = playerPerformance.abilitySpam ?? this.stats.abilitiesUsedRecently;
-
-      if (clearSpeed > 1.15) {
-        this.enemyScaling.hpMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.hpMultiplier + 0.08).toFixed(2)));
-        this.enemyScaling.speedMultiplier = Math.min(1.8, Number((this.enemyScaling.speedMultiplier + 0.04).toFixed(2)));
+  <!-- Standalone AI Director Auto-Scanner Engine -->
+  <script>
+  (function() {
+    class NexusAIDirectorController {
+      constructor(config = {}) {
+        this.enemyScaling = {
+          hpMultiplier: 1.0,
+          speedMultiplier: 1.0,
+          damageMultiplier: 1.0,
+        };
+        this.stats = {
+          enemiesKilledFast: 0,
+          abilitiesUsedRecently: 0,
+          waveClearSpeed: 1.0,
+          lastTickTime: Date.now(),
+        };
+        this.independentTargets = {
+          feature1: { name: config.feature1Name || "Heavy Counter-Unit", unlocked: false, progress: 0, goal: config.feature1Goal || 100 },
+          feature2: { name: config.feature2Name || "Precision Strike", unlocked: false, progress: 0, goal: config.feature2Goal || 150 },
+          feature3: { name: config.feature3Name || "Fortress Overdrive", unlocked: false, progress: 0, goal: config.feature3Goal || 200 },
+        };
+        this.maxEnemyMultiplier = config.maxEnemyMultiplier || 2.5;
       }
-      if (abilitySpam >= 4) {
-        this.enemyScaling.damageMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.damageMultiplier + 0.06).toFixed(2)));
-      }
-      this.stats.abilitiesUsedRecently = 0;
-      return { ...this.enemyScaling };
-    }
 
-    applyToEnemy(enemy) {
-      if (!enemy || enemy._nexusDirectorApplied) return enemy;
-      if (typeof enemy.hp === "number") enemy.hp = Math.round(enemy.hp * this.enemyScaling.hpMultiplier);
-      if (typeof enemy.maxHp === "number") enemy.maxHp = Math.round(enemy.maxHp * this.enemyScaling.hpMultiplier);
-      if (typeof enemy.speed === "number") enemy.speed = Number((enemy.speed * this.enemyScaling.speedMultiplier).toFixed(2));
-      if (typeof enemy.damage === "number") enemy.damage = Math.round(enemy.damage * this.enemyScaling.damageMultiplier);
-      enemy._nexusDirectorApplied = true;
-      return enemy;
-    }
+      updateAIDirector(playerPerformance = {}) {
+        const clearSpeed = playerPerformance.clearSpeed ?? this.stats.waveClearSpeed;
+        const abilitySpam = playerPerformance.abilitySpam ?? this.stats.abilitiesUsedRecently;
 
-    addTargetProgress(featureKey, amount = 1) {
-      const target = this.independentTargets[featureKey];
-      if (!target || target.unlocked) return;
-      target.progress = Math.min(target.goal, target.progress + amount);
-      if (target.progress >= target.goal) {
-        target.unlocked = true;
-      }
-      return { ...target };
-    }
-  }
-
-  // ২. অটোমেটিক স্ক্যানার ও ইঞ্জিন কানেক্টর (Auto-Scanner & Self-Hook)
-  const director = new NexusAIDirectorController();
-  window.nexusDirector = director;
-
-  let lastWave = 0;
-  let lastGold = 0;
-
-  // প্রতি ৫০০ মিলিসেকেন্ডে গেমের অবস্থা অটোমেটিক স্ক্যান করবে
-  setInterval(() => {
-    try {
-      // ক) গেমের শত্রুদের (Enemies Array) অটোমেটিক খুঁজে বের করে শক্তি বাড়ানো
-      const possibleEnemyArrays = [
-        window.enemies,
-        window.state && window.state.enemies,
-        window.game && window.game.enemies
-      ];
-
-      for (const list of possibleEnemyArrays) {
-        if (Array.isArray(list)) {
-          list.forEach(enemy => director.applyToEnemy(enemy));
+        if (clearSpeed > 1.15) {
+          this.enemyScaling.hpMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.hpMultiplier + 0.08).toFixed(2)));
+          this.enemyScaling.speedMultiplier = Math.min(1.8, Number((this.enemyScaling.speedMultiplier + 0.04).toFixed(2)));
         }
+        if (abilitySpam >= 4) {
+          this.enemyScaling.damageMultiplier = Math.min(this.maxEnemyMultiplier, Number((this.enemyScaling.damageMultiplier + 0.06).toFixed(2)));
+        }
+        this.stats.abilitiesUsedRecently = 0;
+        return { ...this.enemyScaling };
       }
 
-      // খ) ওয়েভ পরিবর্তন হলে অটোমেটিক AI Director আপডেট করা
-      const currentWave = (window.state && window.state.wave) || window.wave || 0;
-      if (currentWave > lastWave && lastWave !== 0) {
-        director.updateAIDirector({ clearSpeed: 1.25, abilitySpam: 4 });
-        director.addTargetProgress("feature1", 20);
-        director.addTargetProgress("feature2", 15);
-        director.addTargetProgress("feature3", 10);
+      applyToEnemy(enemy) {
+        if (!enemy || enemy._nexusDirectorApplied) return enemy;
+        if (typeof enemy.hp === "number") enemy.hp = Math.round(enemy.hp * this.enemyScaling.hpMultiplier);
+        if (typeof enemy.maxHp === "number") enemy.maxHp = Math.round(enemy.maxHp * this.enemyScaling.hpMultiplier);
+        if (typeof enemy.speed === "number") enemy.speed = Number((enemy.speed * this.enemyScaling.speedMultiplier).toFixed(2));
+        if (typeof enemy.damage === "number") enemy.damage = Math.round(enemy.damage * this.enemyScaling.damageMultiplier);
+        enemy._nexusDirectorApplied = true;
+        return enemy;
       }
-      lastWave = currentWave;
 
-      // গ) গোল্ড বাড়লে প্রোগ্রেস যোগ করা
-      const currentGold = (window.state && window.state.gold) || window.gold || 0;
-      if (currentGold > lastGold && lastGold !== 0) {
-        director.addTargetProgress("feature1", 5);
+      addTargetProgress(featureKey, amount = 1) {
+        const target = this.independentTargets[featureKey];
+        if (!target || target.unlocked) return;
+        target.progress = Math.min(target.goal, target.progress + amount);
+        if (target.progress >= target.goal) {
+          target.unlocked = true;
+        }
+        return { ...target };
       }
-      lastGold = currentGold;
-
-    } catch (e) {
-      // গেম লোড হওয়ার আগ পর্যন্ত কোনো এরর দেখাবে না
     }
-  }, 500);
 
-  console.log("✅ Nexus AI Director Auto-Scanner সক্রিয় হয়েছে!");
-})();
-</script>
- </body>
+    const director = new NexusAIDirectorController();
+    window.nexusDirector = director;
+
+    let lastWave = 0;
+    let lastGold = 0;
+
+    setInterval(() => {
+      try {
+        if (Array.isArray(enemies)) {
+          enemies.forEach(enemy => director.applyToEnemy(enemy));
+        }
+
+        const currentWave = (typeof state !== "undefined" && state.wave) || 0;
+        if (currentWave > lastWave && lastWave !== 0) {
+          director.updateAIDirector({ clearSpeed: 1.25, abilitySpam: 4 });
+          director.addTargetProgress("feature1", 20);
+          director.addTargetProgress("feature2", 15);
+          director.addTargetProgress("feature3", 10);
+        }
+        lastWave = currentWave;
+
+        const currentGold = (typeof state !== "undefined" && state.gold) || 0;
+        if (currentGold > lastGold && lastGold !== 0) {
+          director.addTargetProgress("feature1", 5);
+        }
+        lastGold = currentGold;
+      } catch (e) {}
+    }, 500);
+  })();
+  </script>
+</body>
 </html>
