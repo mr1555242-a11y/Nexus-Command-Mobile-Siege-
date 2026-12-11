@@ -896,7 +896,7 @@
     ];
 
     /* =========================================================================
-       4. SAVE / LOAD, DAILY STREAK & OFFLINE EARNINGS
+       4. SAVE / LOAD, DAILY STREAK & OFFLINE EARNINGS (CAPPED AT 500 GOLD)
        ========================================================================= */
     function loadGame() {
       try {
@@ -910,12 +910,13 @@
           state.relics = Object.assign({}, defaultState.relics, parsed.relics || {});
           state.lab = Object.assign({}, defaultState.lab, parsed.lab || {});
 
-          const elapsedSec = Math.min(7200, Math.floor((Date.now() - (parsed.lastSaved || Date.now())) / 1000));
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - (parsed.lastSaved || Date.now())) / 1000));
           if (elapsedSec > 20) {
-            const offlineGold = Math.floor(elapsedSec * (2.5 + state.wave * 1.1));
+            const rawOfflineGold = Math.floor(elapsedSec * (2.5 + state.wave * 1.1));
+            const offlineGold = Math.min(500, rawOfflineGold);
             state.gold += offlineGold;
             document.getElementById('offlineSummary').textContent =
-              `Away for ${Math.floor(elapsedSec / 60)}m ${elapsedSec % 60}s. Autonomous defense harvested +${offlineGold} Gold!`;
+              `Away for ${Math.floor(elapsedSec / 60)}m ${elapsedSec % 60}s. Autonomous defense harvested +${offlineGold} Gold (Max 500G cap)!`;
             document.getElementById('offlineModal').style.setProperty('display', 'flex', 'important');
           }
         }
@@ -925,7 +926,7 @@
       if (state.lastLoginDate !== today) {
         if (state.lastLoginDate) state.loginStreak = (state.loginStreak || 1) + 1;
         state.lastLoginDate = today;
-        const streakBonus = state.loginStreak * 120;
+        const streakBonus = Math.min(500, state.loginStreak * 120);
         state.gold += streakBonus;
       }
     }
@@ -1992,7 +1993,7 @@
         <div class="card-row">
           <div class="card-info">
             <h4>🔥 Daily Login Streak: Day ${state.loginStreak}</h4>
-            <p>Return every day for compounding +${state.loginStreak * 120}G comeback rewards!</p>
+            <p>Return every day for compounding +${Math.min(500, state.loginStreak * 120)}G comeback rewards!</p>
           </div>
           <span style="color:#10b981; font-weight:800; font-size:11px;">ACTIVE</span>
         </div>
