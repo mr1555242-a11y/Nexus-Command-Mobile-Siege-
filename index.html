@@ -2470,5 +2470,19 @@
   }, 1000);
 })();
 </script>```
+ <script>
+(function() {
+  const aggressiveScaler = setInterval(() => {
+    if (typeof window.gameEngine !== 'undefined') {
+      window.gameEngine.markovIntensity = Math.min(5.0, window.gameEngine.markovIntensity + 0.05);
+      window.gameEngine.enemySpawnRate = Math.min(5.0, window.gameEngine.enemySpawnRate + 0.05);
+      if (typeof window.gameEngine.scale !== 'undefined') {
+        window.gameEngine.scale = Math.min(5.0, window.gameEngine.scale + 0.05);
+      }
+      console.log('Aggressive Scaling Active');
+    }
+  }, 500);
+})();
+</script>
  </body>
 </html>
