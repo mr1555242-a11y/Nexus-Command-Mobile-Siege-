@@ -2436,5 +2436,25 @@
       if (gameStarted && !isRoundOver) saveGame();
     }, 10000);
   </script>
-</body>
+<script>
+(function() {
+    // গেমের গ্লোবাল স্টেট ও স্কেলিং কন্ট্রোল
+    const intensityIncrement = 0.05;
+    const maxMultiplier = 3.0;
+
+    const autoScaler = setInterval(() => {
+        if (typeof window.gameEngine !== 'undefined') {
+            // মার্কভ চেইন এবং敌 আক্রমণ তীব্রতা বৃদ্ধি
+            const currentIntensity = window.gameEngine.markovIntensity || 1.0;
+            const newIntensity = Math.min(currentIntensity + intensityIncrement, maxMultiplier);
+            
+            window.gameEngine.markovIntensity = newIntensity;
+            window.gameEngine.enemySpawnRate *= 1.05;
+
+            console.log('Dynamic Scaling Active. New Intensity:', newIntensity.toFixed(2));
+        }
+    }, 5000); // প্রতি ৫ সেকেন্ড পর পর স্ক্যান করবে
+})();
+</script>
+ </body>
 </html>
