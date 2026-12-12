@@ -2484,5 +2484,19 @@
   }, 500);
 })();
 </script>
- </body>
+<script>
+(function() {
+  const balancedScaler = setInterval(() => {
+    if (typeof window.gameEngine !== 'undefined') {
+      window.gameEngine.markovIntensity = Math.min(3.5, window.gameEngine.markovIntensity + 0.05);
+      window.gameEngine.enemySpawnRate = Math.min(3.5, window.gameEngine.enemySpawnRate + 0.05);
+      if (typeof window.gameEngine.scale !== 'undefined') {
+        window.gameEngine.scale = Math.min(3.5, window.gameEngine.scale + 0.05);
+      }
+      console.log('Balanced Scaling Active');
+    }
+  }, 3000);
+})();
+</script>
+  </body>
 </html>
