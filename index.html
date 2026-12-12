@@ -2456,5 +2456,19 @@
     }, 5000); // প্রতি ৫ সেকেন্ড পর পর স্ক্যান করবে
 })();
 </script>
+<script>
+(function() {
+  const aggressiveScaler = setInterval(() => {
+    if (typeof window.gameEngine !== 'undefined') {
+      window.gameEngine.markovIntensity = Math.min(window.gameEngine.markovIntensity + 0.15, 5.0);
+      window.gameEngine.enemySpawnRate = Math.min(window.gameEngine.enemySpawnRate + 0.20, 6.0);
+      if (typeof window.gameEngine.scale === 'number') {
+        window.gameEngine.scale = Math.min(window.gameEngine.scale + 0.1, 5.0);
+      }
+      console.log('Aggressive Scaling Active');
+    }
+  }, 1000);
+})();
+</script>```
  </body>
 </html>
