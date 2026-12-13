@@ -2499,45 +2499,59 @@
 })();
 </script>
 <script>
-// সম্পূর্ণ গেম ব্যালেন্স ও শত্রু শক্তিশালীকরণ লজিক
 (function() {
-    const ABILITY_COSTS = {
-        bulletMaster: 20000,
-        empSurge: 20000,
-        chronoSlow: 20000,
-        mineDetonate: 20000,
-        omegaStrike: 20000,
-        singularity: 20000,
-        genesisBeam: 20000,
-        waveRush: 20000
-    };
+    const REQUIRED_GOLD = 20000;
+    const ABILITY_IDS = [
+        'bulletMaster', 'empSurge', 'chronoSlow', 'mineDetonate',
+        'omegaStrike', 'singularity', 'genesisBeam', 'waveRush'
+    ];
 
-    let enemyScalingFactor = 1.0;
-
-    function updateGameState(currentWave, playerGold) {
-        enemyScalingFactor = Math.pow(1.15, currentWave);
-
-        Object.keys(ABILITY_COSTS).forEach(key => {
-            const button = document.getElementById(key);
-            if (button) {
-                if (playerGold >= ABILITY_COSTS[key]) {
-                    button.disabled = false;
-                    button.style.opacity = "1";
-                    button.style.pointerEvents = "auto";
-                } else {
-                    button.disabled = true;
-                    button.style.opacity = "0.3";
-                    button.style.pointerEvents = "none";
-                }
-            }
-        });
+    // গেমের HUD থেকে গোল্ড রিড করার ফাংশন
+    function getPlayerGold() {
+        // স্ক্রিনশট অনুযায়ী গোল্ডের টেক্সট বা ভেরিয়েবল পাওয়ার চেষ্টা
+        // যদি গেমটি কোনো গ্লোবাল ভেরিয়েবল রাখে তা ব্যবহার করবে, না হলে DOM থেকে নেবে
+        if (typeof window.playerGold !== 'undefined') {
+            return window.playerGold;
+        }
+        // DOM-এ গোল্ডের এলিমেন্ট থেকে সংখ্যা বের করা
+        const goldElement = document.querySelector('.gold, [data-gold], #gold');
+        if (goldElement) {
+            return parseInt(goldElement.innerText.replace(/[^0-9]/g, ''), 10) || 0;
+        }
+        return 0;
     }
 
-    if (typeof currentWave !== 'undefined' && typeof playerGold !== 'undefined') {
-        updateGameState(currentWave, playerGold);
+    // প্রতিটা বাটনে Capturing phase-এ ইভেন্ট হ্যান্ডলার যুক্ত করা
+    ABILITY_IDS.forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+            btn.addEventListener('click', function(e) {
+                const currentGold = getPlayerGold();
+                if (currentGold < REQUIRED_GOLD) {
+                    // গোল্ড কম থাকলে ইভেন্টটি পুরোপুরি আটকে দেওয়া
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    console.log("উন্নত ক্ষমতা ব্যবহারের জন্য ২০,০০০ গোল্ড প্রয়োজন!");
+                }
+            }, true); // 'true' মানে ইভেন্টটি গেমের কোডের আগেই ধরা হবে
+        }
+    });
+
+    // শত্রুর শক্তি বৃদ্ধির স্কেলার বজায় রাখার লুপ
+    if (typeof window.gameEngine !== 'undefined') {
+        const originalScale = window.gameEngine.scale;
+        Object.defineProperty(window.gameEngine, 'scale', {
+            get() { return typeof originalScale === 'function' ? originalScale() : originalScale; },
+            set(val) {
+                // শত্রুদের শক্তি যেন স্বাভাবিকের চেয়ে বেশি থাকে তা জোরপূর্বক নির্ধারণ
+                window.gameEngine._forcedScale = val * 1.5; 
+            },
+            configurable: true
+        });
     }
 })();
 </script>
+
 
   </body>
 </html>
