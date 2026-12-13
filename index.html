@@ -2498,5 +2498,47 @@
   }, 3000);
 })();
 </script>
-  </body>
+ // সম্পূর্ণ গেম ব্যালেন্স ও শত্রু শক্তিশালীকরণ লজিক
+(function() {
+    // ১. সকল আলটিমেট ও ট্যাকটিক্যাল ক্ষমতার নতুন গোল্ড কস্ট (২০,০০০)
+    const ABILITY_COSTS = {
+        bulletMaster: 20000,
+        empSurge: 20000,
+        chronoSlow: 20000,
+        mineDetonate: 20000,
+        omegaStrike: 20000,
+        singularity: 20000,
+        genesisBeam: 20000,
+        waveRush: 20000
+    };
+
+    // ২. শত্রুর শক্তি বৃদ্ধির স্কেলিং ফ্যাক্টর
+    let enemyScalingFactor = 1.0;
+
+    // ৩. গেমের লুপে শক্তি ও গোল্ড সমন্বয়
+    function updateGameState(currentWave, playerGold) {
+        // ওয়েভ বাড়ার সাথে সাথে শত্রুরা শক্তিশালী হবে (উচ্চতর HP ও Spawn Rate)
+        enemyScalingFactor = Math.pow(1.15, currentWave);
+
+        // গোল্ড অনুযায়ী বাটনগুলোর স্ট্যাটাস আপডেট করা
+        Object.keys(ABILITY_COSTS).forEach(key => {
+            const button = document.getElementById(key);
+            if (button) {
+                if (playerGold >= ABILITY_COSTS[key]) {
+                    button.disabled = false;
+                    button.style.opacity = "1";
+                    button.style.pointerEvents = "auto";
+                } else {
+                    button.disabled = true;
+                    button.button.style.opacity = "0.3";
+                    button.style.pointerEvents = "none";
+                }
+            }
+        });
+    }
+
+    // গেমের লুপের সাথে কল করার ফাংশন
+    updateGameState(currentWave, playerGold);
+})();
+ </body>
 </html>
