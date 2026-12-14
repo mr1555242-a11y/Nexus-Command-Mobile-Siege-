@@ -2499,45 +2499,41 @@
 })();
 </script>
 
-<script>
+
 (function() {
-    const ABILITY_IDS = [
-        'bulletMaster', 'empSurge', 'chronoSlow', 'mineDetonate',
-        'omegaStrike', 'singularity', 'genesisBeam', 'waveRush'
-    ];
+  const ABILITY_IDS = ['bulletMaster', 'empSurge', 'omegaStrike', 'singularities'];
 
-    function enforceLock() {
-        let gold = 0;
-        if (typeof window.playerGold !== 'undefined') {
-            gold = window.playerGold;
-        } else {
-            const el = document.querySelector('.gold, [data-gold], #gold');
-            if (el) gold = parseInt(el.innerText.replace(/[^0-9]/g, ''), 10) || 0;
-        }
-
-        const isLocked = gold < 20000;
-
-        ABILITY_IDS.forEach(id => {
-            const btn = document.getElementById(id);
-            if (btn) {
-                // ক্লিক আটকানো এবং ভিজ্যুয়াল পরিবর্তন
-                if (isLocked) {
-                    btn.style.pointerEvents = 'none';
-                    btn.style.opacity = '0.3';
-                    btn.style.filter = 'grayscale(1)';
-                } else {
-                    btn.style.pointerEvents = 'auto';
-                    btn.style.opacity = '1';
-                    btn.style.filter = 'none';
-                }
-            }
-        });
+  function updateButtonLock() {
+    let gold = 0;
+    if (typeof window.player !== 'undefined' && typeof window.player.gold !== 'undefined') {
+      gold = window.player.gold;
+    } else if (typeof window.gold !== 'undefined') {
+      gold = window.gold;
     }
 
-    // প্রতি আধা সেকেন্ডে স্ট্যাটাস আপডেট করা
-    setInterval(enforceLock, 500);
+    const isLocked = gold < 20000;
+
+    ABILITY_IDS.forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        if (isLocked) {
+          btn.style.pointerEvents = 'none';
+          btn.style.opacity = '0.3';
+          btn.style.filter = 'grayscale(1)';
+        } else {
+          btn.style.pointerEvents = 'auto';
+          btn.style.opacity = '1';
+          btn.style.filter = 'none';
+        }
+      }
+    });
+  }
+
+  updateButtonLock();
+
+  const observer = new MutationObserver(updateButtonLock);
+  observer.observe(document.body, { childList: true, subtree: true });
 })();
-</script>
 
 
   </body>
