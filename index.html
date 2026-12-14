@@ -2500,28 +2500,45 @@
 </script>
 
 <script>
-document.addEventListener('click', function(e) {
-    // যেকোনো সক্ষম ক্ষমতার বাটনের সাথে মিলিয়ে দেখা
-    const btn = e.target.closest('[id]');
-    const targetIds = ['bulletMaster', 'empSurge', 'chronoSlow', 'mineDetonate', 'omegaStrike', 'singularity', 'genesisBeam', 'waveRush'];
+(function() {
+    const ABILITY_IDS = [
+        'bulletMaster', 'empSurge', 'chronoSlow', 'mineDetonate',
+        'omegaStrike', 'singularity', 'genesisBeam', 'waveRush'
+    ];
 
-    if (btn && targetIds.includes(btn.id)) {
-        let currentGold = 0;
-        const goldEl = document.querySelector('.gold, [data-gold], #gold');
+    function enforceLock() {
+        let gold = 0;
         if (typeof window.playerGold !== 'undefined') {
-            currentGold = window.playerGold;
-        } else if (goldEl) {
-            currentGold = parseInt(goldEl.innerText.replace(/[^0-9]/g, ''), 10) || 0;
+            gold = window.playerGold;
+        } else {
+            const el = document.querySelector('.gold, [data-gold], #gold');
+            if (el) gold = parseInt(el.innerText.replace(/[^0-9]/g, ''), 10) || 0;
         }
 
-        if (currentGold < 20000) {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            alert("এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!");
-        }
+        const isLocked = gold < 20000;
+
+        ABILITY_IDS.forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) {
+                // ক্লিক আটকানো এবং ভিজ্যুয়াল পরিবর্তন
+                if (isLocked) {
+                    btn.style.pointerEvents = 'none';
+                    btn.style.opacity = '0.3';
+                    btn.style.filter = 'grayscale(1)';
+                } else {
+                    btn.style.pointerEvents = 'auto';
+                    btn.style.opacity = '1';
+                    btn.style.filter = 'none';
+                }
+            }
+        });
     }
-}, true); // Captured আগে থেকেই ধরা হবে
+
+    // প্রতি আধা সেকেন্ডে স্ট্যাটাস আপডেট করা
+    setInterval(enforceLock, 500);
+})();
 </script>
+
 
   </body>
 </html>
