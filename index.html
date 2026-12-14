@@ -2501,50 +2501,76 @@
 
 
 <script>
-(function() {
+(function autoStartAbilityLock() {
   const ABILITY_IDS = [
     'bulletMaster', 'empSurge', 'chronoSlow', 'mineDetonate',
     'omegaStrike', 'singularity', 'genesisBeam', 'waveRush'
   ];
+  const UNLOCK_COST = 20000;
 
-  function getPlayerGold() {
-    if (typeof window.playerGold !== 'undefined') return window.playerGold;
+  function getGold() {
+    if (typeof window.playerGold === 'number') return window.playerGold;
+    if (typeof window.playerGold !== 'undefined') {
+      const num = parseInt(String(window.playerGold).replace(/[^0-9]/g, ''), 10);
+      if (!Number.isNaN(num)) return num;
+    }
     const el = document.querySelector('.gold, [data-gold], #gold');
-    if (el) return parseInt(el.innerText.replace(/[^0-9]/g, ''), 10) || 0;
+    if (el) {
+      return parseInt((el.textContent || el.innerText || '').replace(/[^0-9]/g, ''), 10) || 0;
+    }
     return 0;
   }
 
-  function applyLock() {
-    const gold = getPlayerGold();
-    const isLocked = gold < 20000;
+  function blockAndNotify(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') {
+      e.stopImmediatePropagation();
+    }
+    alert("এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!");
+  }
 
-    ABILITY_IDS.forEach(id => {
+  function syncAbilities() {
+    const locked = getGold() < UNLOCK_COST;
+
+    ABILITY_IDS.forEach(function(id) {
       const btn = document.getElementById(id);
       if (!btn) return;
 
-      if (isLocked) {
-        btn.dataset.originalText = btn.dataset.originalText || btn.innerText;
-        btn.innerText = `Unlock\n(20,000 G)`;
-        btn.style.pointerEvents = 'none';
-        btn.onclick = function(e) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-          alert("এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!");
-        };
-      } else {
-        if (btn.dataset.originalText) {
-          btn.innerText = btn.dataset.originalText;
-          delete btn.dataset.originalText;
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.filter = 'none';
+      btn.style.pointerEvents = 'auto';
+
+      if (locked) {
+        if (btn.dataset.isLocked !== '1') {
+          if (btn.dataset.origHtml === undefined) {
+            btn.dataset.origHtml = btn.innerHTML;
+          }
+          btn.innerHTML = 'Unlock<br>(20,000 G)';
+          btn.dataset.isLocked = '1';
+          btn.addEventListener('click', blockAndNotify, true);
         }
-        btn.style.pointerEvents = 'auto';
-        btn.onclick = null;
+      } else {
+        if (btn.dataset.isLocked === '1') {
+          if (btn.dataset.origHtml !== undefined) {
+            btn.innerHTML = btn.dataset.origHtml;
+            delete btn.dataset.origHtml;
+          }
+          btn.dataset.isLocked = '0';
+          btn.removeEventListener('click', blockAndNotify, true);
+        }
       }
     });
   }
 
-  setInterval(applyLock, 500);
+  syncAbilities();
+  document.addEventListener('DOMContentLoaded', syncAbilities);
+  window.addEventListener('load', syncAbilities);
+  setInterval(syncAbilities, 300);
 })();
 </script>
+
 
   
 
