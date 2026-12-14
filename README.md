@@ -1,41 +1,44 @@
-🛡️ Nexus Command: Autonomous Tactical Defense
-Nexus Command is a fast-paced, mobile-first sci-fi tower defense and resource management game built for the Meta Horizon Creator Competition. Command an autonomous defense core, harness dynamic AI systems, unleash devastating tactical abilities, and survive endless waves of escalating threats
-​🎮 Game Overview
-​In Nexus Command, players must protect their central Core from relentless waves of geometric enemy swarms and colossal Dreadnought bosses. Featuring a sleek, dark-mode sci-fi UI optimized for mobile touchscreens, the game blends real-time active skill casting with deep incremental progression, offline idle rewards, and an adaptive AI difficulty engine.
-Key Features
-🧠 Dynamic Adaptive AI Engine
-Playstyle AI: Dynamically monitors player performance and adjusts enemy aggression and scaling in real-time (e.g., Dynamic 119% - 164%).
-Telemetry & State Tracking: Real-time tracking of Entropy, Scale, Bayes Probability, and Markov States (Equilibrium, High-Intensity Assault) to keep every wave unpredictable and engaging.
-​⚡ Active Tactical Abilities (8-Skill Arsenal)
-​Unleash energy-based (EN) abilities with intuitive touch controls to turn the tide of battle:
-​Bullet Master (35 EN): Rapid-fire projectile barrage.
-​EMP Surge (25 EN): Disables and damages nearby enemy clusters.
-​Chrono Slow (35 EN): Warps time to slow down incoming threats.
-​Mine Detonate (20 EN): Deploys and triggers high-explosive proximity mines.
-​Omega Strike (60 EN): Heavy orbital bombardment.
-​Singularity (75 EN): Creates a gravitational vortex that pulls and crushes enemies.
-​Genesis Beam (90 EN): Fires a devastating high-energy laser sweep.
-​Wave Rush (+Bonus): Accelerates wave progression for bonus resource yields.
-​🏗️ Deep Progression & Upgrade Systems
-​Base Upgrades: Upgrade the Nexus Command Core (Max HP & Armor), Pulse Defense Tower (Fire Rate & Laser DMG), Energy & Loot Conduit, Arc Tesla Pylon, and Autonomous Drone Wing.
-​10K-20K Ultimate Protocols: Unlock massive screen-clearing superweapons like Inferno Nova Blast, Master Bullet Storm, and Sovereign Fire Apocalypse.
-​Vault & Tactical Doctrines: Switch between tactical stances (Blitz, Aegis), open Underworld Black-Market Crates, and climb the Global Commander Standings.
-​Heroes & Relics: Recruit and upgrade specialized commanders (Spectre, Vanguard Sentinel, Berserk Rush Commander, Outpost Omega Guardian) and equip powerful artifacts (Singularity Core Relic, Aegis Prism Relic, Chronos Gear Relic).
-​Research Lab & Ascension: Unlock passive tech (Critical Overdrive, Plasma Thermal Burn, Nano-Vampirism Repair) and trigger Cosmic Ascension (Prestige) at Wave 10+ for permanent +50% Power & Faction Points.
-​📱 Mobile-First Design & QoL
-​AI Co-Pilot: Built-in automated combat assistant for hands-free tactical play.
-​Offline Autonomous Harvest: Accumulate Gold while away and claim rewards upon returning.
-​Synthesized Audio Engine: Toggleable procedural sound effects (Sound On) and background synth audio (Synth Off).
-​Dynamic Weather & Bounties: Survive environmental modifiers like Ion Storms and complete real-time Bounty missions for extra Gold.
-​🕹️ How to Play
-​Defend the Core: Your turrets and drones automatically target incoming enemies. Keep an eye on your Core HP bar at the top of the radar.
-​Manage Energy (EN): Energy regenerates over time. Tap any of the 8 Tactical Ability buttons when you have enough EN to clear dense enemy waves.
-​Upgrade & Scale: Spend earned Gold across the bottom navigation tabs (Base, 10K-20K, Vault, Heroes, Relics, Lab) to increase your Live DPS and survivability.
-​Complete Bounties & Summon Bosses: Fulfill active bounty objectives for quick cash injections, or head to the Ascend tab to summon Nemesis/Dreadnought Bosses for high-tier rewards.
-​Use AI Co-Pilot: Tap the AI Co-Pilot button at the top bar if you want the system to assist with ability rotations automatically.
-​🛠️ Technical Highlights
-​Zero-Latency Touch UI: Designed specifically for vertical mobile screens with thumb-reachable controls and high-contrast typography.
-​Procedural Canvas Rendering: Smooth 60 FPS particle effects, laser beams, shockwaves, and floating damage numbers (CRIT!, SHIELD).
-​Web Audio API: Built-in synth audio generator requiring zero external audio asset loading.
-​📄 License
-​This project was created for the Meta Horizon Creator Competition: Game Build. All rights reserved.
+# 🛡️ Nexus Command: Mobile Siege (Grand Unified Scientific Omega Edition)
+
+A fast-paced, mobile-first sci-fi core-defense and tactical strategy game built for the Meta Horizon Creator Competition: Game Build. Defend your central command core against escalating enemy waves, manage Gold and Energy, place mines, unleash 10K–20K superweapons, and scale across deep progression systems directly in your browser.
+
+## 🎮 Game Overview
+In **Nexus Command: Mobile Siege**, players protect their central Core from incoming enemy waves and bosses. Built with a dark-mode sci-fi UI optimized for mobile touchscreens, the game blends tactical combat, mine placement, high-impact superweapons, incremental upgrades, dynamic telemetry, and offline defense harvest.
+
+## ✨ Key Features
+
+### 🧠 Dynamic Adaptive AI & Telemetry
+- **Playstyle & Scaling AI:** Dynamically monitors player performance and adjusts wave scaling and combat pacing in real time.
+- **Telemetry & State Tracking:** Displays live indicators including Wave/Boss progress, Live DPS, Entropy, Combo, Core & Shield status, and environmental/system states.
+
+### 💥 Tactical Mines & 10K–20K Superweapons
+- **Tactical Mine Placement:** Deploy mines on the canvas to control enemy paths and bursts.
+- **10K–20K Superweapons:** Unleash screen-impacting superweapons including **Inferno Nova Blast**, **Master Bullet Storm**, and **Sovereign Fire Apocalypse**.
+
+### 🏗️ Deep Progression & Upgrade Systems
+- **Base:** Upgrade *Nexus Command Core*, *Pulse Defense Tower*, *Energy & Loot Conduit*, *Arc Tesla Pylon*, and *Autonomous Drone Wing*.
+- **10K-20K:** Unlock and trigger *Inferno Nova Blast*, *Master Bullet Storm*, and *Sovereign Fire Apocalypse*.
+- **Vault:** Switch tactical doctrines (*Blitz*, *Aegis*), open *Underworld Black-Market Crates*, claim *Daily Login Streak* rewards, and view *Live Global Commander Standings*.
+- **Heroes & Relics:** Level up heroes (*Spectre*, *Vanguard Sentinel*, *Berserk Rush Commander*, *Outpost Omega Guardian*) and equip relics (*Singularity Core Relic*, *Aegis Prism Relic*, *Chronos Gear Relic*).
+- **Lab & Ascend:** Research lab upgrades (*Critical Overdrive*, *Plasma Thermal Burn*, *Nano-Vamprism Repair*), unlock *Combat Medals*, trigger *Cosmic Ascension*, and summon *Nemesis / Dreadnought* bosses.
+
+### 📱 Mobile-First Design & QoL
+- **AI Co-Pilot:** Built-in combat/tactical assistant available from the top bar.
+- **Offline Defense Harvest:** Accumulate resources while away and claim rewards upon returning.
+- **Synthesized Audio Engine:** Toggleable audio controls including *Sound On* and *Synth Off*.
+- **Dynamic Weather & Bounties:** Adapt to weather states such as *Clear Sky* and *Ion Storm*, and complete *Bounty* objectives for extra rewards.
+
+## 🕹️ How to Play
+1. **Defend the Core:** Protect your central Core against incoming waves and bosses while keeping track of Core/Shield status and Energy.
+2. **Place Mines & Trigger Superweapons:** Deploy mines on the canvas and activate **10K–20K** superweapons (*Inferno Nova Blast*, *Master Bullet Storm*, *Sovereign Fire Apocalypse*) during heavy waves.
+3. **Upgrade & Scale:** Spend Gold and resources across the bottom navigation tabs (**Base**, **10K-20K**, **Vault**, **Heroes**, **Relics**, **Lab**, **Ascend**) to boost your defense and progression.
+4. **Complete Bounties & Use AI Co-Pilot:** Finish bounty goals for bonus rewards and toggle **AI Co-Pilot** when you want automated combat support.
+
+## 🛠️ Technical Highlights
+- **Mobile-First UI:** Touch-friendly layout and bottom navigation designed for mobile viewports.
+- **HTML5 Canvas & Effects:** Real-time canvas rendering with combat effects, status indicators, and floating feedback.
+- **Web Audio API:** Built-in procedural/synthesized sound engine with toggleable sound and synth options.
+- **Live Browser Hosting:** Deployed via GitHub Pages for instant play without heavy downloads.
+
+## 📄 License
+This project was created for the Meta Horizon Creator Competition: Game Build. All rights reserved.
