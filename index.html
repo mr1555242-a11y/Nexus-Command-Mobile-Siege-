@@ -2957,3 +2957,20 @@
   }, CHECK_INTERVAL);
 })();
 </script>
+<script>
+(function() {
+  const disableAutoAttack = setInterval(() => {
+    if (window.gameEngine) {
+      if (typeof window.gameEngine.autoAttack === 'boolean') {
+        window.gameEngine.autoAttack = false;
+      }
+      if (typeof window.gameEngine.attackSpeed === 'number') {
+        window.gameEngine.attackSpeed = 0;
+      }
+      if (typeof window.gameEngine.canAutoFire === 'function') {
+        window.gameEngine.canAutoFire = () => false;
+      }
+    }
+  }, 500);
+})();
+</script>
