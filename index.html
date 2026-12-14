@@ -653,6 +653,7 @@
        ========================================================================= */
     let gameStarted = false;
     let isRoundOver = false;
+    let autoAttackEnabled = false; // অটো-অ্যাটাক পুরোপুরি বন্ধ রাখা হয়েছে
     let rafId = null;
     let lastValidGold = 180;
     let autoScanCount = 0;
@@ -747,7 +748,6 @@
     function awardControlledGold(rawAmount) {
       if (!state || typeof state !== 'object') return 0;
       const amt = Math.max(0, Math.floor(Number(rawAmount) || 0));
-      // Slower progression curve so players stay engaged across many more waves
       const progressionFactor = 1 / (1 + state.gold / 4200);
       const moderated = Math.max(1, Math.round(amt * (0.36 + 0.34 * progressionFactor)));
       state.gold += moderated;
@@ -1113,7 +1113,6 @@
 
     let state = JSON.parse(JSON.stringify(defaultState));
 
-    // Runtime Combat Entities & Scientific Models
     let enemies = [];
     let projectiles = [];
     let particles = [];
@@ -1217,21 +1216,17 @@
       const hpRatio = state.hp / Math.max(1, state.maxHp);
       const playstyle = computePlaystyleIntensity(currentDps);
 
-      // Bayesian Posterior Threat Probability P(Threat | DPS, Wave, HP, Playstyle)
       const likelihood = Math.min(0.95, (currentDps / 650) * 0.4 + playstyle * 0.25 + (1 - hpRatio) * 0.25 + (state.wave * 0.015));
       bayesianThreatProb = Math.max(0.05, Math.min(0.99, (bayesianThreatProb * 0.72) + (likelihood * 0.28)));
 
-      // Slower Game Theory Payoff Index so gold accumulates gradually
       const riskFactor = (1 - hpRatio) * 0.16 + Math.min(0.16, combo * 0.005);
       payoffMultiplier = Number((0.72 + riskFactor + (state.doctrine === 'blitz' ? 0.06 : 0.03)).toFixed(2));
 
-      // Markov State Classification
       if (feverTimer > 0 || bulletStormTimer > 0) markovStateName = 'Superposition Surge';
       else if (playstyle >= 0.85 || enemies.length >= 6) markovStateName = 'High-Intensity Assault';
       else if (hpRatio < 0.35) markovStateName = 'PID Stabilization';
       else markovStateName = 'Equilibrium';
 
-      // Quantum Entropy & Thermal Physics Simulation
       quantumEntropy = Math.min(100, Math.max(5, quantumEntropy + (enemies.length * 1.4 - 4.5) * dt));
       thermalKelvin = Math.round(310 + (currentDps * 0.25) + (bulletStormTimer > 0 ? 420 : 0));
       if (quantumEntropy >= 95) {
@@ -1240,7 +1235,6 @@
         spawnFloatingText(canvas.width / 2, 105, '⚛️ QUANTUM ENTROPY DISCHARGE!', '#38bdf8');
       }
 
-      // Differential Momentum Surge when DPS spikes rapidly
       const deltaDps = currentDps - lastDpsSample;
       lastDpsSample = currentDps;
       if (deltaDps > 280 && enemies.length > 0) {
@@ -1683,7 +1677,7 @@
     }
 
     /* =========================================================================
-       10. MAIN SIMULATION LOOP & RENDERER
+       10. MAIN SIMULATION LOOP & RENDERER (AUTO-ATTACK DISABLED)
        ========================================================================= */
     let lastTime = performance.now();
     let fireTimer = 0;
@@ -1818,7 +1812,8 @@
         if (fz.life <= 0) fireZones.splice(i, 1);
       }
 
-      if ((bulletMasterTimer > 0 || bulletStormTimer > 0) && enemies.length > 0) {
+      // অটো-অ্যাটাক বন্ধ থাকায় স্বয়ংক্রিয় গুলি ছোড়া বন্ধ রাখা হয়েছে
+      if (autoAttackEnabled && (bulletMasterTimer > 0 || bulletStormTimer > 0) && enemies.length > 0) {
         stormShotTimer += dt;
         if (stormShotTimer >= 0.065) {
           stormShotTimer = 0;
@@ -1840,7 +1835,7 @@
 
       const fireInterval = Math.max(0.14, (0.55 - state.upgrades.pulse * 0.03) * (chronoTimer > 0 ? 0.5 : 1));
       fireTimer += dt;
-      if (fireTimer >= fireInterval && enemies.length > 0) {
+      if (autoAttackEnabled && fireTimer >= fireInterval && enemies.length > 0) {
         fireTimer = 0;
         const target = enemies[0];
         const baseDmg = (18 + state.upgrades.pulse * 9 + state.upgrades.tesla * 12) * (1 + state.ascensionCount * 0.4);
@@ -2436,616 +2431,607 @@
       if (gameStarted && !isRoundOver) saveGame();
     }, 10000);
   </script>
-<script>
-(function() {
-    // গেমের গ্লোবাল স্টেট ও স্কেলিং কন্ট্রোল
+
+  <script>
+  (function() {
     const intensityIncrement = 0.05;
     const maxMultiplier = 3.0;
 
-    const autoScaler = setInterval(() => {
-        if (typeof window.gameEngine !== 'undefined') {
-            // মার্কভ চেইন এবং敌 আক্রমণ তীব্রতা বৃদ্ধি
-            const currentIntensity = window.gameEngine.markovIntensity || 1.0;
-            const newIntensity = Math.min(currentIntensity + intensityIncrement, maxMultiplier);
-            
-            window.gameEngine.markovIntensity = newIntensity;
-            window.gameEngine.enemySpawnRate *= 1.05;
+    setInterval(() => {
+      if (typeof window.gameEngine !== 'undefined') {
+        const currentIntensity = window.gameEngine.markovIntensity || 1.0;
+        const newIntensity = Math.min(currentIntensity + intensityIncrement, maxMultiplier);
+        window.gameEngine.markovIntensity = newIntensity;
+        window.gameEngine.enemySpawnRate *= 1.05;
+      }
+    }, 5000);
+  })();
+  </script>
 
-            console.log('Dynamic Scaling Active. New Intensity:', newIntensity.toFixed(2));
+  <script>
+  (function() {
+    setInterval(() => {
+      if (typeof window.gameEngine !== 'undefined') {
+        window.gameEngine.markovIntensity = Math.min(window.gameEngine.markovIntensity + 0.15, 5.0);
+        window.gameEngine.enemySpawnRate = Math.min(window.gameEngine.enemySpawnRate + 0.20, 6.0);
+        if (typeof window.gameEngine.scale === 'number') {
+          window.gameEngine.scale = Math.min(window.gameEngine.scale + 0.1, 5.0);
         }
-    }, 5000); // প্রতি ৫ সেকেন্ড পর পর স্ক্যান করবে
-})();
-</script>
-<script>
-(function() {
-  const aggressiveScaler = setInterval(() => {
-    if (typeof window.gameEngine !== 'undefined') {
-      window.gameEngine.markovIntensity = Math.min(window.gameEngine.markovIntensity + 0.15, 5.0);
-      window.gameEngine.enemySpawnRate = Math.min(window.gameEngine.enemySpawnRate + 0.20, 6.0);
-      if (typeof window.gameEngine.scale === 'number') {
-        window.gameEngine.scale = Math.min(window.gameEngine.scale + 0.1, 5.0);
       }
-      console.log('Aggressive Scaling Active');
-    }
-  }, 1000);
-})();
-</script>```
- <script>
-(function() {
-  const aggressiveScaler = setInterval(() => {
-    if (typeof window.gameEngine !== 'undefined') {
-      window.gameEngine.markovIntensity = Math.min(5.0, window.gameEngine.markovIntensity + 0.05);
-      window.gameEngine.enemySpawnRate = Math.min(5.0, window.gameEngine.enemySpawnRate + 0.05);
-      if (typeof window.gameEngine.scale !== 'undefined') {
-        window.gameEngine.scale = Math.min(5.0, window.gameEngine.scale + 0.05);
+    }, 1000);
+  })();
+  </script>
+
+  <script>
+  (function() {
+    setInterval(() => {
+      if (typeof window.gameEngine !== 'undefined') {
+        window.gameEngine.markovIntensity = Math.min(5.0, window.gameEngine.markovIntensity + 0.05);
+        window.gameEngine.enemySpawnRate = Math.min(5.0, window.gameEngine.enemySpawnRate + 0.05);
+        if (typeof window.gameEngine.scale !== 'undefined') {
+          window.gameEngine.scale = Math.min(5.0, window.gameEngine.scale + 0.05);
+        }
       }
-      console.log('Aggressive Scaling Active');
-    }
-  }, 500);
-})();
-</script>
-<script>
-(function() {
-  const balancedScaler = setInterval(() => {
-    if (typeof window.gameEngine !== 'undefined') {
-      window.gameEngine.markovIntensity = Math.min(3.5, window.gameEngine.markovIntensity + 0.05);
-      window.gameEngine.enemySpawnRate = Math.min(3.5, window.gameEngine.enemySpawnRate + 0.05);
-      if (typeof window.gameEngine.scale !== 'undefined') {
-        window.gameEngine.scale = Math.min(3.5, window.gameEngine.scale + 0.05);
+    }, 500);
+  })();
+  </script>
+
+  <script>
+  (function() {
+    setInterval(() => {
+      if (typeof window.gameEngine !== 'undefined') {
+        window.gameEngine.markovIntensity = Math.min(3.5, window.gameEngine.markovIntensity + 0.05);
+        window.gameEngine.enemySpawnRate = Math.min(3.5, window.gameEngine.enemySpawnRate + 0.05);
+        if (typeof window.gameEngine.scale !== 'undefined') {
+          window.gameEngine.scale = Math.min(3.5, window.gameEngine.scale + 0.05);
+        }
       }
-      console.log('Balanced Scaling Active');
-    }
-  }, 3000);
-})();
-</script>
-  
-<script>
-(function() {
-  const TARGET_ABILITIES = [
-    { id: 'bulletMaster', keys: ['bulletmaster', 'bullet_master', 'bullet-master', 'bullet', 'বুলেট মাস্টার', 'বুলেট'] },
-    { id: 'empSurge',     keys: ['empsurge', 'emp_surge', 'emp-surge', 'empsword', 'emp', 'ইএমপি'] },
-    { id: 'chronoSlow',   keys: ['chronoslow', 'chrono_slow', 'chrono-slow', 'chrono', 'slow', 'চরম স্লো', 'স্লো'] },
-    { id: 'mineDetonate', keys: ['minedetonate', 'mine_detonate', 'mine-detonate', 'mine', 'detonate', 'মাইন'] },
-    { id: 'omegaStrike',  keys: ['omegastrike', 'omega_strike', 'omega-strike', 'omega', 'ওমেগা'] },
-    { id: 'singularity',  keys: ['singularity', 'সিঙ্গুলারিটি'] },
-    { id: 'genesisBeam',  keys: ['genesisbeam', 'genesis_beam', 'genesis-beam', 'genesis', 'beam', 'জেনেসিস'] },
-    { id: 'waveRush',     keys: ['waverush', 'wave_rush', 'wave-rush', 'wave', 'rush', 'ওয়েভ রাশ'] }
-  ];
+    }, 3000);
+  })();
+  </script>
 
-  const UNLOCK_COST = 20000;
-  const LOCK_LABEL_HTML = 'Unlock<br>(20,000 G)';
-  const LOCK_MSG = 'এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!';
-
-  let cachedGoldKey = null;
-
-  function parseNumber(val) {
-    if (typeof val === 'number' && Number.isFinite(val)) return val;
-    if (typeof val === 'string') {
-      const cleaned = val.replace(/[^0-9.-]/g, '');
-      const num = Number(cleaned);
-      if (Number.isFinite(num) && cleaned !== '') return num;
-    }
-    return null;
-  }
-
-  function autoDetectGold() {
-    if (cachedGoldKey && cachedGoldKey in window) {
-      const n = parseNumber(window[cachedGoldKey]);
-      if (n !== null) return n;
-    }
-
-    const priorityNames = [
-      'playerGold', 'gold', 'coins', 'money', 'currency', 'gems',
-      'userGold', 'gameGold', 'currentGold', 'totalGold'
+  <script>
+  (function() {
+    const TARGET_ABILITIES = [
+      { id: 'bulletMaster', keys: ['bulletmaster', 'bullet_master', 'bullet-master', 'bullet', 'বুলেট মাস্টার', 'বুলেট'] },
+      { id: 'empSurge',     keys: ['empsurge', 'emp_surge', 'emp-surge', 'empsword', 'emp', 'ইএমপি'] },
+      { id: 'chronoSlow',   keys: ['chronoslow', 'chrono_slow', 'chrono-slow', 'chrono', 'slow', 'চরম স্লো', 'স্লো'] },
+      { id: 'mineDetonate', keys: ['minedetonate', 'mine_detonate', 'mine-detonate', 'mine', 'detonate', 'মাইন'] },
+      { id: 'omegaStrike',  keys: ['omegastrike', 'omega_strike', 'omega-strike', 'omega', 'ওমেগা'] },
+      { id: 'singularity',  keys: ['singularity', 'সিঙ্গুলারিটি'] },
+      { id: 'genesisBeam',  keys: ['genesisbeam', 'genesis_beam', 'genesis-beam', 'genesis', 'beam', 'জেনেসিস'] },
+      { id: 'waveRush',     keys: ['waverush', 'wave_rush', 'wave-rush', 'wave', 'rush', 'ওয়েভ রাশ'] }
     ];
-    for (const name of priorityNames) {
-      if (name in window) {
-        const n = parseNumber(window[name]);
-        if (n !== null) {
-          cachedGoldKey = name;
-          return n;
-        }
+
+    const UNLOCK_COST = 20000;
+    const LOCK_LABEL_HTML = 'Unlock<br>(20,000 G)';
+    const LOCK_MSG = 'এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!';
+
+    let cachedGoldKey = null;
+
+    function parseNumber(val) {
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+      if (typeof val === 'string') {
+        const cleaned = val.replace(/[^0-9.-]/g, '');
+        const num = Number(cleaned);
+        if (Number.isFinite(num) && cleaned !== '') return num;
       }
+      return null;
     }
 
-    try {
-      for (const key of Object.keys(window)) {
-        if (/gold|coin/i.test(key) && !/ability|unlock|cost|price|btn|button/i.test(key)) {
-          const n = parseNumber(window[key]);
+    function autoDetectGold() {
+      if (cachedGoldKey && cachedGoldKey in window) {
+        const n = parseNumber(window[cachedGoldKey]);
+        if (n !== null) return n;
+      }
+
+      const priorityNames = [
+        'playerGold', 'gold', 'coins', 'money', 'currency', 'gems',
+        'userGold', 'gameGold', 'currentGold', 'totalGold'
+      ];
+      for (const name of priorityNames) {
+        if (name in window) {
+          const n = parseNumber(window[name]);
           if (n !== null) {
-            cachedGoldKey = key;
+            cachedGoldKey = name;
             return n;
           }
         }
       }
-    } catch (_) {}
 
-    const domCandidates = document.querySelectorAll(
-      '#gold, .gold, [data-gold], #coins, .coins, [data-coins], [id*="gold" i], [class*="gold" i]'
-    );
-    for (const el of domCandidates) {
-      if (el.closest('button') || isAbilityElement(el)) continue;
-      const txt = (el.textContent || el.innerText || '').trim();
-      if (!txt || txt.length > 25) continue;
-      const n = parseNumber(txt);
-      if (n !== null) return n;
-    }
-
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && /gold|coin/i.test(k)) {
-          const n = parseNumber(localStorage.getItem(k));
-          if (n !== null) return n;
-        }
-      }
-    } catch (_) {}
-
-    return 0;
-  }
-
-  function isAbilityElement(el) {
-    if (!el) return false;
-    // আগে থেকেই লক করা বাটন হলে সেটি অবশ্যই অ্যাবিলিটি বাটন
-    if (el.dataset && el.dataset.autoLocked === '1') return true;
-
-    const idLower = (el.id || '').toLowerCase();
-    const clsLower = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-    const dataAb = ((el.getAttribute && (
-      el.getAttribute('data-ability') ||
-      el.getAttribute('data-skill') ||
-      el.getAttribute('data-id') ||
-      el.getAttribute('onclick')
-    )) || '').toLowerCase();
-    const textLower = (el.textContent || '').toLowerCase();
-
-    return TARGET_ABILITIES.some(ab => {
-      if (idLower === ab.id.toLowerCase()) return true;
-      return ab.keys.some(k =>
-        idLower.includes(k.toLowerCase()) ||
-        clsLower.includes(k.toLowerCase()) ||
-        dataAb.includes(k.toLowerCase()) ||
-        textLower.includes(k.toLowerCase())
-      );
-    });
-  }
-
-  function findAllAbilityButtons() {
-    const found = new Set();
-
-    // ১. নির্ধারিত ID দিয়ে খোঁজা
-    TARGET_ABILITIES.forEach(ab => {
-      const byId = document.getElementById(ab.id);
-      if (byId) found.add(byId);
-    });
-
-    // ২. যেকোনো বাটন বা ক্লিকেবল কার্ড/এলিমেন্ট স্ক্যান করা (যাতে একটিও বাদ না যায়)
-    const candidates = document.querySelectorAll(
-      'button, [role="button"], .ability, .skill, .power-btn, [data-ability], [data-skill], [onclick]'
-    );
-    candidates.forEach(el => {
-      if (isAbilityElement(el)) {
-        // ভেতরে কোনো বাটন থাকলে সেটিকেও ধরা, নাহলে এলিমেন্টটিকেই ধরা
-        const innerBtn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
-        found.add(innerBtn);
-      }
-    });
-
-    return Array.from(found);
-  }
-
-  function handleLockedClick(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (typeof e.stopImmediatePropagation === 'function') {
-      e.stopImmediatePropagation();
-    }
-    alert(LOCK_MSG);
-  }
-
-  function applyStateToButton(btn, isLocked) {
-    btn.disabled = false;
-    if (btn.hasAttribute('disabled')) btn.removeAttribute('disabled');
-    btn.style.opacity = '1';
-    btn.style.filter = 'none';
-    btn.style.pointerEvents = 'auto';
-
-    if (isLocked) {
-      if (btn.dataset.autoLocked !== '1') {
-        if (btn.dataset.autoOrigHtml === undefined) {
-          btn.dataset.autoOrigHtml = btn.innerHTML;
-        }
-        btn.innerHTML = LOCK_LABEL_HTML;
-        btn.dataset.autoLocked = '1';
-        btn.addEventListener('click', handleLockedClick, true);
-      } else if (btn.innerHTML !== LOCK_LABEL_HTML) {
-        btn.innerHTML = LOCK_LABEL_HTML;
-      }
-    } else {
-      if (btn.dataset.autoLocked === '1') {
-        if (btn.dataset.autoOrigHtml !== undefined) {
-          btn.innerHTML = btn.dataset.autoOrigHtml;
-          delete btn.dataset.autoOrigHtml;
-        }
-        btn.dataset.autoLocked = '0';
-        btn.removeEventListener('click', handleLockedClick, true);
-      }
-    }
-  }
-
-  function runAutoSync() {
-    const gold = autoDetectGold();
-    const isLocked = gold < UNLOCK_COST;
-    const buttons = findAllAbilityButtons();
-    buttons.forEach(btn => applyStateToButton(btn, isLocked));
-  }
-
-  runAutoSync();
-
-  if (document.documentElement) {
-    const observer = new MutationObserver(() => {
-      runAutoSync();
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', runAutoSync);
-  window.addEventListener('load', runAutoSync);
-  setInterval(runAutoSync, 250);
-})();
-</script>
-<script>
-(function() {
-  // আগের লক লজিক বজায় থাকবে
-  const TARGET_ABILITIES = [
-    { id: 'bulletMaster', keys: ['bulletmaster', 'bullet_master', 'bullet-master', 'bullet', 'বুলেট মাস্টার', 'বুলেট'] },
-    { id: 'empSurge',     keys: ['empsurge', 'emp_surge', 'emp-surge', 'empsword', 'emp', 'ইএমপি'] },
-    { id: 'chronoSlow',   keys: ['chronoslow', 'chrono_slow', 'chrono-slow', 'chrono', 'slow', 'চরম স্লো', 'স্লো'] },
-    { id: 'mineDetonate', keys: ['minedetonate', 'mine_detonate', 'mine-detonate', 'mine', 'detonate', 'মাইন'] },
-    { id: 'omegaStrike',  keys: ['omegastrike', 'omega_strike', 'omega-strike', 'omega', 'ওমেগা'] },
-    { id: 'singularity',  keys: ['singularity', 'সিঙ্গুলারিটি'] },
-    { id: 'genesisBeam',  keys: ['genesisbeam', 'genesis_beam', 'genesis-beam', 'genesis', 'beam', 'জেনেসিস'] },
-    { id: 'waveRush',     keys: ['waverush', 'wave_rush', 'wave-rush', 'wave', 'rush', 'ওয়েভ রাশ'] }
-  ];
-
-  const UNLOCK_COST = 20000;
-  const LOCK_LABEL_HTML = 'Unlock<br>(20,000 G)';
-  const LOCK_MSG = 'এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!';
-
-  let cachedGoldKey = null;
-  let lastProcessedWave = -1;
-
-  function parseNumber(val) {
-    if (typeof val === 'number' && Number.isFinite(val)) return val;
-    if (typeof val === 'string') {
-      const cleaned = val.replace(/[^0-9.-]/g, '');
-      const num = Number(cleaned);
-      if (Number.isFinite(num) && cleaned !== '') return num;
-    }
-    return null;
-  }
-
-  function autoDetectGold() {
-    if (cachedGoldKey && cachedGoldKey in window) {
-      const n = parseNumber(window[cachedGoldKey]);
-      if (n !== null) return n;
-    }
-
-    const priorityNames = [
-      'playerGold', 'gold', 'coins', 'money', 'currency', 'gems',
-      'userGold', 'gameGold', 'currentGold', 'totalGold'
-    ];
-    for (const name of priorityNames) {
-      if (name in window) {
-        const n = parseNumber(window[name]);
-        if (n !== null) {
-          cachedGoldKey = name;
-          return n;
-        }
-      }
-    }
-
-    try {
-      for (const key of Object.keys(window)) {
-        if (/gold|coin/i.test(key) && !/ability|unlock|cost|price|btn|button/i.test(key)) {
-          const n = parseNumber(window[key]);
-          if (n !== null) {
-            cachedGoldKey = key;
-            return n;
-          }
-        }
-      }
-    } catch (_) {}
-
-    const domCandidates = document.querySelectorAll(
-      '#gold, .gold, [data-gold], #coins, .coins, [data-coins], [id*="gold" i], [class*="gold" i]'
-    );
-    for (const el of domCandidates) {
-      if (el.closest('button') || isAbilityElement(el)) continue;
-      const txt = (el.textContent || el.innerText || '').trim();
-      if (!txt || txt.length > 25) continue;
-      const n = parseNumber(txt);
-      if (n !== null) return n;
-    }
-
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && /gold|coin/i.test(k)) {
-          const n = parseNumber(localStorage.getItem(k));
-          if (n !== null) return n;
-        }
-      }
-    } catch (_) {}
-
-    return 0;
-  }
-
-  function getCurrentWave() {
-    // DOM থেকে বর্তমান ওয়েভ নম্বর খোঁজা
-    const waveEl = document.querySelector('[class*="wave" i], [id*="wave" i]');
-    if (waveEl) {
-      const match = (waveEl.textContent || waveEl.innerText).match(/Wave\s*(\d+)/i);
-      if (match && match[1]) return parseInt(match[1], 10);
-    }
-    // গেমের গ্লোবাল স্টেট থেকে খোঁজা
-    if (window.gameEngine && typeof window.gameEngine.wave === 'number') {
-      return window.gameEngine.wave;
-    }
-    return -1;
-  }
-
-  function scaleEnemyDifficulty(currentWave) {
-    if (currentWave <= 0 || currentWave === lastProcessedWave) return;
-    lastProcessedWave = currentWave;
-
-    if (window.gameEngine) {
-      // প্রতি ওয়েভে শক্তি বাড়ানোর গুণক
-      const hpMultiplier = 1.15; // প্রতি রাউন্ডে ১৫% এইচপি বৃদ্ধি
-      const dmgMultiplier = 1.10; // প্রতি রাউন্ডে ১০% ড্যামেজ বৃদ্ধি
-
-      if (typeof window.gameEngine.enemyHP === 'number') {
-        window.gameEngine.enemyHP *= hpMultiplier;
-      }
-      if (typeof window.gameEngine.enemyDamage === 'number') {
-        window.gameEngine.enemyDamage *= dmgMultiplier;
-      }
-      // কিছু গেমে স্কেল প্রোপার্টি থাকে
-      if (typeof window.gameEngine.scale === 'number') {
-        window.gameEngine.scale *= 1.05;
-      }
-    }
-  }
-
-  function isAbilityElement(el) {
-    if (!el) return false;
-    if (el.dataset && el.dataset.autoLocked === '1') return true;
-
-    const idLower = (el.id || '').toLowerCase();
-    const clsLower = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-    const dataAb = ((el.getAttribute && (
-      el.getAttribute('data-ability') ||
-      el.getAttribute('data-skill') ||
-      el.getAttribute('data-id') ||
-      el.getAttribute('onclick')
-    )) || '').toLowerCase();
-    const textLower = (el.textContent || '').toLowerCase();
-
-    return TARGET_ABILITIES.some(ab => {
-      if (idLower === ab.id.toLowerCase()) return true;
-      return ab.keys.some(k =>
-        idLower.includes(k.toLowerCase()) ||
-        clsLower.includes(k.toLowerCase()) ||
-        dataAb.includes(k.toLowerCase()) ||
-        textLower.includes(k.toLowerCase())
-      );
-    });
-  }
-
-  function findAllAbilityButtons() {
-    const found = new Set();
-    TARGET_ABILITIES.forEach(ab => {
-      const byId = document.getElementById(ab.id);
-      if (byId) found.add(byId);
-    });
-
-    const candidates = document.querySelectorAll(
-      'button, [role="button"], .ability, .skill, .power-btn, [data-ability], [data-skill], [onclick]'
-    );
-    candidates.forEach(el => {
-      if (isAbilityElement(el)) {
-        const innerBtn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
-        found.add(innerBtn);
-      }
-    });
-
-    return Array.from(found);
-  }
-
-  function handleLockedClick(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (typeof e.stopImmediatePropagation === 'function') {
-      e.stopImmediatePropagation();
-    }
-    alert(LOCK_MSG);
-  }
-
-  function applyStateToButton(btn, isLocked) {
-    btn.disabled = false;
-    if (btn.hasAttribute('disabled')) btn.removeAttribute('disabled');
-    btn.style.opacity = '1';
-    btn.style.filter = 'none';
-    btn.style.pointerEvents = 'auto';
-
-    if (isLocked) {
-      if (btn.dataset.autoLocked !== '1') {
-        if (btn.dataset.autoOrigHtml === undefined) {
-          btn.dataset.autoOrigHtml = btn.innerHTML;
-        }
-        btn.innerHTML = LOCK_LABEL_HTML;
-        btn.dataset.autoLocked = '1';
-        btn.addEventListener('click', handleLockedClick, true);
-      } else if (btn.innerHTML !== LOCK_LABEL_HTML) {
-        btn.innerHTML = LOCK_LABEL_HTML;
-      }
-    } else {
-      if (btn.dataset.autoLocked === '1') {
-        if (btn.dataset.autoOrigHtml !== undefined) {
-          btn.innerHTML = btn.dataset.autoOrigHtml;
-          delete btn.dataset.autoOrigHtml;
-        }
-        btn.dataset.autoLocked = '0';
-        btn.removeEventListener('click', handleLockedClick, true);
-      }
-    }
-  }
-
-  function runAutoSync() {
-    const gold = autoDetectGold();
-    const isLocked = gold < UNLOCK_COST;
-    const buttons = findAllAbilityButtons();
-    buttons.forEach(btn => applyStateToButton(btn, isLocked));
-
-    const currentWave = getCurrentWave();
-    scaleEnemyDifficulty(currentWave);
-  }
-
-  runAutoSync();
-
-  if (document.documentElement) {
-    const observer = new MutationObserver(() => {
-      runAutoSync();
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', runAutoSync);
-  window.addEventListener('load', runAutoSync);
-  setInterval(runAutoSync, 250);
-})();
-</script>
-<script>
-(function() {
-  const CHECK_INTERVAL = 500;
-
-  function scaleEnemyDifficulty() {
-    if (window.gameEngine) {
-      const hpMultiplier = 1.40; // ৪০% বৃদ্ধি
-      const dmgMultiplier = 1.30; // ৩০% বৃদ্ধি
-
-      if (typeof window.gameEngine.enemyHP === 'number') {
-        window.gameEngine.enemyHP *= hpMultiplier;
-      }
-      if (typeof window.gameEngine.enemyDamage === 'number') {
-        window.gameEngine.enemyDamage *= dmgMultiplier;
-      }
-    }
-  }
-
-  setInterval(() => {
-    if (window.gameEngine && window.gameEngine.wave !== window._lastScaledWave) {
-      window._lastScaledWave = window.gameEngine.wave;
-      scaleEnemyDifficulty();
-    }
-  }, CHECK_INTERVAL);
-})();
-<script>
-<script>
-(function() {
-  const autoKeywords = [
-    'autoattack', 'autofire', 'autoshoot', 'autotarget',
-    'autoaim', 'canautofire', 'isauto', 'auto_attack',
-    'auto_fire', 'autodeploy', 'autodrone'
-  ];
-
-  const speedOrCooldownKeywords = [
-    'attackspeed', 'firerate', 'fire_rate', 'attack_speed',
-    'cooldown', 'attackcooldown', 'firecooldown'
-  ];
-
-  function scanObject(obj, visited = new WeakSet(), depth = 0) {
-    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function') || visited.has(obj) || depth > 5) {
-      return;
-    }
-    visited.add(obj);
-
-    let keys = [];
-    try {
-      keys = Object.getOwnPropertyNames(obj);
-    } catch (e) {
-      return;
-    }
-
-    for (const key of keys) {
-      if (key === 'window' || key === 'parent' || key === 'top' || key === 'frames') continue;
-
-      const lowerKey = key.toLowerCase();
-      let val;
       try {
-        val = obj[key];
+        for (const key of Object.keys(window)) {
+          if (/gold|coin/i.test(key) && !/ability|unlock|cost|price|btn|button/i.test(key)) {
+            const n = parseNumber(window[key]);
+            if (n !== null) {
+              cachedGoldKey = key;
+              return n;
+            }
+          }
+        }
+      } catch (_) {}
+
+      const domCandidates = document.querySelectorAll(
+        '#gold, .gold, [data-gold], #coins, .coins, [data-coins], [id*="gold" i], [class*="gold" i]'
+      );
+      for (const el of domCandidates) {
+        if (el.closest('button') || isAbilityElement(el)) continue;
+        const txt = (el.textContent || el.innerText || '').trim();
+        if (!txt || txt.length > 25) continue;
+        const n = parseNumber(txt);
+        if (n !== null) return n;
+      }
+
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && /gold|coin/i.test(k)) {
+            const n = parseNumber(localStorage.getItem(k));
+            if (n !== null) return n;
+          }
+        }
+      } catch (_) {}
+
+      return 0;
+    }
+
+    function isAbilityElement(el) {
+      if (!el) return false;
+      if (el.dataset && el.dataset.autoLocked === '1') return true;
+
+      const idLower = (el.id || '').toLowerCase();
+      const clsLower = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+      const dataAb = ((el.getAttribute && (
+        el.getAttribute('data-ability') ||
+        el.getAttribute('data-skill') ||
+        el.getAttribute('data-id') ||
+        el.getAttribute('onclick')
+      )) || '').toLowerCase();
+      const textLower = (el.textContent || '').toLowerCase();
+
+      return TARGET_ABILITIES.some(ab => {
+        if (idLower === ab.id.toLowerCase()) return true;
+        return ab.keys.some(k =>
+          idLower.includes(k.toLowerCase()) ||
+          clsLower.includes(k.toLowerCase()) ||
+          dataAb.includes(k.toLowerCase()) ||
+          textLower.includes(k.toLowerCase())
+        );
+      });
+    }
+
+    function findAllAbilityButtons() {
+      const found = new Set();
+
+      TARGET_ABILITIES.forEach(ab => {
+        const byId = document.getElementById(ab.id);
+        if (byId) found.add(byId);
+      });
+
+      const candidates = document.querySelectorAll(
+        'button, [role="button"], .ability, .skill, .power-btn, [data-ability], [data-skill], [onclick]'
+      );
+      candidates.forEach(el => {
+        if (isAbilityElement(el)) {
+          const innerBtn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
+          found.add(innerBtn);
+        }
+      });
+
+      return Array.from(found);
+    }
+
+    function handleLockedClick(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') {
+        e.stopImmediatePropagation();
+      }
+      alert(LOCK_MSG);
+    }
+
+    function applyStateToButton(btn, isLocked) {
+      btn.disabled = false;
+      if (btn.hasAttribute('disabled')) btn.removeAttribute('disabled');
+      btn.style.opacity = '1';
+      btn.style.filter = 'none';
+      btn.style.pointerEvents = 'auto';
+
+      if (isLocked) {
+        if (btn.dataset.autoLocked !== '1') {
+          if (btn.dataset.autoOrigHtml === undefined) {
+            btn.dataset.autoOrigHtml = btn.innerHTML;
+          }
+          btn.innerHTML = LOCK_LABEL_HTML;
+          btn.dataset.autoLocked = '1';
+          btn.addEventListener('click', handleLockedClick, true);
+        } else if (btn.innerHTML !== LOCK_LABEL_HTML) {
+          btn.innerHTML = LOCK_LABEL_HTML;
+        }
+      } else {
+        if (btn.dataset.autoLocked === '1') {
+          if (btn.dataset.autoOrigHtml !== undefined) {
+            btn.innerHTML = btn.dataset.autoOrigHtml;
+            delete btn.dataset.autoOrigHtml;
+          }
+          btn.dataset.autoLocked = '0';
+          btn.removeEventListener('click', handleLockedClick, true);
+        }
+      }
+    }
+
+    function runAutoSync() {
+      const gold = autoDetectGold();
+      const isLocked = gold < UNLOCK_COST;
+      const buttons = findAllAbilityButtons();
+      buttons.forEach(btn => applyStateToButton(btn, isLocked));
+    }
+
+    runAutoSync();
+
+    if (document.documentElement) {
+      const observer = new MutationObserver(() => {
+        runAutoSync();
+      });
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', runAutoSync);
+    window.addEventListener('load', runAutoSync);
+    setInterval(runAutoSync, 250);
+  })();
+  </script>
+
+  <script>
+  (function() {
+    const TARGET_ABILITIES = [
+      { id: 'bulletMaster', keys: ['bulletmaster', 'bullet_master', 'bullet-master', 'bullet', 'বুলেট মাস্টার', 'বুলেট'] },
+      { id: 'empSurge',     keys: ['empsurge', 'emp_surge', 'emp-surge', 'empsword', 'emp', 'ইএমপি'] },
+      { id: 'chronoSlow',   keys: ['chronoslow', 'chrono_slow', 'chrono-slow', 'chrono', 'slow', 'চরম স্লো', 'স্লো'] },
+      { id: 'mineDetonate', keys: ['minedetonate', 'mine_detonate', 'mine-detonate', 'mine', 'detonate', 'মাইন'] },
+      { id: 'omegaStrike',  keys: ['omegastrike', 'omega_strike', 'omega-strike', 'omega', 'ওমেগা'] },
+      { id: 'singularity',  keys: ['singularity', 'সিঙ্গুলারিটি'] },
+      { id: 'genesisBeam',  keys: ['genesisbeam', 'genesis_beam', 'genesis-beam', 'genesis', 'beam', 'জেনেসিস'] },
+      { id: 'waveRush',     keys: ['waverush', 'wave_rush', 'wave-rush', 'wave', 'rush', 'ওয়েভ রাশ'] }
+    ];
+
+    const UNLOCK_COST = 20000;
+    const LOCK_LABEL_HTML = 'Unlock<br>(20,000 G)';
+    const LOCK_MSG = 'এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!';
+
+    let cachedGoldKey = null;
+    let lastProcessedWave = -1;
+
+    function parseNumber(val) {
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+      if (typeof val === 'string') {
+        const cleaned = val.replace(/[^0-9.-]/g, '');
+        const num = Number(cleaned);
+        if (Number.isFinite(num) && cleaned !== '') return num;
+      }
+      return null;
+    }
+
+    function autoDetectGold() {
+      if (cachedGoldKey && cachedGoldKey in window) {
+        const n = parseNumber(window[cachedGoldKey]);
+        if (n !== null) return n;
+      }
+
+      const priorityNames = [
+        'playerGold', 'gold', 'coins', 'money', 'currency', 'gems',
+        'userGold', 'gameGold', 'currentGold', 'totalGold'
+      ];
+      for (const name of priorityNames) {
+        if (name in window) {
+          const n = parseNumber(window[name]);
+          if (n !== null) {
+            cachedGoldKey = name;
+            return n;
+          }
+        }
+      }
+
+      try {
+        for (const key of Object.keys(window)) {
+          if (/gold|coin/i.test(key) && !/ability|unlock|cost|price|btn|button/i.test(key)) {
+            const n = parseNumber(window[key]);
+            if (n !== null) {
+              cachedGoldKey = key;
+              return n;
+            }
+          }
+        }
+      } catch (_) {}
+
+      const domCandidates = document.querySelectorAll(
+        '#gold, .gold, [data-gold], #coins, .coins, [data-coins], [id*="gold" i], [class*="gold" i]'
+      );
+      for (const el of domCandidates) {
+        if (el.closest('button') || isAbilityElement(el)) continue;
+        const txt = (el.textContent || el.innerText || '').trim();
+        if (!txt || txt.length > 25) continue;
+        const n = parseNumber(txt);
+        if (n !== null) return n;
+      }
+
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && /gold|coin/i.test(k)) {
+            const n = parseNumber(localStorage.getItem(k));
+            if (n !== null) return n;
+          }
+        }
+      } catch (_) {}
+
+      return 0;
+    }
+
+    function getCurrentWave() {
+      const waveEl = document.querySelector('[class*="wave" i], [id*="wave" i]');
+      if (waveEl) {
+        const match = (waveEl.textContent || waveEl.innerText).match(/Wave\s*(\d+)/i);
+        if (match && match[1]) return parseInt(match[1], 10);
+      }
+      if (window.gameEngine && typeof window.gameEngine.wave === 'number') {
+        return window.gameEngine.wave;
+      }
+      return -1;
+    }
+
+    function scaleEnemyDifficulty(currentWave) {
+      if (currentWave <= 0 || currentWave === lastProcessedWave) return;
+      lastProcessedWave = currentWave;
+
+      if (window.gameEngine) {
+        const hpMultiplier = 1.15;
+        const dmgMultiplier = 1.10;
+
+        if (typeof window.gameEngine.enemyHP === 'number') {
+          window.gameEngine.enemyHP *= hpMultiplier;
+        }
+        if (typeof window.gameEngine.enemyDamage === 'number') {
+          window.gameEngine.enemyDamage *= dmgMultiplier;
+        }
+        if (typeof window.gameEngine.scale === 'number') {
+          window.gameEngine.scale *= 1.05;
+        }
+      }
+    }
+
+    function isAbilityElement(el) {
+      if (!el) return false;
+      if (el.dataset && el.dataset.autoLocked === '1') return true;
+
+      const idLower = (el.id || '').toLowerCase();
+      const clsLower = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+      const dataAb = ((el.getAttribute && (
+        el.getAttribute('data-ability') ||
+        el.getAttribute('data-skill') ||
+        el.getAttribute('data-id') ||
+        el.getAttribute('onclick')
+      )) || '').toLowerCase();
+      const textLower = (el.textContent || '').toLowerCase();
+
+      return TARGET_ABILITIES.some(ab => {
+        if (idLower === ab.id.toLowerCase()) return true;
+        return ab.keys.some(k =>
+          idLower.includes(k.toLowerCase()) ||
+          clsLower.includes(k.toLowerCase()) ||
+          dataAb.includes(k.toLowerCase()) ||
+          textLower.includes(k.toLowerCase())
+        );
+      });
+    }
+
+    function findAllAbilityButtons() {
+      const found = new Set();
+      TARGET_ABILITIES.forEach(ab => {
+        const byId = document.getElementById(ab.id);
+        if (byId) found.add(byId);
+      });
+
+      const candidates = document.querySelectorAll(
+        'button, [role="button"], .ability, .skill, .power-btn, [data-ability], [data-skill], [onclick]'
+      );
+      candidates.forEach(el => {
+        if (isAbilityElement(el)) {
+          const innerBtn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
+          found.add(innerBtn);
+        }
+      });
+
+      return Array.from(found);
+    }
+
+    function handleLockedClick(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') {
+        e.stopImmediatePropagation();
+      }
+      alert(LOCK_MSG);
+    }
+
+    function applyStateToButton(btn, isLocked) {
+      btn.disabled = false;
+      if (btn.hasAttribute('disabled')) btn.removeAttribute('disabled');
+      btn.style.opacity = '1';
+      btn.style.filter = 'none';
+      btn.style.pointerEvents = 'auto';
+
+      if (isLocked) {
+        if (btn.dataset.autoLocked !== '1') {
+          if (btn.dataset.autoOrigHtml === undefined) {
+            btn.dataset.autoOrigHtml = btn.innerHTML;
+          }
+          btn.innerHTML = LOCK_LABEL_HTML;
+          btn.dataset.autoLocked = '1';
+          btn.addEventListener('click', handleLockedClick, true);
+        } else if (btn.innerHTML !== LOCK_LABEL_HTML) {
+          btn.innerHTML = LOCK_LABEL_HTML;
+        }
+      } else {
+        if (btn.dataset.autoLocked === '1') {
+          if (btn.dataset.autoOrigHtml !== undefined) {
+            btn.innerHTML = btn.dataset.autoOrigHtml;
+            delete btn.dataset.autoOrigHtml;
+          }
+          btn.dataset.autoLocked = '0';
+          btn.removeEventListener('click', handleLockedClick, true);
+        }
+      }
+    }
+
+    function runAutoSync() {
+      const gold = autoDetectGold();
+      const isLocked = gold < UNLOCK_COST;
+      const buttons = findAllAbilityButtons();
+      buttons.forEach(btn => applyStateToButton(btn, isLocked));
+
+      const currentWave = getCurrentWave();
+      scaleEnemyDifficulty(currentWave);
+    }
+
+    runAutoSync();
+
+    if (document.documentElement) {
+      const observer = new MutationObserver(() => {
+        runAutoSync();
+      });
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', runAutoSync);
+    window.addEventListener('load', runAutoSync);
+    setInterval(runAutoSync, 250);
+  })();
+  </script>
+
+  <script>
+  (function() {
+    const CHECK_INTERVAL = 500;
+
+    function scaleEnemyDifficulty() {
+      if (window.gameEngine) {
+        const hpMultiplier = 1.40;
+        const dmgMultiplier = 1.30;
+
+        if (typeof window.gameEngine.enemyHP === 'number') {
+          window.gameEngine.enemyHP *= hpMultiplier;
+        }
+        if (typeof window.gameEngine.enemyDamage === 'number') {
+          window.gameEngine.enemyDamage *= dmgMultiplier;
+        }
+      }
+    }
+
+    setInterval(() => {
+      if (window.gameEngine && window.gameEngine.wave !== window._lastScaledWave) {
+        window._lastScaledWave = window.gameEngine.wave;
+        scaleEnemyDifficulty();
+      }
+    }, CHECK_INTERVAL);
+  })();
+  </script>
+
+  <script>
+  (function() {
+    const autoKeywords = [
+      'autoattack', 'autofire', 'autoshoot', 'autotarget',
+      'autoaim', 'canautofire', 'isauto', 'auto_attack',
+      'auto_fire', 'autodeploy', 'autodrone'
+    ];
+
+    const speedOrCooldownKeywords = [
+      'attackspeed', 'firerate', 'fire_rate', 'attack_speed',
+      'cooldown', 'attackcooldown', 'firecooldown'
+    ];
+
+    function scanObject(obj, visited = new WeakSet(), depth = 0) {
+      if (!obj || (typeof obj !== 'object' && typeof obj !== 'function') || visited.has(obj) || depth > 5) {
+        return;
+      }
+      visited.add(obj);
+
+      let keys = [];
+      try {
+        keys = Object.getOwnPropertyNames(obj);
       } catch (e) {
-        continue;
+        return;
       }
 
-      if (autoKeywords.some(kw => lowerKey.includes(kw))) {
+      for (const key of keys) {
+        if (key === 'window' || key === 'parent' || key === 'top' || key === 'frames') continue;
+
+        const lowerKey = key.toLowerCase();
+        let val;
         try {
-          if (typeof val === 'boolean') {
-            obj[key] = false;
-          } else if (typeof val === 'function') {
-            obj[key] = function() { return false; };
-          }
-        } catch (e) {}
+          val = obj[key];
+        } catch (e) {
+          continue;
+        }
+
+        if (autoKeywords.some(kw => lowerKey.includes(kw))) {
+          try {
+            if (typeof val === 'boolean') {
+              obj[key] = false;
+            } else if (typeof val === 'function') {
+              obj[key] = function() { return false; };
+            }
+          } catch (e) {}
+        }
+
+        if (speedOrCooldownKeywords.some(kw => lowerKey.includes(kw))) {
+          try {
+            if (typeof val === 'number' && val > 0) {
+              obj[key] = lowerKey.includes('cooldown') ? 999999 : 0;
+            }
+          } catch (e) {}
+        }
+
+        if (val && (typeof val === 'object' || typeof val === 'function')) {
+          scanObject(val, visited, depth + 1);
+        }
       }
 
-      if (speedOrCooldownKeywords.some(kw => lowerKey.includes(kw))) {
-        try {
-          if (typeof val === 'number' && val > 0) {
-            obj[key] = lowerKey.includes('cooldown') ? 999999 : 0;
-          }
-        } catch (e) {}
-      }
-
-      if (val && (typeof val === 'object' || typeof val === 'function')) {
-        scanObject(val, visited, depth + 1);
-      }
+      try {
+        const proto = Object.getPrototypeOf(obj);
+        if (proto && proto !== Object.prototype && proto !== Function.prototype) {
+          scanObject(proto, visited, depth + 1);
+        }
+      } catch (e) {}
     }
 
-    try {
-      const proto = Object.getPrototypeOf(obj);
-      if (proto && proto !== Object.prototype && proto !== Function.prototype) {
-        scanObject(proto, visited, depth + 1);
-      }
-    } catch (e) {}
-  }
+    setInterval(() => {
+      scanObject(window);
+    }, 300);
+  })();
+  </script>
 
-  setInterval(() => {
-    scanObject(window);
-  }, 300);
-})();
-</script>
-
-<script>
-(function() {
-  const disableAutoAttack = setInterval(() => {
-    if (window.gameEngine) {
-      if (typeof window.gameEngine.autoAttack === 'boolean') {
-        window.gameEngine.autoAttack = false;
+  <script>
+  (function() {
+    const disableAutoAttack = setInterval(() => {
+      if (window.gameEngine) {
+        if (typeof window.gameEngine.autoAttack === 'boolean') {
+          window.gameEngine.autoAttack = false;
+        }
+        if (typeof window.gameEngine.attackSpeed === 'number') {
+          window.gameEngine.attackSpeed = 0;
+        }
+        if (typeof window.gameEngine.canAutoFire === 'function') {
+          window.gameEngine.canAutoFire = () => false;
+        }
       }
-      if (typeof window.gameEngine.attackSpeed === 'number') {
-        window.gameEngine.attackSpeed = 0;
-      }
-      if (typeof window.gameEngine.canAutoFire === 'function') {
-        window.gameEngine.canAutoFire = () => false;
-      }
-    }
-  }, 500);
-})();
-</script>
-
+    }, 500);
+  })();
+  </script>
+</body>
+</html>
