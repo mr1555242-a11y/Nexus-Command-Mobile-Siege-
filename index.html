@@ -2956,53 +2956,77 @@
     }
   }, CHECK_INTERVAL);
 })();
-</script>
+<script>
 <script>
 (function() {
-  // অটো-অ্যাটাক সংক্রান্ত সম্ভাব্য নামগুলোর তালিকা
-  const targetKeywords = [
-    'autoattack', 'autofire', 'autoshoot', 'autotarget', 
-    'autoaim', 'canautofire', 'isauto', 'auto_attack', 'auto_fire'
+  const autoKeywords = [
+    'autoattack', 'autofire', 'autoshoot', 'autotarget',
+    'autoaim', 'canautofire', 'isauto', 'auto_attack',
+    'auto_fire', 'autodeploy', 'autodrone'
   ];
 
-  // অবজেক্টের ভেতর থেকে ফাংশন বা ভেরিয়েবল খুঁজে বন্ধ করার সিস্টেম
-  function deepScanAndDisable(obj, visited = new WeakSet(), depth = 0) {
-    if (!obj || typeof obj !== 'object' || visited.has(obj) || depth > 4) return;
+  const speedOrCooldownKeywords = [
+    'attackspeed', 'firerate', 'fire_rate', 'attack_speed',
+    'cooldown', 'attackcooldown', 'firecooldown'
+  ];
+
+  function scanObject(obj, visited = new WeakSet(), depth = 0) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function') || visited.has(obj) || depth > 5) {
+      return;
+    }
     visited.add(obj);
 
+    let keys = [];
     try {
-      for (let key of Object.keys(obj)) {
-        const lowerKey = key.toLowerCase();
-        
-        // নাম মিলে গেলে সেটি বন্ধ করা
-        if (targetKeywords.some(kw => lowerKey.includes(kw))) {
-          if (typeof obj[key] === 'boolean') {
+      keys = Object.getOwnPropertyNames(obj);
+    } catch (e) {
+      return;
+    }
+
+    for (const key of keys) {
+      if (key === 'window' || key === 'parent' || key === 'top' || key === 'frames') continue;
+
+      const lowerKey = key.toLowerCase();
+      let val;
+      try {
+        val = obj[key];
+      } catch (e) {
+        continue;
+      }
+
+      if (autoKeywords.some(kw => lowerKey.includes(kw))) {
+        try {
+          if (typeof val === 'boolean') {
             obj[key] = false;
-          } else if (typeof obj[key] === 'function') {
+          } else if (typeof val === 'function') {
             obj[key] = function() { return false; };
           }
-        }
-
-        // টাওয়ার বা অস্ত্রের অ্যাটাক স্পিড বা কুলডাউন শূন্য করা
-        if (lowerKey === 'attackspeed' || lowerKey === 'firerate') {
-          if (typeof obj[key] === 'number' && obj[key] > 0) {
-            obj[key] = 0;
-          }
-        }
-
-        // ভেতরের সাব-অবজেক্ট স্ক্যান করা (যেমন towers, turrets, weapons)
-        if (typeof obj[key] === 'object' && obj[key] !== null) {
-          deepScanAndDisable(obj[key], visited, depth + 1);
-        }
+        } catch (e) {}
       }
-    } catch (e) {
-      // ব্রাউজারের সিকিউরিটি এরর এড়িয়ে যাওয়া
+
+      if (speedOrCooldownKeywords.some(kw => lowerKey.includes(kw))) {
+        try {
+          if (typeof val === 'number' && val > 0) {
+            obj[key] = lowerKey.includes('cooldown') ? 999999 : 0;
+          }
+        } catch (e) {}
+      }
+
+      if (val && (typeof val === 'object' || typeof val === 'function')) {
+        scanObject(val, visited, depth + 1);
+      }
     }
+
+    try {
+      const proto = Object.getPrototypeOf(obj);
+      if (proto && proto !== Object.prototype && proto !== Function.prototype) {
+        scanObject(proto, visited, depth + 1);
+      }
+    } catch (e) {}
   }
 
-  // প্রতি ৩০০ মিলিসেকেন্ড পরপর পুরো গেম সিস্টেম স্ক্যান করবে
   setInterval(() => {
-    deepScanAndDisable(window);
+    scanObject(window);
   }, 300);
 })();
 </script>
