@@ -2500,40 +2500,116 @@
 </script>
 
 
+<script>
 (function() {
-  const ABILITY_IDS = ['bulletMaster', 'empSurge', 'omegaStrike', 'singularities'];
+  const TARGET_IDS = ['bulletMaster', 'empSurge', 'omegaStrike', 'singularities'];
+  const TARGET_KEYWORDS = ['bullet master', 'emp surge', 'omega strike', 'singularity'];
+  const MIN_GOLD = 20000;
 
-  function updateButtonLock() {
-    let gold = 0;
-    if (typeof window.player !== 'undefined' && typeof window.player.gold !== 'undefined') {
-      gold = window.player.gold;
-    } else if (typeof window.gold !== 'undefined') {
-      gold = window.gold;
+  function getCurrentGold() {
+    if (typeof window.player !== 'undefined' && typeof window.player.gold === 'number') {
+      return window.player.gold;
+    }
+    if (typeof window.gold === 'number') {
+      return window.gold;
+    }
+    if (window.gameState && typeof window.gameState.gold === 'number') {
+      return window.gameState.gold;
     }
 
-    const isLocked = gold < 20000;
-
-    ABILITY_IDS.forEach(id => {
-      const btn = document.getElementById(id);
-      if (btn) {
-        if (isLocked) {
-          btn.style.pointerEvents = 'none';
-          btn.style.opacity = '0.3';
-          btn.style.filter = 'grayscale(1)';
-        } else {
-          btn.style.pointerEvents = 'auto';
-          btn.style.opacity = '1';
-          btn.style.filter = 'none';
+    // Fallback: scan visible elements for gold number if JS variable name differs
+    const candidates = document.querySelectorAll('[id*="gold" i], [class*="gold" i], span, div, b, strong');
+    for (const el of candidates) {
+      if (el.children.length === 0) {
+        const text = (el.textContent || '').trim();
+        if (/^\$?[\d,]+$/.test(text)) {
+          const parentText = (el.parentElement ? el.parentElement.textContent : '').toLowerCase();
+          if (parentText.includes('gold')) {
+            const num = parseInt(text.replace(/[^\d]/g, ''), 10);
+            if (!Number.isNaN(num)) return num;
+          }
         }
+      }
+    }
+    return 0;
+  }
+
+  function findAbilityButtons() {
+    const found = new Set();
+
+    // 1. Exact ID match
+    TARGET_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) found.add(el);
+    });
+
+    // 2. Auto-match by text/label if IDs don't match or are dynamic
+    const clickables = document.querySelectorAll('button, [role="button"], .btn, [class*="ability" i], [class*="skill" i], [class*="power" i], div, span');
+    clickables.forEach(el => {
+      if (el.offsetParent === null) return;
+      const label = ((el.innerText || el.textContent || '') + ' ' + (el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      const matched = TARGET_KEYWORDS.some(kw => label.includes(kw));
+      if (matched) {
+        // Pick the smallest reasonable interactive-looking container
+        const btn = el.closest('button, [role="button"], [onclick]') || el;
+        if (btn.innerText && btn.innerText.length < 180) {
+          found.add(btn);
+        }
+      }
+    });
+
+    return Array.from(found);
+  }
+
+  function applyLockState() {
+    const gold = getCurrentGold();
+    const shouldLock = gold < MIN_GOLD;
+    const buttons = findAbilityButtons();
+
+    buttons.forEach(btn => {
+      btn.dataset.autoGoldLocked = shouldLock ? '1' : '0';
+      if (shouldLock) {
+        btn.style.pointerEvents = 'none';
+        btn.style.opacity = '0.35';
+        btn.style.filter = 'grayscale(1)';
+        btn.setAttribute('aria-disabled', 'true');
+      } else {
+        btn.style.pointerEvents = 'auto';
+        btn.style.opacity = '1';
+        btn.style.filter = 'none';
+        btn.removeAttribute('aria-disabled');
       }
     });
   }
 
-  updateButtonLock();
+  // Block clicks in capture phase if locked
+  document.addEventListener('click', function(e) {
+    const target = e.target.closest('[data-auto-gold-locked="1"]');
+    if (target) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
 
-  const observer = new MutationObserver(updateButtonLock);
-  observer.observe(document.body, { childList: true, subtree: true });
+  applyLockState();
+
+  const observer = new MutationObserver(() => {
+    applyLockState();
+  });
+
+  if (document.body) {
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'disabled']
+    });
+  }
+
+  setInterval(applyLockState, 500);
 })();
+</script>
 
 
   </body>
