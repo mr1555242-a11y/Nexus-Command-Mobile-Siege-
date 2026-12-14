@@ -4,7 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nexus Command: Mobile Siege — Grand Unified Scientific Omega Edition</title>
+ <head>
+  <!-- আপনার আগের <head> এর অন্যান্য কোড -->
+
   <style>
+    /* বাটন বা ট্যাবে চাপ দিলে দ্রুত ও হালকা রেসপন্স */
+    .tap-anim {
+      transition: transform 110ms ease-out, filter 110ms ease-out;
+      touch-action: manipulation;
+    }
+
+    .tap-anim:active,
+    .tap-anim.is-tapped {
+      transform: scale(0.95);
+      filter: brightness(1.2);
+    }
+
+    /* বড় এবিলিটি বা আপগ্রেড আনলক হলে সংক্ষিপ্ত হাইলাইট */
+    @keyframes unlockPulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.75);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 18px 6px rgba(0, 229, 255, 0.25);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 229, 255, 0);
+      }
+    }
+
+    .unlock-highlight {
+      animation: unlockPulse 450ms ease-out;
+    }
+  </style>
+</head>
+ <style>
     :root {
       --bg: #040711;
       --panel: #0c1426;
@@ -2309,5 +2346,70 @@
       if (gameStarted && !isRoundOver) saveGame();
     }, 10000);
   </script>
+<body>
+  <!-- আপনার গেমের সব HTML ও <canvas> এখানে থাকবে -->
+
+  <script>
+    // ১. যেকোনো বাটন বা কার্ডে ট্যাপ অ্যানিমেশন চালানোর হেল্পার
+    function triggerTapAnim(el) {
+      if (!el) return;
+      el.classList.remove("is-tapped");
+      void el.offsetWidth;
+      el.classList.add("is-tapped");
+      setTimeout(() => el.classList.remove("is-tapped"), 130);
+    }
+
+    // ২. বড় এবিলিটি বা আপগ্রেড আনলক হলে হাইলাইট চালানোর হেল্পার
+    function triggerUnlockAnim(el) {
+      if (!el) return;
+      el.classList.remove("unlock-highlight");
+      void el.offsetWidth;
+      el.classList.add("unlock-highlight");
+      setTimeout(() => el.classList.remove("unlock-highlight"), 480);
+    }
+
+    // ৩. Canvas-এ ম্যানুয়াল অ্যাটাক বা মাইন ট্রিগারের হালকা শকওয়েভ ইফেক্ট
+    const fxBursts = [];
+
+    function spawnBlastEffect(x, y, color = "#ffbe0b", maxRadius = 46) {
+      fxBursts.push({
+        x,
+        y,
+        radius: 6,
+        maxRadius,
+        alpha: 0.95,
+        color
+      });
+    }
+
+    // আপনার মূল গেম লুপের (requestAnimationFrame) ভেতরে এই ফাংশনটি কল করুন
+    function updateAndDrawBlastEffects(ctx, dt = 0.016) {
+      for (let i = fxBursts.length - 1; i >= 0; i--) {
+        const b = fxBursts[i];
+        b.radius += (b.maxRadius - b.radius) * Math.min(1, dt * 12);
+        b.alpha -= dt * 2.6;
+
+        if (b.alpha <= 0.02) {
+          fxBursts.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, b.alpha);
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, Math.max(2, b.radius * 0.25), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  </script>
 </body>
+ </body>
 </html>
