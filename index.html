@@ -2498,60 +2498,30 @@
   }, 3000);
 })();
 </script>
+
 <script>
-(function() {
-    const REQUIRED_GOLD = 20000;
-    const ABILITY_IDS = [
-        'bulletMaster', 'empSurge', 'chronoSlow', 'mineDetonate',
-        'omegaStrike', 'singularity', 'genesisBeam', 'waveRush'
-    ];
+document.addEventListener('click', function(e) {
+    // যেকোনো সক্ষম ক্ষমতার বাটনের সাথে মিলিয়ে দেখা
+    const btn = e.target.closest('[id]');
+    const targetIds = ['bulletMaster', 'empSurge', 'chronoSlow', 'mineDetonate', 'omegaStrike', 'singularity', 'genesisBeam', 'waveRush'];
 
-    // গেমের HUD থেকে গোল্ড রিড করার ফাংশন
-    function getPlayerGold() {
-        // স্ক্রিনশট অনুযায়ী গোল্ডের টেক্সট বা ভেরিয়েবল পাওয়ার চেষ্টা
-        // যদি গেমটি কোনো গ্লোবাল ভেরিয়েবল রাখে তা ব্যবহার করবে, না হলে DOM থেকে নেবে
+    if (btn && targetIds.includes(btn.id)) {
+        let currentGold = 0;
+        const goldEl = document.querySelector('.gold, [data-gold], #gold');
         if (typeof window.playerGold !== 'undefined') {
-            return window.playerGold;
+            currentGold = window.playerGold;
+        } else if (goldEl) {
+            currentGold = parseInt(goldEl.innerText.replace(/[^0-9]/g, ''), 10) || 0;
         }
-        // DOM-এ গোল্ডের এলিমেন্ট থেকে সংখ্যা বের করা
-        const goldElement = document.querySelector('.gold, [data-gold], #gold');
-        if (goldElement) {
-            return parseInt(goldElement.innerText.replace(/[^0-9]/g, ''), 10) || 0;
-        }
-        return 0;
-    }
 
-    // প্রতিটা বাটনে Capturing phase-এ ইভেন্ট হ্যান্ডলার যুক্ত করা
-    ABILITY_IDS.forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) {
-            btn.addEventListener('click', function(e) {
-                const currentGold = getPlayerGold();
-                if (currentGold < REQUIRED_GOLD) {
-                    // গোল্ড কম থাকলে ইভেন্টটি পুরোপুরি আটকে দেওয়া
-                    e.stopImmediatePropagation();
-                    e.preventDefault();
-                    console.log("উন্নত ক্ষমতা ব্যবহারের জন্য ২০,০০০ গোল্ড প্রয়োজন!");
-                }
-            }, true); // 'true' মানে ইভেন্টটি গেমের কোডের আগেই ধরা হবে
+        if (currentGold < 20000) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            alert("এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!");
         }
-    });
-
-    // শত্রুর শক্তি বৃদ্ধির স্কেলার বজায় রাখার লুপ
-    if (typeof window.gameEngine !== 'undefined') {
-        const originalScale = window.gameEngine.scale;
-        Object.defineProperty(window.gameEngine, 'scale', {
-            get() { return typeof originalScale === 'function' ? originalScale() : originalScale; },
-            set(val) {
-                // শত্রুদের শক্তি যেন স্বাভাবিকের চেয়ে বেশি থাকে তা জোরপূর্বক নির্ধারণ
-                window.gameEngine._forcedScale = val * 1.5; 
-            },
-            configurable: true
-        });
     }
-})();
+}, true); // Captured আগে থেকেই ধরা হবে
 </script>
-
 
   </body>
 </html>
