@@ -2931,3 +2931,29 @@
   setInterval(runAutoSync, 250);
 })();
 </script>
+<script>
+(function() {
+  const CHECK_INTERVAL = 500;
+
+  function scaleEnemyDifficulty() {
+    if (window.gameEngine) {
+      const hpMultiplier = 1.25; // ২৫% বৃদ্ধি
+      const dmgMultiplier = 1.20; // ২০% বৃদ্ধি
+
+      if (typeof window.gameEngine.enemyHP === 'number') {
+        window.gameEngine.enemyHP *= hpMultiplier;
+      }
+      if (typeof window.gameEngine.enemyDamage === 'number') {
+        window.gameEngine.enemyDamage *= dmgMultiplier;
+      }
+    }
+  }
+
+  setInterval(() => {
+    if (window.gameEngine && window.gameEngine.wave !== window._lastScaledWave) {
+      window._lastScaledWave = window.gameEngine.wave;
+      scaleEnemyDifficulty();
+    }
+  }, CHECK_INTERVAL);
+})();
+</script>
