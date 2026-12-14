@@ -319,12 +319,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
       cursor: pointer;
+      min-height: 54px;
     }
-    .skill-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .skill-btn.locked-20k {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #271a0c, #0f172a);
     }
     .skill-btn.omega {
       border-color: #f59e0b;
@@ -337,6 +339,13 @@
     .skill-icon { font-size: 15px; }
     .skill-name { font-size: 10px; font-weight: 700; text-align: center; line-height: 1.1; }
     .skill-cost { font-size: 9px; color: var(--energy); font-weight: 700; }
+    .unlock-badge-text {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fbbf24;
+      text-align: center;
+      line-height: 1.25;
+    }
 
     /* Navigation Tabs */
     .nav-tabs {
@@ -454,7 +463,7 @@
     <div class="start-badge">Grand Unified Scientific Omega Edition</div>
     <h1 class="start-title">NEXUS COMMAND:<br>MOBILE SIEGE</h1>
     <p class="start-sub">
-      Playstyle-Adaptive AI Director, Slow-Paced Gold Economy, 8 Tactical Powers &amp; 10K–20K Inferno Siege। যুদ্ধ শুরু করতে নিচের বাটনে চাপ দিন।
+      সম্পূর্ণ ম্যানুয়াল কৌশলগত যুদ্ধ! স্ক্রিনে ট্যাপ করে প্লাজমা মাইন পাতুন এবং শত্রুদের ঘায়েল করুন। কোনো অটো-অ্যাটাক নেই।
     </p>
     <button class="start-play-btn" onclick="startGame()">▶ START MISSION</button>
   </div>
@@ -539,47 +548,31 @@
       </div>
     </div>
 
-    <!-- 8 Superpower Tactical & Bullet Master Abilities -->
-    <div class="skills-grid">
-      <button class="skill-btn bullet-master" id="skBulletMaster" onclick="castSkill('bulletMaster')">
-        <span class="skill-icon">🎯</span>
-        <span class="skill-name">Bullet Master</span>
-        <span class="skill-cost">35 EN</span>
+    <!-- 8 Superpower Tactical & Bullet Master Abilities (Locked behind 20,000 Gold) -->
+    <div class="skills-grid" id="skillsGridContainer">
+      <button class="skill-btn locked-20k" id="skBulletMaster" data-skill="bulletMaster" onclick="handleAbilityClick('bulletMaster')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
-      <button class="skill-btn" id="skEmp" onclick="castSkill('emp')">
-        <span class="skill-icon">⚡</span>
-        <span class="skill-name">EMP Surge</span>
-        <span class="skill-cost">25 EN</span>
+      <button class="skill-btn locked-20k" id="skEmp" data-skill="emp" onclick="handleAbilityClick('emp')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
-      <button class="skill-btn" id="skChrono" onclick="castSkill('chrono')">
-        <span class="skill-icon">⏳</span>
-        <span class="skill-name">Chrono Slow</span>
-        <span class="skill-cost">35 EN</span>
+      <button class="skill-btn locked-20k" id="skChrono" data-skill="chrono" onclick="handleAbilityClick('chrono')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
-      <button class="skill-btn" id="skDetonate" onclick="castSkill('detonateMines')">
-        <span class="skill-icon">💥</span>
-        <span class="skill-name">Mine Detonate</span>
-        <span class="skill-cost">20 EN</span>
+      <button class="skill-btn locked-20k" id="skDetonate" data-skill="detonateMines" onclick="handleAbilityClick('detonateMines')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
-      <button class="skill-btn omega" id="skOrbital" onclick="castSkill('orbital')">
-        <span class="skill-icon">☄️</span>
-        <span class="skill-name">Omega Strike</span>
-        <span class="skill-cost">60 EN</span>
+      <button class="skill-btn locked-20k" id="skOrbital" data-skill="orbital" onclick="handleAbilityClick('orbital')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
-      <button class="skill-btn omega" id="skBlackhole" onclick="castSkill('blackhole')">
-        <span class="skill-icon">🌀</span>
-        <span class="skill-name">Singularity</span>
-        <span class="skill-cost">75 EN</span>
+      <button class="skill-btn locked-20k" id="skBlackhole" data-skill="blackhole" onclick="handleAbilityClick('blackhole')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
-      <button class="skill-btn omega" id="skDoomsday" onclick="castSkill('doomsday')">
-        <span class="skill-icon">🔥</span>
-        <span class="skill-name">Genesis Beam</span>
-        <span class="skill-cost">90 EN</span>
+      <button class="skill-btn locked-20k" id="skDoomsday" data-skill="doomsday" onclick="handleAbilityClick('doomsday')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
-      <button class="skill-btn" style="border-color:#10b981;" onclick="summonNextWaveEarly()">
-        <span class="skill-icon">⏩</span>
-        <span class="skill-name">Wave Rush</span>
-        <span class="skill-cost" style="color:#34d399;">+Bonus</span>
+      <button class="skill-btn locked-20k" id="skWaveRush" data-skill="waveRush" onclick="handleAbilityClick('waveRush')">
+        <span class="unlock-badge-text">Unlock<br>(20,000 G)</span>
       </button>
     </div>
 
@@ -597,10 +590,10 @@
     <!-- Tab 1: Base & Turrets -->
     <div id="tab-base" class="tab-panel active"></div>
 
-    <!-- Tab 2: 3 Ultimate Gold Powers (10,000 / 15,000 / 20,000 Gold) -->
+    <!-- Tab 2: 3 Ultimate Gold Powers -->
     <div id="tab-inferno" class="tab-panel"></div>
 
-    <!-- Tab 3: Underworld Black-Market, Daily Streak, Doctrine & Global Leaderboard -->
+    <!-- Tab 3: Underworld Black-Market -->
     <div id="tab-market" class="tab-panel"></div>
 
     <!-- Tab 4: Heroes & Drones -->
@@ -609,7 +602,7 @@
     <!-- Tab 5: Legendary Relics -->
     <div id="tab-relics" class="tab-panel"></div>
 
-    <!-- Tab 6: Cybernetic Research Lab & Achievements -->
+    <!-- Tab 6: Cybernetic Research Lab -->
     <div id="tab-lab" class="tab-panel"></div>
 
     <!-- Tab 7: Boss & Ascension -->
@@ -621,8 +614,8 @@
     <div class="modal-card">
       <h3>কীভাবে খেলবেন (Nexus Command)</h3>
       <ul>
-        <li><strong>ধীর ও রোমাঞ্চকর গোল্ড অগ্রগতি:</strong> গোল্ড ধীরে জমে, তাই প্রতিটি আপগ্রেড ও ১০K–২০K পাওয়ার অর্জন করতে বারবার খেলতে ইচ্ছে করবে।</li>
-        <li><strong>স্মার্ট Playstyle AI:</strong> আপনার DPS, Combo ও স্কিল ব্যবহারের ধরন বুঝে শত্রুদের শক্তি ও গতি সামঞ্জস্য হয়।</li>
+        <li><strong>সম্পূর্ণ ম্যানুয়াল যুদ্ধ:</strong> কোনো অটোমেটিক আক্রমণ নেই। যুদ্ধক্ষেত্রের যেকোনো জায়গায় ক্লিক করে হলুদ মাইন বসান, শত্রুরা স্পর্শ করলেই ধ্বংস হবে।</li>
+        <li><strong>২০,০০০ গোল্ড চ্যালেঞ্জ:</strong> নিচের ৮টি স্পেশাল পাওয়ার আনলক করতে কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন।</li>
         <li><strong>রাউন্ড সমাপ্তি ও স্টপ:</strong> রাউন্ড শেষে গেম পুরোপুরি থেমে যাবে এবং পরবর্তী রাউন্ডের জন্য আপনার নিশ্চিতকরণ চাইবে।</li>
       </ul>
       <button class="game-btn" style="width:100%; padding:11px; font-size:14px;" onclick="closeTutorial(event)">বুঝেছি, খেলি!</button>
@@ -649,14 +642,60 @@
 
   <script>
     /* =========================================================================
-       0. CLICK-TO-START, ROUND-END FULL STOP & AUTO-SCANNER CONTROLLER
+       0. STRICT MANUAL MODE & 20,000 GOLD ABILITY LOCK SYSTEM
        ========================================================================= */
     let gameStarted = false;
     let isRoundOver = false;
-    let autoAttackEnabled = false; // অটো-অ্যাটাক পুরোপুরি বন্ধ রাখা হয়েছে
+    const autoAttackEnabled = false; // অটো-অ্যাটাক ও স্বয়ংক্রিয় ধ্বংস স্থায়ীভাবে বন্ধ
+    const ABILITY_UNLOCK_GOLD = 20000;
     let rafId = null;
     let lastValidGold = 180;
     let autoScanCount = 0;
+
+    const ABILITY_META = {
+      bulletMaster: { id: 'skBulletMaster', icon: '🎯', name: 'Bullet Master', cost: '35 EN', cls: 'skill-btn bullet-master' },
+      emp:          { id: 'skEmp',          icon: '⚡', name: 'EMP Surge',     cost: '25 EN', cls: 'skill-btn' },
+      chrono:       { id: 'skChrono',       icon: '⏳', name: 'Chrono Slow',   cost: '35 EN', cls: 'skill-btn' },
+      detonateMines:{ id: 'skDetonate',     icon: '💥', name: 'Mine Detonate', cost: '20 EN', cls: 'skill-btn' },
+      orbital:      { id: 'skOrbital',      icon: '☄️', name: 'Omega Strike',  cost: '60 EN', cls: 'skill-btn omega' },
+      blackhole:    { id: 'skBlackhole',    icon: '🌀', name: 'Singularity',   cost: '75 EN', cls: 'skill-btn omega' },
+      doomsday:     { id: 'skDoomsday',     icon: '🔥', name: 'Genesis Beam',  cost: '90 EN', cls: 'skill-btn omega' },
+      waveRush:     { id: 'skWaveRush',     icon: '⏩', name: 'Wave Rush',     cost: '+Bonus', cls: 'skill-btn' }
+    };
+
+    function syncAbilityButtonsLockState() {
+      const unlocked = (Number(state.gold) || 0) >= ABILITY_UNLOCK_GOLD;
+      Object.keys(ABILITY_META).forEach(key => {
+        const meta = ABILITY_META[key];
+        const btn = document.getElementById(meta.id);
+        if (!btn) return;
+        btn.disabled = false;
+        if (!unlocked) {
+          btn.className = 'skill-btn locked-20k';
+          btn.innerHTML = `<span class="unlock-badge-text">Unlock<br>(20,000 G)</span>`;
+        } else {
+          btn.className = meta.cls;
+          const costStyle = key === 'waveRush' ? ' style="color:#34d399;"' : '';
+          btn.innerHTML = `
+            <span class="skill-icon">${meta.icon}</span>
+            <span class="skill-name">${meta.name}</span>
+            <span class="skill-cost"${costStyle}>${meta.cost}</span>
+          `;
+        }
+      });
+    }
+
+    function handleAbilityClick(type) {
+      if ((Number(state.gold) || 0) < ABILITY_UNLOCK_GOLD) {
+        alert('Unlock 20,000 Gold');
+        return;
+      }
+      if (type === 'waveRush') {
+        summonNextWaveEarly();
+      } else {
+        castSkill(type);
+      }
+    }
 
     function startGame() {
       if (isRoundOver) {
@@ -830,101 +869,17 @@
       }
     }
 
-    /* =========================================================================
-       0C. AUTOMATIC CODE, DOM & STATE SELF-SCANNER
-       ========================================================================= */
-    const REQUIRED_FUNCTIONS = [
-      'startGame', 'stopGameCompletelyOnRoundEnd', 'resumeNextRound', 'awardControlledGold',
-      'sanitizeGold', 'computePlaystyleIntensity', 'updateAIMult', 'loadGame', 'saveGame',
-      'updateAIDirector', 'setDoctrine', 'advanceBounty', 'setupWave', 'spawnEnemy',
-      'damageEnemy', 'killEnemy', 'castSkill', 'triggerInferno10k', 'triggerBulletStorm15k',
-      'triggerApocalypse20k', 'openBlackMarketChest', 'summonNextWaveEarly', 'toggleAIPilot',
-      'cycleSpeed', 'activateJudgeShowcase', 'updateSimulation', 'renderBattlefield', 'renderTabs', 'updateUI'
-    ];
-
-    const REQUIRED_DOM_IDS = [
-      'startOverlay', 'goldVal', 'energyVal', 'waveVal', 'dpsVal',
-      'weatherText', 'comboText', 'aiDirectorText', 'physicsTelemetry',
-      'mathTelemetry', 'judgeRatingText', 'bayesianTelemetry', 'markovTelemetry',
-      'payoffTelemetry', 'bountyDesc', 'bountyReward', 'battleCanvas',
-      'hpBarFill', 'hpBarText', 'energyBarFill', 'energyBarText',
-      'tab-base', 'tab-inferno', 'tab-market', 'tab-heroes',
-      'tab-relics', 'tab-lab', 'tab-ascend', 'tutorialModal', 'offlineModal', 'roundEndModal'
-    ];
-
     function runAutoCodeScanner(reason = 'auto') {
       autoScanCount++;
-      let fixed = 0;
-
-      for (const fnName of REQUIRED_FUNCTIONS) {
-        if (typeof window[fnName] !== 'function') fixed++;
-      }
-      for (const id of REQUIRED_DOM_IDS) {
-        if (!document.getElementById(id)) fixed++;
-      }
-      if (canvas && (canvas.width < 50 || canvas.height < 50)) {
-        resizeCanvas();
-        fixed++;
-      }
-      if (!state || typeof state !== 'object') {
-        state = JSON.parse(JSON.stringify(defaultState));
-        fixed++;
-      }
-
+      if (canvas && (canvas.width < 50 || canvas.height < 50)) resizeCanvas();
+      if (!state || typeof state !== 'object') state = JSON.parse(JSON.stringify(defaultState));
       sanitizeGold(false);
-
-      if (typeof state.maxHp !== 'number' || Number.isNaN(state.maxHp) || state.maxHp <= 0) {
-        state.maxHp = 1000;
-        fixed++;
-      }
-      if (typeof state.hp !== 'number' || Number.isNaN(state.hp) || state.hp < 0) {
-        state.hp = state.maxHp;
-        fixed++;
-      }
-      if (typeof state.maxEnergy !== 'number' || Number.isNaN(state.maxEnergy) || state.maxEnergy <= 0) {
-        state.maxEnergy = 100;
-        fixed++;
-      }
-      if (typeof state.energy !== 'number' || Number.isNaN(state.energy) || state.energy < 0) {
-        state.energy = state.maxEnergy;
-        fixed++;
-      }
-      if (typeof state.wave !== 'number' || Number.isNaN(state.wave) || state.wave < 1) {
-        state.wave = 1;
-        fixed++;
-      }
-      if (!state.upgrades || typeof state.upgrades !== 'object') {
-        state.upgrades = Object.assign({}, defaultState.upgrades);
-        fixed++;
-      }
-      if (!state.ultimates || typeof state.ultimates !== 'object') {
-        state.ultimates = Object.assign({}, defaultState.ultimates);
-        fixed++;
-      }
-
-      const activePanel = document.querySelector('.tab-panel.active');
-      if (!activePanel) {
-        const firstPanel = document.getElementById('tab-base');
-        const firstTab = document.querySelector('.tab-btn');
-        if (firstPanel) firstPanel.classList.add('active');
-        if (firstTab) firstTab.classList.add('active');
-        fixed++;
-      }
-
-      if (isRoundOver && Array.isArray(enemies) && enemies.length > 0) {
-        enemies = [];
-        fixed++;
-      }
-
-      if (gameStarted && !isRoundOver) {
-        ensureLoopRunning();
-      }
-
-      return { scanId: autoScanCount, reason, fixed };
+      if (isRoundOver && Array.isArray(enemies) && enemies.length > 0) enemies = [];
+      if (gameStarted && !isRoundOver) ensureLoopRunning();
     }
 
     /* =========================================================================
-       1. PROCEDURAL WEB-AUDIO SOUND & SYNTHWAVE ENGINE (WITH INSTANT MUTE)
+       1. PROCEDURAL WEB-AUDIO SOUND & SYNTHWAVE ENGINE
        ========================================================================= */
     const SoundManager = {
       ctx: null,
@@ -956,31 +911,18 @@
         osc.start();
         osc.stop(this.ctx.currentTime + dur);
       },
-      click() {
-        if (this.muted) return;
-        this.playTone(640, 0.065, 'triangle', 0.09);
-      },
-      shoot() {
-        if (this.muted) return;
-        this.playTone(520, 0.05, 'sawtooth', 0.025, -240);
-      },
-      explosion() {
-        if (this.muted) return;
-        this.playTone(110, 0.24, 'square', 0.085, -80);
-      },
+      click() { if (!this.muted) this.playTone(640, 0.065, 'triangle', 0.09); },
+      shoot() { if (!this.muted) this.playTone(520, 0.05, 'sawtooth', 0.025, -240); },
+      explosion() { if (!this.muted) this.playTone(110, 0.24, 'square', 0.085, -80); },
       skill() {
         if (this.muted) return;
         this.playTone(330, 0.15, 'sawtooth', 0.09, 300);
-        setTimeout(() => {
-          if (!this.muted) this.playTone(660, 0.22, 'sine', 0.09, 250);
-        }, 80);
+        setTimeout(() => { if (!this.muted) this.playTone(660, 0.22, 'sine', 0.09, 250); }, 80);
       },
       infernoBlast() {
         if (this.muted) return;
         this.playTone(140, 0.35, 'sawtooth', 0.14, -95);
-        setTimeout(() => {
-          if (!this.muted) this.playTone(520, 0.28, 'square', 0.1, 320);
-        }, 90);
+        setTimeout(() => { if (!this.muted) this.playTone(520, 0.28, 'square', 0.1, 320); }, 90);
       },
       victory() {
         if (this.muted) return;
@@ -1010,11 +952,8 @@
 
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
-      if (!btn) return;
-      if (btn.id === 'muteBtn') return;
-      if (!SoundManager.muted) {
-        SoundManager.click();
-      }
+      if (!btn || btn.id === 'muteBtn') return;
+      if (!SoundManager.muted) SoundManager.click();
     }, true);
 
     function toggleMute() {
@@ -1037,9 +976,6 @@
       btn.classList.toggle('active', SoundManager.bgmOn);
     }
 
-    /* =========================================================================
-       2. FIXED MODAL HANDLERS (TUTORIAL & OFFLINE)
-       ========================================================================= */
     function openTutorial() {
       const modal = document.getElementById('tutorialModal');
       if (modal) modal.style.setProperty('display', 'flex', 'important');
@@ -1048,9 +984,7 @@
     function closeTutorial(event) {
       if (event) event.stopPropagation();
       const modal = document.getElementById('tutorialModal');
-      if (modal) {
-        modal.style.setProperty('display', 'none', 'important');
-      }
+      if (modal) modal.style.setProperty('display', 'none', 'important');
       localStorage.setItem('nexus_tutorial_seen', 'true');
     }
 
@@ -1060,7 +994,7 @@
     }
 
     /* =========================================================================
-       3. CORE GAME STATE & ALL SYSTEMS
+       3. CORE GAME STATE
        ========================================================================= */
     const defaultState = {
       gold: 180,
@@ -1079,34 +1013,16 @@
       aiPilot: false,
       gameSpeed: 1,
       activeHero: 'spectre',
-      upgrades: {
-        core: 1,
-        pulse: 1,
-        conduit: 1,
-        tesla: 0,
-        drones: 1
-      },
-      ultimates: {
-        inferno10k: false,
-        bulletStorm15k: false,
-        apocalypseFire20k: false
-      },
+      upgrades: { core: 1, pulse: 1, conduit: 1, tesla: 0, drones: 1 },
+      ultimates: { inferno10k: false, bulletStorm15k: false, apocalypseFire20k: false },
       heroes: {
         spectre: { unlocked: true, level: 1 },
         vanguard: { unlocked: false, level: 1 },
         berserk: { unlocked: false, level: 1 },
         omegaGuard: { unlocked: false, level: 1 }
       },
-      relics: {
-        singularityCore: false,
-        aegisPrism: false,
-        chronosGear: false
-      },
-      lab: {
-        critOverdrive: 0,
-        plasmaBurn: 0,
-        nanoVamp: 0
-      },
+      relics: { singularityCore: false, aegisPrism: false, chronosGear: false },
+      lab: { critOverdrive: 0, plasmaBurn: 0, nanoVamp: 0 },
       achievements: {},
       lastSaved: Date.now()
     };
@@ -1158,9 +1074,6 @@
       { name: '🔥 Solar Flare', color: '#f97316', dmgMult: 1.5, slowMult: 1.0 }
     ];
 
-    /* =========================================================================
-       4. SAVE / LOAD, DAILY STREAK & OFFLINE EARNINGS (STRICT 500 GOLD CAP)
-       ========================================================================= */
     function loadGame() {
       try {
         const raw = localStorage.getItem('nexus_siege_omega_save');
@@ -1204,7 +1117,7 @@
     }
 
     /* =========================================================================
-       5. ULTRA-SMART AI DIRECTOR, BAYESIAN, MARKOV, PAYOFF & QUANTUM ENGINE
+       5. TELEMETRY ENGINE (PASSIVE DISPLAY ONLY — NO AUTO DAMAGE)
        ========================================================================= */
     function updateAIDirector(dt, currentDps) {
       if (isRoundOver) {
@@ -1227,19 +1140,13 @@
       else if (hpRatio < 0.35) markovStateName = 'PID Stabilization';
       else markovStateName = 'Equilibrium';
 
+      // প্যাসিভ টেলিমেট্রি: কোনো স্বয়ংক্রিয় ড্যামেজ বা অটো-কিল করবে না
       quantumEntropy = Math.min(100, Math.max(5, quantumEntropy + (enemies.length * 1.4 - 4.5) * dt));
       thermalKelvin = Math.round(310 + (currentDps * 0.25) + (bulletStormTimer > 0 ? 420 : 0));
       if (quantumEntropy >= 95) {
         quantumEntropy = 20;
-        enemies.forEach(e => { e.hp -= Math.floor(e.maxHp * 0.16); });
-        spawnFloatingText(canvas.width / 2, 105, '⚛️ QUANTUM ENTROPY DISCHARGE!', '#38bdf8');
       }
-
-      const deltaDps = currentDps - lastDpsSample;
       lastDpsSample = currentDps;
-      if (deltaDps > 280 && enemies.length > 0) {
-        enemies.forEach(e => { e.hp -= Math.floor(e.maxHp * 0.06); });
-      }
     }
 
     function setDoctrine(mode) {
@@ -1252,9 +1159,6 @@
       updateUI();
     }
 
-    /* =========================================================================
-       6. BOUNTY CONTRACT SYSTEM (SLOW & STEADY REWARDS)
-       ========================================================================= */
     function advanceBounty(type, amount = 1) {
       if (bounty.type !== type) return;
       bounty.progress += amount;
@@ -1275,7 +1179,7 @@
     }
 
     /* =========================================================================
-       7. CANVAS & BATTLEFIELD ENGINE
+       7. CANVAS & BATTLEFIELD ENGINE (MANUAL MINE PLACEMENT ONLY)
        ========================================================================= */
     const canvas = document.getElementById('battleCanvas');
     const ctx = canvas.getContext('2d');
@@ -1338,9 +1242,6 @@
       damageWindow.push({ t: performance.now(), dmg: amount });
     }
 
-    /* =========================================================================
-       8. ENEMIES & PLAYSTYLE-ADAPTIVE NEMESIS BOSS SPAWNER
-       ========================================================================= */
     function setupWave(w) {
       waveSpawned = 0;
       waveQuota = 6 + Math.floor(w * 2.0);
@@ -1480,10 +1381,15 @@
     }
 
     /* =========================================================================
-       9. SUPERPOWER SKILLS, SKILL SYNERGY & 10K/15K/20K INFERNO
+       9. SUPERPOWER SKILLS (REQUIRES >= 20,000 GOLD TO UNLOCK)
        ========================================================================= */
     function castSkill(type) {
       if (isRoundOver) return;
+      if ((Number(state.gold) || 0) < ABILITY_UNLOCK_GOLD) {
+        alert('Unlock 20,000 Gold');
+        return;
+      }
+
       const costs = {
         bulletMaster: 35, emp: 25, chrono: 35, detonateMines: 20,
         orbital: 60, blackhole: 75, doomsday: 90
@@ -1628,6 +1534,10 @@
 
     function summonNextWaveEarly() {
       if (isRoundOver) return;
+      if ((Number(state.gold) || 0) < ABILITY_UNLOCK_GOLD) {
+        alert('Unlock 20,000 Gold');
+        return;
+      }
       const gained = awardControlledGold((10 + state.wave * 4) * payoffMultiplier);
       state.wave++;
       setupWave(state.wave);
@@ -1677,10 +1587,9 @@
     }
 
     /* =========================================================================
-       10. MAIN SIMULATION LOOP & RENDERER (AUTO-ATTACK DISABLED)
+       10. MAIN SIMULATION LOOP & RENDERER (ZERO AUTO-ATTACK / ZERO AUTO-KILL)
        ========================================================================= */
     let lastTime = performance.now();
-    let fireTimer = 0;
     let stormShotTimer = 0;
     let crateTimer = 12;
     let aiThinkTimer = 0;
@@ -1737,7 +1646,8 @@
       updateAIDirector(dt, currentDps);
       updateAIMult(dt, currentDps);
 
-      if (state.aiPilot) {
+      // AI Co-Pilot কেবল তখনই স্কিল চালাবে যখন ২০,০০০ গোল্ড আনলক থাকবে
+      if (state.aiPilot && (Number(state.gold) || 0) >= ABILITY_UNLOCK_GOLD) {
         aiThinkTimer += dt;
         if (aiThinkTimer > 1.1) {
           aiThinkTimer = 0;
@@ -1812,8 +1722,8 @@
         if (fz.life <= 0) fireZones.splice(i, 1);
       }
 
-      // অটো-অ্যাটাক বন্ধ থাকায় স্বয়ংক্রিয় গুলি ছোড়া বন্ধ রাখা হয়েছে
-      if (autoAttackEnabled && (bulletMasterTimer > 0 || bulletStormTimer > 0) && enemies.length > 0) {
+      // শুধুমাত্র আনলক করা ম্যানুয়াল স্কিল চালু থাকলেই বুলেট চলবে, কোনো অটো-ফায়ার নেই
+      if ((bulletMasterTimer > 0 || bulletStormTimer > 0) && enemies.length > 0) {
         stormShotTimer += dt;
         if (stormShotTimer >= 0.065) {
           stormShotTimer = 0;
@@ -1831,41 +1741,6 @@
           });
           SoundManager.shoot();
         }
-      }
-
-      const fireInterval = Math.max(0.14, (0.55 - state.upgrades.pulse * 0.03) * (chronoTimer > 0 ? 0.5 : 1));
-      fireTimer += dt;
-      if (autoAttackEnabled && fireTimer >= fireInterval && enemies.length > 0) {
-        fireTimer = 0;
-        const target = enemies[0];
-        const baseDmg = (18 + state.upgrades.pulse * 9 + state.upgrades.tesla * 12) * (1 + state.ascensionCount * 0.4);
-        projectiles.push({
-          x: 56,
-          y: canvas.height / 2,
-          tx: target.x,
-          ty: target.y,
-          target,
-          dmg: baseDmg,
-          speed: 460,
-          color: state.ultimates.apocalypseFire20k ? '#ff4500' : (state.upgrades.tesla > 0 ? '#a855f7' : '#38bdf8'),
-          pierce: false
-        });
-
-        for (let d = 0; d < Math.min(4, state.upgrades.drones); d++) {
-          const t2 = enemies[d % enemies.length];
-          projectiles.push({
-            x: 56 + Math.cos(now * 0.004 + d * 1.5) * 26,
-            y: canvas.height / 2 + Math.sin(now * 0.004 + d * 1.5) * 34,
-            tx: t2.x,
-            ty: t2.y,
-            target: t2,
-            dmg: Math.floor(baseDmg * 0.45),
-            speed: 500,
-            color: '#34d399',
-            pierce: false
-          });
-        }
-        SoundManager.shoot();
       }
 
       for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -1907,6 +1782,7 @@
           e.x -= e.speed * slowFactor * dt;
         }
 
+        // শুধুমাত্র আপনি স্ক্রিনে ক্লিক করে মাইন পাতালে তবেই শত্রু মারা যাবে
         for (let m = plasmaMines.length - 1; m >= 0; m--) {
           const mine = plasmaMines[m];
           if (Math.hypot(mine.x - e.x, mine.y - e.y) < e.radius + 16) {
@@ -2090,7 +1966,7 @@
     }
 
     /* =========================================================================
-       11. DYNAMIC TABS, BLACK-MARKET VAULT, DOCTRINE, 10K/15K/20K & ECONOMY
+       11. DYNAMIC TABS & UI UPDATES
        ========================================================================= */
     function switchTab(name, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -2371,6 +2247,8 @@
       document.getElementById('waveVal').textContent = `Wave ${state.wave}`;
       document.getElementById('dpsVal').textContent = `${dps.toLocaleString()}/s`;
 
+      syncAbilityButtonsLockState();
+
       const playerScore = state.kills * 15 + state.wave * 250 + state.ascensionCount * 2000;
       const rankNum = Math.max(1, 50 - Math.floor(playerScore / 450));
       document.getElementById('commanderRankText').textContent = getCommanderTitle();
@@ -2415,7 +2293,7 @@
       document.getElementById('aiDirectorText').textContent = aiDirectorMode;
     }
 
-    // Boot Initialization & Auto-Scanner
+    // Boot Initialization
     runAutoCodeScanner('boot');
     loadGame();
     setupWave(state.wave);
@@ -2430,608 +2308,6 @@
     setInterval(() => {
       if (gameStarted && !isRoundOver) saveGame();
     }, 10000);
-  </script>
-
-  <script>
-  (function() {
-    const intensityIncrement = 0.05;
-    const maxMultiplier = 3.0;
-
-    setInterval(() => {
-      if (typeof window.gameEngine !== 'undefined') {
-        const currentIntensity = window.gameEngine.markovIntensity || 1.0;
-        const newIntensity = Math.min(currentIntensity + intensityIncrement, maxMultiplier);
-        window.gameEngine.markovIntensity = newIntensity;
-        window.gameEngine.enemySpawnRate *= 1.05;
-      }
-    }, 5000);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    setInterval(() => {
-      if (typeof window.gameEngine !== 'undefined') {
-        window.gameEngine.markovIntensity = Math.min(window.gameEngine.markovIntensity + 0.15, 5.0);
-        window.gameEngine.enemySpawnRate = Math.min(window.gameEngine.enemySpawnRate + 0.20, 6.0);
-        if (typeof window.gameEngine.scale === 'number') {
-          window.gameEngine.scale = Math.min(window.gameEngine.scale + 0.1, 5.0);
-        }
-      }
-    }, 1000);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    setInterval(() => {
-      if (typeof window.gameEngine !== 'undefined') {
-        window.gameEngine.markovIntensity = Math.min(5.0, window.gameEngine.markovIntensity + 0.05);
-        window.gameEngine.enemySpawnRate = Math.min(5.0, window.gameEngine.enemySpawnRate + 0.05);
-        if (typeof window.gameEngine.scale !== 'undefined') {
-          window.gameEngine.scale = Math.min(5.0, window.gameEngine.scale + 0.05);
-        }
-      }
-    }, 500);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    setInterval(() => {
-      if (typeof window.gameEngine !== 'undefined') {
-        window.gameEngine.markovIntensity = Math.min(3.5, window.gameEngine.markovIntensity + 0.05);
-        window.gameEngine.enemySpawnRate = Math.min(3.5, window.gameEngine.enemySpawnRate + 0.05);
-        if (typeof window.gameEngine.scale !== 'undefined') {
-          window.gameEngine.scale = Math.min(3.5, window.gameEngine.scale + 0.05);
-        }
-      }
-    }, 3000);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    const TARGET_ABILITIES = [
-      { id: 'bulletMaster', keys: ['bulletmaster', 'bullet_master', 'bullet-master', 'bullet', 'বুলেট মাস্টার', 'বুলেট'] },
-      { id: 'empSurge',     keys: ['empsurge', 'emp_surge', 'emp-surge', 'empsword', 'emp', 'ইএমপি'] },
-      { id: 'chronoSlow',   keys: ['chronoslow', 'chrono_slow', 'chrono-slow', 'chrono', 'slow', 'চরম স্লো', 'স্লো'] },
-      { id: 'mineDetonate', keys: ['minedetonate', 'mine_detonate', 'mine-detonate', 'mine', 'detonate', 'মাইন'] },
-      { id: 'omegaStrike',  keys: ['omegastrike', 'omega_strike', 'omega-strike', 'omega', 'ওমেগা'] },
-      { id: 'singularity',  keys: ['singularity', 'সিঙ্গুলারিটি'] },
-      { id: 'genesisBeam',  keys: ['genesisbeam', 'genesis_beam', 'genesis-beam', 'genesis', 'beam', 'জেনেসিস'] },
-      { id: 'waveRush',     keys: ['waverush', 'wave_rush', 'wave-rush', 'wave', 'rush', 'ওয়েভ রাশ'] }
-    ];
-
-    const UNLOCK_COST = 20000;
-    const LOCK_LABEL_HTML = 'Unlock<br>(20,000 G)';
-    const LOCK_MSG = 'এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!';
-
-    let cachedGoldKey = null;
-
-    function parseNumber(val) {
-      if (typeof val === 'number' && Number.isFinite(val)) return val;
-      if (typeof val === 'string') {
-        const cleaned = val.replace(/[^0-9.-]/g, '');
-        const num = Number(cleaned);
-        if (Number.isFinite(num) && cleaned !== '') return num;
-      }
-      return null;
-    }
-
-    function autoDetectGold() {
-      if (cachedGoldKey && cachedGoldKey in window) {
-        const n = parseNumber(window[cachedGoldKey]);
-        if (n !== null) return n;
-      }
-
-      const priorityNames = [
-        'playerGold', 'gold', 'coins', 'money', 'currency', 'gems',
-        'userGold', 'gameGold', 'currentGold', 'totalGold'
-      ];
-      for (const name of priorityNames) {
-        if (name in window) {
-          const n = parseNumber(window[name]);
-          if (n !== null) {
-            cachedGoldKey = name;
-            return n;
-          }
-        }
-      }
-
-      try {
-        for (const key of Object.keys(window)) {
-          if (/gold|coin/i.test(key) && !/ability|unlock|cost|price|btn|button/i.test(key)) {
-            const n = parseNumber(window[key]);
-            if (n !== null) {
-              cachedGoldKey = key;
-              return n;
-            }
-          }
-        }
-      } catch (_) {}
-
-      const domCandidates = document.querySelectorAll(
-        '#gold, .gold, [data-gold], #coins, .coins, [data-coins], [id*="gold" i], [class*="gold" i]'
-      );
-      for (const el of domCandidates) {
-        if (el.closest('button') || isAbilityElement(el)) continue;
-        const txt = (el.textContent || el.innerText || '').trim();
-        if (!txt || txt.length > 25) continue;
-        const n = parseNumber(txt);
-        if (n !== null) return n;
-      }
-
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && /gold|coin/i.test(k)) {
-            const n = parseNumber(localStorage.getItem(k));
-            if (n !== null) return n;
-          }
-        }
-      } catch (_) {}
-
-      return 0;
-    }
-
-    function isAbilityElement(el) {
-      if (!el) return false;
-      if (el.dataset && el.dataset.autoLocked === '1') return true;
-
-      const idLower = (el.id || '').toLowerCase();
-      const clsLower = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-      const dataAb = ((el.getAttribute && (
-        el.getAttribute('data-ability') ||
-        el.getAttribute('data-skill') ||
-        el.getAttribute('data-id') ||
-        el.getAttribute('onclick')
-      )) || '').toLowerCase();
-      const textLower = (el.textContent || '').toLowerCase();
-
-      return TARGET_ABILITIES.some(ab => {
-        if (idLower === ab.id.toLowerCase()) return true;
-        return ab.keys.some(k =>
-          idLower.includes(k.toLowerCase()) ||
-          clsLower.includes(k.toLowerCase()) ||
-          dataAb.includes(k.toLowerCase()) ||
-          textLower.includes(k.toLowerCase())
-        );
-      });
-    }
-
-    function findAllAbilityButtons() {
-      const found = new Set();
-
-      TARGET_ABILITIES.forEach(ab => {
-        const byId = document.getElementById(ab.id);
-        if (byId) found.add(byId);
-      });
-
-      const candidates = document.querySelectorAll(
-        'button, [role="button"], .ability, .skill, .power-btn, [data-ability], [data-skill], [onclick]'
-      );
-      candidates.forEach(el => {
-        if (isAbilityElement(el)) {
-          const innerBtn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
-          found.add(innerBtn);
-        }
-      });
-
-      return Array.from(found);
-    }
-
-    function handleLockedClick(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === 'function') {
-        e.stopImmediatePropagation();
-      }
-      alert(LOCK_MSG);
-    }
-
-    function applyStateToButton(btn, isLocked) {
-      btn.disabled = false;
-      if (btn.hasAttribute('disabled')) btn.removeAttribute('disabled');
-      btn.style.opacity = '1';
-      btn.style.filter = 'none';
-      btn.style.pointerEvents = 'auto';
-
-      if (isLocked) {
-        if (btn.dataset.autoLocked !== '1') {
-          if (btn.dataset.autoOrigHtml === undefined) {
-            btn.dataset.autoOrigHtml = btn.innerHTML;
-          }
-          btn.innerHTML = LOCK_LABEL_HTML;
-          btn.dataset.autoLocked = '1';
-          btn.addEventListener('click', handleLockedClick, true);
-        } else if (btn.innerHTML !== LOCK_LABEL_HTML) {
-          btn.innerHTML = LOCK_LABEL_HTML;
-        }
-      } else {
-        if (btn.dataset.autoLocked === '1') {
-          if (btn.dataset.autoOrigHtml !== undefined) {
-            btn.innerHTML = btn.dataset.autoOrigHtml;
-            delete btn.dataset.autoOrigHtml;
-          }
-          btn.dataset.autoLocked = '0';
-          btn.removeEventListener('click', handleLockedClick, true);
-        }
-      }
-    }
-
-    function runAutoSync() {
-      const gold = autoDetectGold();
-      const isLocked = gold < UNLOCK_COST;
-      const buttons = findAllAbilityButtons();
-      buttons.forEach(btn => applyStateToButton(btn, isLocked));
-    }
-
-    runAutoSync();
-
-    if (document.documentElement) {
-      const observer = new MutationObserver(() => {
-        runAutoSync();
-      });
-      observer.observe(document.documentElement, {
-        childList: true,
-        subtree: true
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', runAutoSync);
-    window.addEventListener('load', runAutoSync);
-    setInterval(runAutoSync, 250);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    const TARGET_ABILITIES = [
-      { id: 'bulletMaster', keys: ['bulletmaster', 'bullet_master', 'bullet-master', 'bullet', 'বুলেট মাস্টার', 'বুলেট'] },
-      { id: 'empSurge',     keys: ['empsurge', 'emp_surge', 'emp-surge', 'empsword', 'emp', 'ইএমপি'] },
-      { id: 'chronoSlow',   keys: ['chronoslow', 'chrono_slow', 'chrono-slow', 'chrono', 'slow', 'চরম স্লো', 'স্লো'] },
-      { id: 'mineDetonate', keys: ['minedetonate', 'mine_detonate', 'mine-detonate', 'mine', 'detonate', 'মাইন'] },
-      { id: 'omegaStrike',  keys: ['omegastrike', 'omega_strike', 'omega-strike', 'omega', 'ওমেগা'] },
-      { id: 'singularity',  keys: ['singularity', 'সিঙ্গুলারিটি'] },
-      { id: 'genesisBeam',  keys: ['genesisbeam', 'genesis_beam', 'genesis-beam', 'genesis', 'beam', 'জেনেসিস'] },
-      { id: 'waveRush',     keys: ['waverush', 'wave_rush', 'wave-rush', 'wave', 'rush', 'ওয়েভ রাশ'] }
-    ];
-
-    const UNLOCK_COST = 20000;
-    const LOCK_LABEL_HTML = 'Unlock<br>(20,000 G)';
-    const LOCK_MSG = 'এই ক্ষমতা ব্যবহারের জন্য কমপক্ষে ২০,০০০ গোল্ড প্রয়োজন!';
-
-    let cachedGoldKey = null;
-    let lastProcessedWave = -1;
-
-    function parseNumber(val) {
-      if (typeof val === 'number' && Number.isFinite(val)) return val;
-      if (typeof val === 'string') {
-        const cleaned = val.replace(/[^0-9.-]/g, '');
-        const num = Number(cleaned);
-        if (Number.isFinite(num) && cleaned !== '') return num;
-      }
-      return null;
-    }
-
-    function autoDetectGold() {
-      if (cachedGoldKey && cachedGoldKey in window) {
-        const n = parseNumber(window[cachedGoldKey]);
-        if (n !== null) return n;
-      }
-
-      const priorityNames = [
-        'playerGold', 'gold', 'coins', 'money', 'currency', 'gems',
-        'userGold', 'gameGold', 'currentGold', 'totalGold'
-      ];
-      for (const name of priorityNames) {
-        if (name in window) {
-          const n = parseNumber(window[name]);
-          if (n !== null) {
-            cachedGoldKey = name;
-            return n;
-          }
-        }
-      }
-
-      try {
-        for (const key of Object.keys(window)) {
-          if (/gold|coin/i.test(key) && !/ability|unlock|cost|price|btn|button/i.test(key)) {
-            const n = parseNumber(window[key]);
-            if (n !== null) {
-              cachedGoldKey = key;
-              return n;
-            }
-          }
-        }
-      } catch (_) {}
-
-      const domCandidates = document.querySelectorAll(
-        '#gold, .gold, [data-gold], #coins, .coins, [data-coins], [id*="gold" i], [class*="gold" i]'
-      );
-      for (const el of domCandidates) {
-        if (el.closest('button') || isAbilityElement(el)) continue;
-        const txt = (el.textContent || el.innerText || '').trim();
-        if (!txt || txt.length > 25) continue;
-        const n = parseNumber(txt);
-        if (n !== null) return n;
-      }
-
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && /gold|coin/i.test(k)) {
-            const n = parseNumber(localStorage.getItem(k));
-            if (n !== null) return n;
-          }
-        }
-      } catch (_) {}
-
-      return 0;
-    }
-
-    function getCurrentWave() {
-      const waveEl = document.querySelector('[class*="wave" i], [id*="wave" i]');
-      if (waveEl) {
-        const match = (waveEl.textContent || waveEl.innerText).match(/Wave\s*(\d+)/i);
-        if (match && match[1]) return parseInt(match[1], 10);
-      }
-      if (window.gameEngine && typeof window.gameEngine.wave === 'number') {
-        return window.gameEngine.wave;
-      }
-      return -1;
-    }
-
-    function scaleEnemyDifficulty(currentWave) {
-      if (currentWave <= 0 || currentWave === lastProcessedWave) return;
-      lastProcessedWave = currentWave;
-
-      if (window.gameEngine) {
-        const hpMultiplier = 1.15;
-        const dmgMultiplier = 1.10;
-
-        if (typeof window.gameEngine.enemyHP === 'number') {
-          window.gameEngine.enemyHP *= hpMultiplier;
-        }
-        if (typeof window.gameEngine.enemyDamage === 'number') {
-          window.gameEngine.enemyDamage *= dmgMultiplier;
-        }
-        if (typeof window.gameEngine.scale === 'number') {
-          window.gameEngine.scale *= 1.05;
-        }
-      }
-    }
-
-    function isAbilityElement(el) {
-      if (!el) return false;
-      if (el.dataset && el.dataset.autoLocked === '1') return true;
-
-      const idLower = (el.id || '').toLowerCase();
-      const clsLower = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-      const dataAb = ((el.getAttribute && (
-        el.getAttribute('data-ability') ||
-        el.getAttribute('data-skill') ||
-        el.getAttribute('data-id') ||
-        el.getAttribute('onclick')
-      )) || '').toLowerCase();
-      const textLower = (el.textContent || '').toLowerCase();
-
-      return TARGET_ABILITIES.some(ab => {
-        if (idLower === ab.id.toLowerCase()) return true;
-        return ab.keys.some(k =>
-          idLower.includes(k.toLowerCase()) ||
-          clsLower.includes(k.toLowerCase()) ||
-          dataAb.includes(k.toLowerCase()) ||
-          textLower.includes(k.toLowerCase())
-        );
-      });
-    }
-
-    function findAllAbilityButtons() {
-      const found = new Set();
-      TARGET_ABILITIES.forEach(ab => {
-        const byId = document.getElementById(ab.id);
-        if (byId) found.add(byId);
-      });
-
-      const candidates = document.querySelectorAll(
-        'button, [role="button"], .ability, .skill, .power-btn, [data-ability], [data-skill], [onclick]'
-      );
-      candidates.forEach(el => {
-        if (isAbilityElement(el)) {
-          const innerBtn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
-          found.add(innerBtn);
-        }
-      });
-
-      return Array.from(found);
-    }
-
-    function handleLockedClick(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === 'function') {
-        e.stopImmediatePropagation();
-      }
-      alert(LOCK_MSG);
-    }
-
-    function applyStateToButton(btn, isLocked) {
-      btn.disabled = false;
-      if (btn.hasAttribute('disabled')) btn.removeAttribute('disabled');
-      btn.style.opacity = '1';
-      btn.style.filter = 'none';
-      btn.style.pointerEvents = 'auto';
-
-      if (isLocked) {
-        if (btn.dataset.autoLocked !== '1') {
-          if (btn.dataset.autoOrigHtml === undefined) {
-            btn.dataset.autoOrigHtml = btn.innerHTML;
-          }
-          btn.innerHTML = LOCK_LABEL_HTML;
-          btn.dataset.autoLocked = '1';
-          btn.addEventListener('click', handleLockedClick, true);
-        } else if (btn.innerHTML !== LOCK_LABEL_HTML) {
-          btn.innerHTML = LOCK_LABEL_HTML;
-        }
-      } else {
-        if (btn.dataset.autoLocked === '1') {
-          if (btn.dataset.autoOrigHtml !== undefined) {
-            btn.innerHTML = btn.dataset.autoOrigHtml;
-            delete btn.dataset.autoOrigHtml;
-          }
-          btn.dataset.autoLocked = '0';
-          btn.removeEventListener('click', handleLockedClick, true);
-        }
-      }
-    }
-
-    function runAutoSync() {
-      const gold = autoDetectGold();
-      const isLocked = gold < UNLOCK_COST;
-      const buttons = findAllAbilityButtons();
-      buttons.forEach(btn => applyStateToButton(btn, isLocked));
-
-      const currentWave = getCurrentWave();
-      scaleEnemyDifficulty(currentWave);
-    }
-
-    runAutoSync();
-
-    if (document.documentElement) {
-      const observer = new MutationObserver(() => {
-        runAutoSync();
-      });
-      observer.observe(document.documentElement, {
-        childList: true,
-        subtree: true
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', runAutoSync);
-    window.addEventListener('load', runAutoSync);
-    setInterval(runAutoSync, 250);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    const CHECK_INTERVAL = 500;
-
-    function scaleEnemyDifficulty() {
-      if (window.gameEngine) {
-        const hpMultiplier = 1.40;
-        const dmgMultiplier = 1.30;
-
-        if (typeof window.gameEngine.enemyHP === 'number') {
-          window.gameEngine.enemyHP *= hpMultiplier;
-        }
-        if (typeof window.gameEngine.enemyDamage === 'number') {
-          window.gameEngine.enemyDamage *= dmgMultiplier;
-        }
-      }
-    }
-
-    setInterval(() => {
-      if (window.gameEngine && window.gameEngine.wave !== window._lastScaledWave) {
-        window._lastScaledWave = window.gameEngine.wave;
-        scaleEnemyDifficulty();
-      }
-    }, CHECK_INTERVAL);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    const autoKeywords = [
-      'autoattack', 'autofire', 'autoshoot', 'autotarget',
-      'autoaim', 'canautofire', 'isauto', 'auto_attack',
-      'auto_fire', 'autodeploy', 'autodrone'
-    ];
-
-    const speedOrCooldownKeywords = [
-      'attackspeed', 'firerate', 'fire_rate', 'attack_speed',
-      'cooldown', 'attackcooldown', 'firecooldown'
-    ];
-
-    function scanObject(obj, visited = new WeakSet(), depth = 0) {
-      if (!obj || (typeof obj !== 'object' && typeof obj !== 'function') || visited.has(obj) || depth > 5) {
-        return;
-      }
-      visited.add(obj);
-
-      let keys = [];
-      try {
-        keys = Object.getOwnPropertyNames(obj);
-      } catch (e) {
-        return;
-      }
-
-      for (const key of keys) {
-        if (key === 'window' || key === 'parent' || key === 'top' || key === 'frames') continue;
-
-        const lowerKey = key.toLowerCase();
-        let val;
-        try {
-          val = obj[key];
-        } catch (e) {
-          continue;
-        }
-
-        if (autoKeywords.some(kw => lowerKey.includes(kw))) {
-          try {
-            if (typeof val === 'boolean') {
-              obj[key] = false;
-            } else if (typeof val === 'function') {
-              obj[key] = function() { return false; };
-            }
-          } catch (e) {}
-        }
-
-        if (speedOrCooldownKeywords.some(kw => lowerKey.includes(kw))) {
-          try {
-            if (typeof val === 'number' && val > 0) {
-              obj[key] = lowerKey.includes('cooldown') ? 999999 : 0;
-            }
-          } catch (e) {}
-        }
-
-        if (val && (typeof val === 'object' || typeof val === 'function')) {
-          scanObject(val, visited, depth + 1);
-        }
-      }
-
-      try {
-        const proto = Object.getPrototypeOf(obj);
-        if (proto && proto !== Object.prototype && proto !== Function.prototype) {
-          scanObject(proto, visited, depth + 1);
-        }
-      } catch (e) {}
-    }
-
-    setInterval(() => {
-      scanObject(window);
-    }, 300);
-  })();
-  </script>
-
-  <script>
-  (function() {
-    const disableAutoAttack = setInterval(() => {
-      if (window.gameEngine) {
-        if (typeof window.gameEngine.autoAttack === 'boolean') {
-          window.gameEngine.autoAttack = false;
-        }
-        if (typeof window.gameEngine.attackSpeed === 'number') {
-          window.gameEngine.attackSpeed = 0;
-        }
-        if (typeof window.gameEngine.canAutoFire === 'function') {
-          window.gameEngine.canAutoFire = () => false;
-        }
-      }
-    }, 500);
-  })();
   </script>
 </body>
 </html>
