@@ -42,3 +42,7 @@ In **Nexus Command: Mobile Siege**, players protect their central Core from inco
 
 ## 📄 License
 This project was created for the Meta Horizon Creator Competition: Game Build. All rights reserved.
+Recent Polish & Controls
+​Audio & Touch Feedback: Added SFX: ON/OFF toggle via Web Audio API and touch ripple effects.
+​Balance Presets: Switch between NORMAL, TACTICAL (default), and OVERDRIVE modes to adjust enemy speed and damage scaling.
+​UI Polish: Refined button spacing and readability without altering existing top and bottom UI elements.
