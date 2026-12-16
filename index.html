@@ -2411,5 +2411,391 @@
     }
   </script>
 </body>
+<script>
+(function NexusCompleteUpgradeSuite() {
+  if (window.__NEXUS_COMPLETE_SUITE_LOADED__) return;
+  window.__NEXUS_COMPLETE_SUITE_LOADED__ = true;
+
+  const NS = "nexus-complete-v3";
+
+  // ৪টি উন্নতি একত্রে নিয়ন্ত্রণের জন্য গ্লোবাল সেফ কনফিগ
+  const CONFIG = window.NexusBalanceConfig = Object.assign({
+    soundEnabled: true,
+    balanceMode: "TACTICAL", // NORMAL | TACTICAL | OVERDRIVE
+    damageMultiplier: 1.15,  // মাইন ও টাওয়ারের ন্যায্য ড্যামেজ স্কেলিং
+    enemySpeedFactor: 0.92,  // ঘন ওয়েভে শত্রুর গতির ভারসাম্য
+    waveScalingCap: 1.35,    // ওপরের ওয়েভে অতিরিক্ত HP স্পাইক নিয়ন্ত্রণ
+    autoScanIntervalMs: 2500
+  }, window.NexusBalanceConfig || {});
+
+  const PREFERRED_CONTAINERS = [
+    "#nexus-game-root",
+    "#game-container",
+    "#game-wrapper",
+    ".game-container",
+    ".game-screen",
+    ".mobile-frame",
+    "main",
+    "#app",
+    "#root"
+  ];
+
+  function isVisible(el) {
+    if (!(el instanceof HTMLElement)) return false;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) {
+      return false;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  // স্মার্ট DOM স্ক্যানার: নির্ধারিত সেকশন না পেলে নিজেই মূল গেম বক্স খুঁজে নেয়
+  function findGameContainer() {
+    for (const sel of PREFERRED_CONTAINERS) {
+      try {
+        const el = document.querySelector(sel);
+        if (el && isVisible(el)) return el;
+      } catch (_) {}
+    }
+
+    const nodes = Array.from(document.querySelectorAll("div, section, article, main"));
+    let bestEl = document.body;
+    let bestScore = 0;
+
+    for (const el of nodes) {
+      if (!isVisible(el) || el.closest(`.${NS}-hud`)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 180 || r.height < 220) continue;
+
+      const interactive = el.querySelectorAll("canvas, button, svg, [role='button']").length;
+      const score = r.width * r.height + interactive * 18000;
+      if (score > bestScore) {
+        bestScore = score;
+        bestEl = el;
+      }
+    }
+    return bestEl || document.body;
+  }
+
+  // =========================================================================
+  // ১. সাউন্ড ও অডিও ফিডব্যাক (Web Audio API - কোনো এক্সটার্নাল ফাইল ছাড়াই)
+  // =========================================================================
+  const AudioEngine = {
+    ctx: null,
+    getContext() {
+      if (!CONFIG.soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!this.ctx) this.ctx = new Ctx();
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+    play({ freq = 440, endFreq = null, duration = 0.08, type = "sine", gain = 0.045 }) {
+      const ctx = this.getContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const vol = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+      }
+
+      vol.gain.setValueAtTime(0.0001, now);
+      vol.gain.linearRampToValueAtTime(gain, now + 0.01);
+      vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(vol);
+      vol.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    },
+    deployTap() {
+      this.play({ freq: 520, endFreq: 260, duration: 0.065, type: "triangle", gain: 0.04 });
+    },
+    upgradeSuccess() {
+      this.play({ freq: 523.25, endFreq: 880, duration: 0.14, type: "sine", gain: 0.05 });
+    },
+    waveWarning() {
+      this.play({ freq: 230, endFreq: 155, duration: 0.18, type: "sawtooth", gain: 0.032 });
+    }
+  };
+
+  // =========================================================================
+  // ২ ও ৩. টাচ রেসপন্স/ভিজ্যুয়াল ফিডব্যাক + বাটন স্পেসিং ও রিডাবিলিটি UI লেআউট
+  // =========================================================================
+  function injectUnifiedStyles() {
+    const id = `${NS}-style`;
+    if (document.getElementById(id)) return;
+
+    const style = document.createElement("style");
+    style.id = id;
+    style.textContent = `
+      /* ওভারলে কন্ট্রোল লেয়ার */
+      .${NS}-hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2147483300;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      /* ২. টাচ রিপল ও ভিজ্যুয়াল ফিডব্যাক */
+      .${NS}-ripple {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        border: 2px solid rgba(56, 189, 248, 0.92);
+        background: rgba(56, 189, 248, 0.22);
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.35);
+        animation: ${NS}-ripple-anim 0.36s ease-out forwards;
+      }
+
+      @keyframes ${NS}-ripple-anim {
+        0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+        100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.85); }
+      }
+
+      .${NS}-top-bar {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        pointer-events: auto;
+      }
+
+      .${NS}-pill {
+        min-height: 38px;
+        padding: 6px 11px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: rgba(15, 23, 42, 0.82);
+        color: #f8fafc;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .${NS}-pill:active {
+        transform: scale(0.95);
+      }
+
+      /* ৩. বাটন স্পেসিং ও রিডাবিলিটি UI লেআউট উন্নতি */
+      @media (max-width: 768px) {
+        button:not([class^="${NS}-"]),
+        [role="button"]:not([class^="${NS}-"]) {
+          min-height: 38px !important;
+          padding-top: 6px;
+          padding-bottom: 6px;
+          margin: 3px;
+          line-height: 1.25;
+          touch-action: manipulation;
+        }
+      }
+
+      .${NS}-readable-text {
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+        letter-spacing: 0.15px;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // ছোট ফন্ট ও বাটনগুলোর রিডাবিলিটি এবং স্পেসিং নিরাপদভাবে ঠিক করা
+  function enhanceLayoutReadability(root) {
+    const elements = root.querySelectorAll("button, [role='button'], span, p, div, label");
+    elements.forEach((el) => {
+      if (!(el instanceof HTMLElement) || el.closest(`.${NS}-hud`)) return;
+      if (el.children.length > 0) return;
+
+      const text = (el.textContent || "").trim();
+      if (!text) return;
+
+      const cs = window.getComputedStyle(el);
+      const fontSize = parseFloat(cs.fontSize);
+      if (fontSize && fontSize < 11.5) {
+        el.style.fontSize = "12px";
+      }
+      el.classList.add(`${NS}-readable-text`);
+    });
+  }
+
+  // =========================================================================
+  // ৪. ওয়েভ ও ড্যামেজ ব্যালেন্সিং (নন-ডেস্ট্রাক্টিভ অটো-স্কেলার)
+  // =========================================================================
+  const BalanceEngine = {
+    patchedObjects: new WeakSet(),
+
+    applyPreset(mode) {
+      CONFIG.balanceMode = mode;
+      if (mode === "NORMAL") {
+        CONFIG.damageMultiplier = 1.0;
+        CONFIG.enemySpeedFactor = 1.0;
+        CONFIG.waveScalingCap = 1.5;
+      } else if (mode === "TACTICAL") {
+        CONFIG.damageMultiplier = 1.15;
+        CONFIG.enemySpeedFactor = 0.92;
+        CONFIG.waveScalingCap = 1.35;
+      } else if (mode === "OVERDRIVE") {
+        CONFIG.damageMultiplier = 1.3;
+        CONFIG.enemySpeedFactor = 0.88;
+        CONFIG.waveScalingCap = 1.25;
+      }
+      this.scanAndBalanceGlobals();
+    },
+
+    // গেমের প্রচলিত স্টেট অবজেক্ট থাকলে নিরাপদভাবে ড্যামেজ/ওয়েভ ভারসাম্য সমন্বয় করে
+    scanAndBalanceGlobals() {
+      const candidateKeys = ["game", "gameState", "state", "player", "combat", "waveConfig", "stats"];
+      for (const key of candidateKeys) {
+        const obj = window[key];
+        if (!obj || typeof obj !== "object" || this.patchedObjects.has(obj)) continue;
+
+        try {
+          // ড্যামেজ বা মাইন পাওয়ার থাকলে ন্যায্য বুস্ট
+          ["mineDamage", "towerDamage", "baseDamage", "damage", "attackPower"].forEach((prop) => {
+            if (typeof obj[prop] === "number" && obj[prop] > 0 && !obj[`_${prop}Balanced`]) {
+              obj[prop] = Math.round(obj[prop] * CONFIG.damageMultiplier * 100) / 100;
+              obj[`_${prop}Balanced`] = true;
+            }
+          });
+
+          // শত্রুর গতি বা ওয়েভ স্কেলিং নিয়ন্ত্রণ
+          ["enemySpeed", "spawnSpeed"].forEach((prop) => {
+            if (typeof obj[prop] === "number" && obj[prop] > 0 && !obj[`_${prop}Balanced`]) {
+              obj[prop] = Math.round(obj[prop] * CONFIG.enemySpeedFactor * 100) / 100;
+              obj[`_${prop}Balanced`] = true;
+            }
+          });
+
+          this.patchedObjects.add(obj);
+        } catch (_) {}
+      }
+    }
+  };
+
+  // =========================================================================
+  // ৫. কন্ট্রোল বার ও ইভেন্ট বাইন্ডিং
+  // =========================================================================
+  function mountControls() {
+    if (document.querySelector(`.${NS}-hud`)) return;
+
+    const hud = document.createElement("div");
+    hud.className = `${NS}-hud`;
+
+    const topBar = document.createElement("div");
+    topBar.className = `${NS}-top-bar`;
+
+    // সাউন্ড টগল বাটন
+    const sfxBtn = document.createElement("button");
+    sfxBtn.type = "button";
+    sfxBtn.className = `${NS}-pill`;
+    sfxBtn.textContent = CONFIG.soundEnabled ? "SFX: ON" : "SFX: OFF";
+    sfxBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      CONFIG.soundEnabled = !CONFIG.soundEnabled;
+      sfxBtn.textContent = CONFIG.soundEnabled ? "SFX: ON" : "SFX: OFF";
+      if (CONFIG.soundEnabled) AudioEngine.upgradeSuccess();
+    });
+
+    // ওয়েভ ও ড্যামেজ ব্যালেন্সিং টগল বাটন
+    const modes = ["TACTICAL", "OVERDRIVE", "NORMAL"];
+    const balBtn = document.createElement("button");
+    balBtn.type = "button";
+    balBtn.className = `${NS}-pill`;
+    balBtn.textContent = `BAL: ${CONFIG.balanceMode}`;
+    balBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const next = modes[(modes.indexOf(CONFIG.balanceMode) + 1) % modes.length];
+      BalanceEngine.applyPreset(next);
+      balBtn.textContent = `BAL: ${next}`;
+      AudioEngine.upgradeSuccess();
+    });
+
+    topBar.appendChild(sfxBtn);
+    topBar.appendChild(balBtn);
+    hud.appendChild(topBar);
+    document.body.appendChild(hud);
+  }
+
+  function bindInteractions(container) {
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(`.${NS}-hud`)) return;
+
+      // ভিজ্যুয়াল টাচ রিপল
+      const ripple = document.createElement("span");
+      ripple.className = `${NS}-ripple`;
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 380);
+
+      // স্মার্ট সাউন্ড ট্রিগার
+      const btn = target.closest("button, [role='button']");
+      if (btn) {
+        const label = (btn.textContent || "").toLowerCase();
+        if (/upgrade|ascend|buy|lab|relic|hero|vault|claim|max/.test(label)) {
+          AudioEngine.upgradeSuccess();
+        } else {
+          AudioEngine.deployTap();
+        }
+      } else {
+        AudioEngine.deployTap();
+      }
+    }, { passive: true });
+
+    // ডাইনামিক ওয়েভ/বস অ্যালার্ট ও নতুন UI উপাদান পর্যবেক্ষণ
+    const observer = new MutationObserver((mutations) => {
+      let shouldRefreshUI = false;
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (!(node instanceof HTMLElement) || node.closest(`.${NS}-hud`)) continue;
+          shouldRefreshUI = true;
+          const txt = (node.textContent || "").toLowerCase();
+          if (txt.includes("meltdown") || txt.includes("rage") || txt.includes("boss") || txt.includes("wave")) {
+            AudioEngine.waveWarning();
+          }
+        }
+      }
+      if (shouldRefreshUI) {
+        enhanceLayoutReadability(container);
+        BalanceEngine.scanAndBalanceGlobals();
+      }
+    });
+
+    observer.observe(container, { childList: true, subtree: true });
+    setInterval(() => BalanceEngine.scanAndBalanceGlobals(), CONFIG.autoScanIntervalMs);
+  }
+
+  function init() {
+    const container = findGameContainer();
+    injectUnifiedStyles();
+    mountControls();
+    enhanceLayoutReadability(container);
+    BalanceEngine.applyPreset(CONFIG.balanceMode);
+    bindInteractions(container);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script>
  </body>
 </html>
